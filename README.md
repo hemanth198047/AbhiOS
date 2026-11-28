@@ -11,7 +11,7 @@ Requirements: **Java 21**, **Node.js 22+**. PostgreSQL/Docker optional.
 ```bash
 # Backend (H2 file DB under backend/data)
 cd backend
-./mvnw spring-boot:run
+./gradlew bootRun
 
 # Frontend
 cd frontend

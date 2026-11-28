@@ -1,6 +1,6 @@
 # SESSION HANDOFF
 
-**Updated:** 2026-11-28 11:38 IST (Asia/Kolkata)  
+**Updated:** 2026-11-28 11:41 IST (Asia/Kolkata)  
 **Phase:** 0 done → 1 vertical slice smoke-verified  
 **Branch:** `main` (owner preference: push directly to `main`; no PRs)
 
@@ -14,6 +14,7 @@
 
 - Agent docs + Cursor rules + Phase 0 research/architecture/security docs
 - Spring Boot modular monolith + Flyway + JWT + H2/Postgres profiles
+- **Migrated backend build from Maven to Gradle** (`./gradlew test` green)
 - React SPA: Auth, Today, Inbox, Tasks, Projects, Search, Settings/Export
 - Isolation + inbox classification tests
 - Windows scripts, docker-compose, README
@@ -33,7 +34,7 @@
 
 ## Tests
 
-`cd backend && ./mvnw test` — isolation + context load  
+`cd backend && ./gradlew test` — isolation + context load  
 `cd frontend && npm run build` — typecheck/bundle
 
 ## Do not

@@ -51,7 +51,7 @@ Provider abstraction planned for Phase 6. Deterministic NLP heuristics for inbox
 
 ## Deployment
 
-- Dev: `./mvnw spring-boot:run` + `npm run dev` (H2 file `./data/abhios`)
+- Dev: `./gradlew bootRun` + `npm run dev` (H2 file `./data/abhios`)
 - Prod-ish: Docker Compose with Postgres (when Docker available)
 - Windows scripts under `scripts/windows/`
 

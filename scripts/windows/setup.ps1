@@ -1,4 +1,4 @@
-# AbhiOS Windows setup (requires Java 21+, Node 22+, Maven or ./backend/mvnw)
+# AbhiOS Windows setup (requires Java 21+, Node 22+)
 $ErrorActionPreference = "Stop"
 Write-Host "AbhiOS setup"
 
@@ -7,7 +7,8 @@ if (-not (Get-Command java -ErrorAction SilentlyContinue)) {
 }
 
 Push-Location "$PSScriptRoot\..\..\backend"
-if (Test-Path .\mvnw.cmd) { .\mvnw.cmd -DskipTests package } else { mvn -DskipTests package }
+.\gradlew.bat test --no-daemon
+.\gradlew.bat bootJar --no-daemon
 Pop-Location
 
 Push-Location "$PSScriptRoot\..\..\frontend"

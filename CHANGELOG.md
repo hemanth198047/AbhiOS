@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.1 — 2026-11-28
+
+- Backend build migrated from Maven to Gradle (`./gradlew`)
+
 ## 0.1.0 — 2026-11-28
 
 - Phase 0: architecture, research, security docs, agent/Cursor rules

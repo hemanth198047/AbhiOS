@@ -49,7 +49,7 @@ SESSION_HANDOFF.md → docs/SESSION_HANDOFF.md (canonical)
 1. Read `docs/SESSION_HANDOFF.md` for exact next action.
 2. Read only relevant ADRs / files for the task.
 3. Implement minimal correct patches; avoid rewrites.
-4. Run targeted tests (`backend`: `./mvnw test`; `frontend`: `npm test` / `npm run build`).
+4. Run targeted tests (`backend`: `./gradlew test`; `frontend`: `npm test` / `npm run build`).
 5. Update `docs/DEVELOPMENT_STATUS.md` and `docs/SESSION_HANDOFF.md`.
 6. Commit with clear messages and **push directly to `main`** when work is done (owner preference: no PRs unless asked). Do not force-push.
 

@@ -1,4 +1,4 @@
-# Java / Maven
+# Java / Gradle
 *.class
 *.jar
 *.war
@@ -8,8 +8,9 @@
 *.tar.gz
 *.rar
 target/
-!.mvn/wrapper/maven-wrapper.jar
-.mvn/wrapper/maven-wrapper.properties.bak
+.gradle/
+backend/build/
+!backend/gradle/wrapper/gradle-wrapper.jar
 hs_err_pid*
 replay_pid*
 

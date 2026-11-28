@@ -1,8 +1,16 @@
 # Test Results
 
-## 2026-11-28 (Asia/Kolkata)
+## 2026-11-28 (Asia/Kolkata) — post Gradle migration
 
-### Backend (`./mvnw clean test`)
+### Backend (`./gradlew test`)
+
+| Suite | Result |
+|-------|--------|
+| All tests | **BUILD SUCCESSFUL** (context load + isolation/inbox IT) |
+
+## 2026-11-28 (Asia/Kolkata) — earlier Maven run
+
+### Backend
 
 | Suite | Result |
 |-------|--------|
