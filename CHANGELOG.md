@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.1 — 2026-11-28
+
+- Apply AbhiOS sample design system across the app (DM Sans / DM Serif Display, ivory/paper/green/coral palette)
+- Redesigned shell: fixed sidebar, AbhiOS mark, top search bar, mobile nav, dashboard Today layout
+
 ## 0.6.0 — 2026-11-28
 
 - AI provider abstraction with default deterministic-local insights (no paid AI)

@@ -1,5 +1,6 @@
 import { type FormEvent, useState } from "react";
 import { api } from "../api/client";
+import { AbhiOSMark } from "../components/Icon";
 import { useAuth } from "../store/auth";
 
 export function AuthPage() {
@@ -31,13 +32,13 @@ export function AuthPage() {
   return (
     <div className="auth-screen">
       <form className="panel auth-card stack" onSubmit={onSubmit}>
-        <div className="brand">
-          <div className="brand-mark">AbhiOS</div>
-          <p className="brand-tag">Your Life. Your Work. Your Growth.</p>
+        <div className="brand-mark-wrap">
+          <AbhiOSMark />
+          <span>AbhiOS</span>
         </div>
-        <p className="muted">
-          A calm personal operating system. Start locally — no paid AI required.
-        </p>
+        <span className="section-kicker">PERSONAL OPERATING SYSTEM</span>
+        <h1 style={{ fontSize: "28px", marginTop: "4px" }}>Your life. Your work. Your growth.</h1>
+        <p className="muted">A calm command center. Start locally — no paid AI required.</p>
         {mode === "register" && (
           <label className="field">
             <span>Display name</span>

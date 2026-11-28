@@ -2,6 +2,7 @@ import { type FormEvent, useCallback, useEffect, useState } from "react";
 import { api, type JournalEntry } from "../api/client";
 import { useAuth } from "../store/auth";
 import { useWorkspaceStore } from "../store/workspace";
+import { PageHeader } from "../components/PageHeader";
 
 export function JournalPage() {
   const token = useAuth((s) => s.token)!;
@@ -40,10 +41,7 @@ export function JournalPage() {
 
   return (
     <div className="stack">
-      <div>
-        <h1>Journal</h1>
-        <p className="muted">Private by default and excluded from AI processing.</p>
-      </div>
+      <PageHeader kicker="REFLECTIONS" title="Journal" subtitle="Private by default and excluded from AI processing." />
       {error && <p className="error">{error}</p>}
       <form className="panel stack" onSubmit={onCreate}>
         <label className="field">

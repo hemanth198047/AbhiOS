@@ -2,6 +2,7 @@ import { type FormEvent, useCallback, useEffect, useState } from "react";
 import { api, type Flashcard, type LearningRoadmap, type Skill } from "../api/client";
 import { useAuth } from "../store/auth";
 import { useWorkspaceStore } from "../store/workspace";
+import { PageHeader } from "../components/PageHeader";
 
 export function LearningPage() {
   const token = useAuth((s) => s.token)!;
@@ -39,10 +40,7 @@ export function LearningPage() {
 
   return (
     <div className="stack">
-      <div>
-        <h1>Learning</h1>
-        <p className="muted">Skills, roadmaps, and spaced-repetition flashcards.</p>
-      </div>
+      <PageHeader kicker="SKILLS & PRACTICE" title="Learning" subtitle="Skills, roadmaps, and spaced-repetition flashcards." />
       {error && <p className="error">{error}</p>}
 
       <section className="stack">

@@ -9,6 +9,7 @@ import {
 } from "../api/client";
 import { useAuth } from "../store/auth";
 import { useWorkspaceStore } from "../store/workspace";
+import { PageHeader } from "../components/PageHeader";
 
 export function GoalsPage() {
   const token = useAuth((s) => s.token)!;
@@ -123,10 +124,7 @@ export function GoalsPage() {
 
   return (
     <div className="stack">
-      <div>
-        <h1>Goals</h1>
-        <p className="muted">Life domains, objectives, key results, and linked daily actions.</p>
-      </div>
+      <PageHeader kicker="WEEKLY FOCUS" title="Goals" subtitle="Life domains, objectives, key results, and linked daily actions." />
 
       {error && <p className="error">{error}</p>}
 

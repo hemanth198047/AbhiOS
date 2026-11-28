@@ -2,6 +2,7 @@ import { type FormEvent, useCallback, useEffect, useState } from "react";
 import { api, type Habit } from "../api/client";
 import { useAuth } from "../store/auth";
 import { useWorkspaceStore } from "../store/workspace";
+import { PageHeader } from "../components/PageHeader";
 
 export function HabitsPage() {
   const token = useAuth((s) => s.token)!;
@@ -41,10 +42,7 @@ export function HabitsPage() {
 
   return (
     <div className="stack">
-      <div>
-        <h1>Habits</h1>
-        <p className="muted">Sustainable routines — no punishment for missed days.</p>
-      </div>
+      <PageHeader kicker="DAILY RHYTHMS" title="Habits" subtitle="Sustainable routines — no punishment for missed days." />
       {error && <p className="error">{error}</p>}
       <form className="panel row" onSubmit={onCreate}>
         <label className="field" style={{ flex: 1 }}>

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { api } from "../api/client";
 import { useAuth } from "../store/auth";
 import { useWorkspaceStore } from "../store/workspace";
+import { PageHeader } from "../components/PageHeader";
 
 export function ReviewsPage() {
   const token = useAuth((s) => s.token)!;
@@ -31,10 +32,7 @@ export function ReviewsPage() {
 
   return (
     <div className="stack">
-      <div>
-        <h1>Reviews</h1>
-        <p className="muted">Guided daily and weekly reflection from your actual records.</p>
-      </div>
+      <PageHeader kicker="REVIEWS" title="Reviews" subtitle="Guided daily and weekly reflection from your actual records." />
       {error && <p className="error">{error}</p>}
 
       <section className="panel stack">

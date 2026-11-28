@@ -2,8 +2,9 @@ import { type FormEvent, useEffect, useState } from "react";
 import { api } from "../api/client";
 import { useAuth } from "../store/auth";
 import { useWorkspaceStore } from "../store/workspace";
+import { PageHeader } from "../components/PageHeader";
 
-const EXAMPLE_COLORS = ["#2F6F68", "#3D5A80", "#8B5E34", "#5C4B7A"];
+const EXAMPLE_COLORS = ["#315e50", "#ef8d77", "#76ae8b", "#6fa3b5"];
 
 export function SettingsPage() {
   const token = useAuth((s) => s.token)!;
@@ -51,12 +52,7 @@ export function SettingsPage() {
 
   return (
     <div className="stack">
-      <div>
-        <h1>Settings</h1>
-        <p className="muted">
-          Workspaces are configurable labels — examples like Personal or client spaces are yours to name.
-        </p>
-      </div>
+      <PageHeader kicker="PREFERENCES" title="Settings" subtitle="Workspaces are configurable labels — examples like Personal or client spaces are yours to name." />
 
       <form className="panel stack" onSubmit={onCreate}>
         <h2>Create workspace</h2>

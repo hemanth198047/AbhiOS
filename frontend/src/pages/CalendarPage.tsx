@@ -2,6 +2,7 @@ import { type FormEvent, useCallback, useEffect, useState } from "react";
 import { api, type CalendarEvent } from "../api/client";
 import { useAuth } from "../store/auth";
 import { useWorkspaceStore } from "../store/workspace";
+import { PageHeader } from "../components/PageHeader";
 
 function defaultStart() {
   const d = new Date();
@@ -59,10 +60,7 @@ export function CalendarPage() {
 
   return (
     <div className="stack">
-      <div>
-        <h1>Calendar</h1>
-        <p className="muted">Time blocks and meetings for the active workspace (next 7 days).</p>
-      </div>
+      <PageHeader kicker="PLAN" title="Calendar" subtitle="Time blocks and meetings for the active workspace (next 7 days)." />
       {error && <p className="error">{error}</p>}
 
       <form className="panel stack" onSubmit={onCreate}>

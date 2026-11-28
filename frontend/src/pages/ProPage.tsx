@@ -10,6 +10,7 @@ import {
 } from "../api/client";
 import { useAuth } from "../store/auth";
 import { useWorkspaceStore } from "../store/workspace";
+import { PageHeader } from "../components/PageHeader";
 
 export function ProPage() {
   const token = useAuth((s) => s.token)!;
@@ -138,10 +139,7 @@ export function ProPage() {
 
   return (
     <div className="stack">
-      <div>
-        <h1>Professional</h1>
-        <p className="muted">Commitments, stakeholders, and ADR-style decisions for this workspace.</p>
-      </div>
+      <PageHeader kicker="PROFESSIONAL" title="Professional" subtitle="Commitments, stakeholders, and ADR-style decisions for this workspace." />
       {error && <p className="error">{error}</p>}
 
       <section className="stack">

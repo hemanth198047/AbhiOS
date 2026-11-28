@@ -1,12 +1,24 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { Link } from "react-router-dom";
 import { api, type TodayResponse } from "../api/client";
+import { Icon } from "../components/Icon";
+import { PageHeader } from "../components/PageHeader";
 import { useAuth } from "../store/auth";
 import { useWorkspaceStore } from "../store/workspace";
 
 type Insight = { category: string; title: string; detail: string; confidence: number };
 
+function dateKicker() {
+  return new Date().toLocaleDateString(undefined, {
+    weekday: "long",
+    month: "long",
+    day: "numeric",
+  }).toUpperCase();
+}
+
 export function TodayPage() {
   const token = useAuth((s) => s.token)!;
+  const displayName = useAuth((s) => s.displayName);
   const activeWorkspaceId = useWorkspaceStore((s) => s.activeWorkspaceId);
   const [data, setData] = useState<TodayResponse | null>(null);
   const [insights, setInsights] = useState<Insight[]>([]);
@@ -31,173 +43,218 @@ export function TodayPage() {
     };
   }, [token, activeWorkspaceId]);
 
+  const firstName = displayName?.split(/\s+/)[0] ?? "there";
+  const hour = new Date().getHours();
+  const greeting = hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
+
+  const progress = useMemo(() => {
+    if (!data) return { done: 0, total: 0, pct: 0 };
+    const total =
+      data.topPriorities.length + data.dueToday.length + (data.overdueCommitments?.length ?? 0);
+    const pressure = data.overdue.length + (data.overdueCommitments?.length ?? 0);
+    const done = Math.max(0, Math.min(total, total - pressure));
+    const pct = total === 0 ? 12 : Math.max(12, Math.round((done / total) * 100));
+    return { done, total: Math.max(total, 1), pct };
+  }, [data]);
+
   return (
     <div className="stack">
-      <div>
-        <h1>Today</h1>
-        <p className="muted">What deserves attention now — without the noise.</p>
-      </div>
+      <PageHeader
+        kicker={dateKicker()}
+        title={`${greeting}, ${firstName}.`}
+        subtitle="Here’s what deserves your attention today."
+        actions={
+          <Link className="primary-button" to="/inbox">
+            <Icon name="plus" size={17} />
+            Add new
+          </Link>
+        }
+      />
+
       {error && <p className="error">{error}</p>}
       {!data && !error && <p className="muted">Loading…</p>}
+
       {data && (
         <>
-          <div className="row">
-            <span className="pill">Inbox {data.openInboxCount}</span>
-            <span className="pill warn">Due today {data.dueToday.length}</span>
-            <span className="pill danger">Overdue {data.overdue.length}</span>
-            <span className="pill danger">
-              Overdue commitments {(data.overdueCommitments ?? []).length}
-            </span>
-            <span className="pill">Goals needing attention {data.goalsNeedingAttention.length}</span>
-            <span className={`pill${data.capacity?.overcommitted ? " danger" : ""}`}>
-              {data.capacity?.overcommitted ? "Overcommitted" : "Capacity OK"}
-            </span>
+          <div className="day-progress">
+            <div className="progress-copy">
+              <span>
+                <Icon name="spark" size={17} />
+              </span>
+              <div>
+                <b>{data.capacity?.overcommitted ? "Protect your focus" : "A gentle start"}</b>
+                <small>
+                  Inbox {data.openInboxCount} · {data.topPriorities.length} priorities ·{" "}
+                  {(data.overdueCommitments ?? []).length} overdue commitments
+                </small>
+              </div>
+            </div>
+            <div className="progress-bar">
+              <i style={{ width: `${progress.pct}%` }} />
+            </div>
+            <b className="progress-percent">{progress.pct}%</b>
           </div>
 
-          {data.capacity && (
-            <section className="panel stack">
-              <h2>Capacity</h2>
-              <p className="muted">{data.capacity.explanation}</p>
-              <p className="muted">
-                Scheduled {data.capacity.scheduledMinutes} min · open tasks {data.capacity.openTaskCount}
-              </p>
+          <div className="dashboard-grid">
+            <section className="panel">
+              <header className="panel-header">
+                <div>
+                  <span className="section-kicker">MY DAY</span>
+                  <h2>Today’s priorities</h2>
+                </div>
+              </header>
+              {data.topPriorities.length === 0 ? (
+                <div className="empty">No open tasks to score yet.</div>
+              ) : (
+                <div className="list">
+                  {data.topPriorities.map((item) => (
+                    <div className="list-item" key={item.task.id}>
+                      <div>
+                        <strong>{item.task.title}</strong>
+                        <p className="muted">{item.reasons.slice(0, 2).join(" · ")}</p>
+                      </div>
+                      <span className="pill">{Math.round(item.score)}</span>
+                    </div>
+                  ))}
+                </div>
+              )}
+              <Link className="view-link" to="/tasks" style={{ display: "inline-flex", marginTop: 14, color: "var(--green)", fontWeight: 700, fontSize: 12 }}>
+                View tasks <Icon name="chevron" size={14} />
+              </Link>
             </section>
-          )}
 
-          {insights.length > 0 && (
-            <section className="panel stack">
-              <h2>Local insights</h2>
-              <p className="muted">Deterministic provider — no paid AI.</p>
-              <div className="list">
-                {insights.map((i) => (
-                  <div className="list-item" key={`${i.category}-${i.title}`}>
-                    <div>
-                      <strong>{i.title}</strong>
-                      <p className="muted">{i.category}</p>
-                      <p>{i.detail}</p>
+            <section className="panel">
+              <header className="panel-header">
+                <div>
+                  <span className="section-kicker">WEEKLY FOCUS</span>
+                  <h2>Goals needing attention</h2>
+                </div>
+              </header>
+              {data.goalsNeedingAttention.length === 0 ? (
+                <div className="empty">Active goals look supported.</div>
+              ) : (
+                <div className="list">
+                  {data.goalsNeedingAttention.map((item) => (
+                    <div className="list-item" key={item.goal.id}>
+                      <div>
+                        <strong>{item.goal.title}</strong>
+                        <p className="muted">{item.reason}</p>
+                      </div>
                     </div>
-                  </div>
-                ))}
+                  ))}
+                </div>
+              )}
+              <Link className="view-link" to="/goals" style={{ display: "inline-flex", marginTop: 14, color: "var(--green)", fontWeight: 700, fontSize: 12 }}>
+                View goals <Icon name="chevron" size={14} />
+              </Link>
+            </section>
+
+            <section className="panel">
+              <header className="panel-header">
+                <div>
+                  <span className="section-kicker">SCHEDULE</span>
+                  <h2>Today’s calendar</h2>
+                </div>
+                <span className={`pill${data.capacity?.overcommitted ? " danger" : ""}`}>
+                  {data.capacity?.overcommitted ? "Overcommitted" : "Capacity OK"}
+                </span>
+              </header>
+              {(data.todaysEvents ?? []).length === 0 ? (
+                <div className="empty">No calendar blocks today.</div>
+              ) : (
+                <div className="list">
+                  {data.todaysEvents.map((ev) => (
+                    <div className="list-item" key={ev.id}>
+                      <div>
+                        <strong>{ev.title}</strong>
+                        <p className="muted">
+                          {ev.eventType} · {new Date(ev.startsAt).toLocaleTimeString()} –{" "}
+                          {new Date(ev.endsAt).toLocaleTimeString()}
+                        </p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </section>
+
+            <section className="reflection-card">
+              <div className="reflection-top" style={{ display: "flex", justifyContent: "space-between", color: "#76697e", fontSize: 11, fontWeight: 700, letterSpacing: "0.09em" }}>
+                <span style={{ display: "flex", alignItems: "center", gap: 7 }}>
+                  <Icon name="spark" size={16} />
+                  A NOTE FROM YOUR SYSTEM
+                </span>
+              </div>
+              {insights[0] ? (
+                <>
+                  <blockquote>“{insights[0].title}”</blockquote>
+                  <p>{insights[0].detail}</p>
+                </>
+              ) : (
+                <>
+                  <blockquote>“Direction matters more than speed.”</blockquote>
+                  <p>Local insights appear here when commitments, learning, or capacity need attention.</p>
+                </>
+              )}
+              <div className="botanical" aria-hidden="true">
+                <i />
+                <i />
+                <i />
               </div>
             </section>
-          )}
+          </div>
 
-          <section className="panel stack">
-            <h2>Today&apos;s schedule</h2>
-            {(data.todaysEvents ?? []).length === 0 ? (
-              <div className="empty">No calendar blocks today.</div>
-            ) : (
-              <div className="list">
-                {data.todaysEvents.map((ev) => (
-                  <div className="list-item" key={ev.id}>
-                    <div>
-                      <strong>{ev.title}</strong>
-                      <p className="muted">
-                        {ev.eventType} · {new Date(ev.startsAt).toLocaleTimeString()} –{" "}
-                        {new Date(ev.endsAt).toLocaleTimeString()}
-                      </p>
-                    </div>
-                  </div>
-                ))}
+          <section className="panel">
+            <header className="panel-header">
+              <div>
+                <span className="section-kicker">FOLLOW-THROUGH</span>
+                <h2>Overdue & due today</h2>
               </div>
-            )}
-          </section>
-
-          <section className="panel stack">
-            <h2>Top priorities</h2>
-            {data.topPriorities.length === 0 ? (
-              <div className="empty">No open tasks to score yet.</div>
-            ) : (
-              <div className="list">
-                {data.topPriorities.map((item) => (
-                  <div className="list-item" key={item.task.id}>
-                    <div>
-                      <strong>{item.task.title}</strong>
-                      <p className="muted">{item.reasons.slice(0, 2).join(" · ")}</p>
-                    </div>
-                    <span className="pill">{Math.round(item.score)}</span>
+            </header>
+            <div className="row" style={{ marginBottom: 12 }}>
+              <span className="pill danger">Overdue tasks {data.overdue.length}</span>
+              <span className="pill warn">Due today {data.dueToday.length}</span>
+              <span className="pill danger">
+                Overdue commitments {(data.overdueCommitments ?? []).length}
+              </span>
+            </div>
+            <div className="list">
+              {(data.overdueCommitments ?? []).map((c) => (
+                <div className="list-item" key={c.id}>
+                  <div>
+                    <strong>{c.promiseText}</strong>
+                    <p className="muted">
+                      Commitment · {c.counterparty || "Unspecified"}
+                      {c.dueAt ? ` · due ${c.dueAt}` : ""}
+                    </p>
                   </div>
-                ))}
-              </div>
-            )}
-          </section>
-
-          <section className="panel stack">
-            <h2>Goals needing attention</h2>
-            {data.goalsNeedingAttention.length === 0 ? (
-              <div className="empty">Active goals look supported.</div>
-            ) : (
-              <div className="list">
-                {data.goalsNeedingAttention.map((item) => (
-                  <div className="list-item" key={item.goal.id}>
-                    <div>
-                      <strong>{item.goal.title}</strong>
-                      <p className="muted">{item.reason}</p>
-                    </div>
+                  <span className="pill danger">{c.status}</span>
+                </div>
+              ))}
+              {data.overdue.map((t) => (
+                <div className="list-item" key={t.id}>
+                  <div>
+                    <strong>{t.title}</strong>
+                    <p className="muted">Task · {t.priority}</p>
                   </div>
-                ))}
-              </div>
-            )}
-          </section>
-
-          <section className="panel stack">
-            <h2>Overdue commitments</h2>
-            {(data.overdueCommitments ?? []).length === 0 ? (
-              <div className="empty">No overdue professional commitments.</div>
-            ) : (
-              <div className="list">
-                {data.overdueCommitments.map((c) => (
-                  <div className="list-item" key={c.id}>
-                    <div>
-                      <strong>{c.promiseText}</strong>
-                      <p className="muted">
-                        {c.counterparty || "Unspecified"}
-                        {c.dueAt ? ` · due ${c.dueAt}` : ""}
-                      </p>
-                    </div>
-                    <span className="pill danger">{c.status}</span>
+                  <span className="pill danger">Overdue</span>
+                </div>
+              ))}
+              {data.dueToday.map((t) => (
+                <div className="list-item" key={t.id}>
+                  <div>
+                    <strong>{t.title}</strong>
+                    <p className="muted">Task · {t.priority}</p>
                   </div>
-                ))}
-              </div>
-            )}
-          </section>
-
-          <section className="panel stack">
-            <h2>Overdue</h2>
-            {data.overdue.length === 0 ? (
-              <div className="empty">Nothing overdue. Protect that calm.</div>
-            ) : (
-              <div className="list">
-                {data.overdue.map((t) => (
-                  <div className="list-item" key={t.id}>
-                    <div>
-                      <strong>{t.title}</strong>
-                      <p className="muted">{t.priority}</p>
-                    </div>
-                    <span className="pill danger">Overdue</span>
-                  </div>
-                ))}
-              </div>
-            )}
-          </section>
-
-          <section className="panel stack">
-            <h2>Due today</h2>
-            {data.dueToday.length === 0 ? (
-              <div className="empty">No due dates for today in this workspace.</div>
-            ) : (
-              <div className="list">
-                {data.dueToday.map((t) => (
-                  <div className="list-item" key={t.id}>
-                    <div>
-                      <strong>{t.title}</strong>
-                      <p className="muted">{t.priority}</p>
-                    </div>
-                    <span className="pill warn">Today</span>
-                  </div>
-                ))}
-              </div>
-            )}
+                  <span className="pill warn">Today</span>
+                </div>
+              ))}
+              {data.overdue.length === 0 &&
+                data.dueToday.length === 0 &&
+                (data.overdueCommitments ?? []).length === 0 && (
+                  <div className="empty">Nothing overdue. Protect that calm.</div>
+                )}
+            </div>
           </section>
         </>
       )}

@@ -7,6 +7,7 @@ import {
 } from "../api/client";
 import { useAuth } from "../store/auth";
 import { useWorkspaceStore } from "../store/workspace";
+import { PageHeader } from "../components/PageHeader";
 
 const DEFAULT_DOMAINS = [
   "Career",
@@ -110,10 +111,7 @@ export function GrowthPage() {
 
   return (
     <div className="stack">
-      <div>
-        <h1>Growth</h1>
-        <p className="muted">Values, behavioral reflections, and Wheel of Life — private by default.</p>
-      </div>
+      <PageHeader kicker="PERSONAL GROWTH" title="Growth" subtitle="Values, behavioral reflections, and Wheel of Life — private by default." />
       {error && <p className="error">{error}</p>}
 
       <section className="stack">

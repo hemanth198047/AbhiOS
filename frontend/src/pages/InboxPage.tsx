@@ -2,6 +2,7 @@ import { type FormEvent, useCallback, useEffect, useState } from "react";
 import { api, type InboxItem } from "../api/client";
 import { useAuth } from "../store/auth";
 import { useWorkspaceStore } from "../store/workspace";
+import { PageHeader } from "../components/PageHeader";
 
 export function InboxPage() {
   const token = useAuth((s) => s.token)!;
@@ -57,10 +58,7 @@ export function InboxPage() {
 
   return (
     <div className="stack">
-      <div>
-        <h1>Inbox</h1>
-        <p className="muted">Capture first. Clarify later. Never lose a commitment.</p>
-      </div>
+      <PageHeader kicker="CAPTURE" title="Inbox" subtitle="Capture first. Clarify later. Never lose a commitment." />
 
       <form className="panel stack" onSubmit={onCapture}>
         <label className="field">

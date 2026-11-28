@@ -2,6 +2,7 @@ import { type FormEvent, useCallback, useEffect, useState } from "react";
 import { api, type Project } from "../api/client";
 import { useAuth } from "../store/auth";
 import { useWorkspaceStore } from "../store/workspace";
+import { PageHeader } from "../components/PageHeader";
 
 export function ProjectsPage() {
   const token = useAuth((s) => s.token)!;
@@ -37,10 +38,7 @@ export function ProjectsPage() {
 
   return (
     <div className="stack">
-      <div>
-        <h1>Projects</h1>
-        <p className="muted">Lightweight containers for related work.</p>
-      </div>
+      <PageHeader kicker="PROJECTS" title="Projects" subtitle="Lightweight containers for related work." />
       <form className="panel row" onSubmit={onCreate}>
         <label className="field" style={{ flex: 1 }}>
           <span>Project name</span>

@@ -1,23 +1,36 @@
 :root {
-  --font-display: "Fraunces", "Source Serif 4", Georgia, serif;
-  --font-body: "Manrope", "Segoe UI", sans-serif;
+  --ink: #263630;
+  --ink-soft: #748078;
+  --muted: #748078;
+  --green: #315e50;
+  --green-dark: #24493e;
+  --ivory: #f8f6ef;
+  --paper: #fffefb;
+  --line: #e2e5df;
+  --coral: #ef8d77;
+  --yellow: #f3ce63;
+  --mint: #cce8d6;
+  --blue: #c8e3ec;
+  --lavender: #ded5ea;
+  --serif: "DM Serif Display", Georgia, serif;
+  --sans: "DM Sans", sans-serif;
+
+  --font-display: var(--serif);
+  --font-body: var(--sans);
   --font-mono: "IBM Plex Mono", ui-monospace, monospace;
 
-  --bg: #f3f6f5;
-  --bg-elevated: #ffffff;
-  --bg-muted: #e7eeec;
-  --ink: #15201e;
-  --ink-soft: #445552;
-  --line: #c9d6d2;
-  --accent: #2f6f68;
-  --accent-strong: #1f524c;
-  --accent-soft: #d7ebe7;
-  --warn: #a65d2f;
+  --bg: var(--ivory);
+  --bg-elevated: var(--paper);
+  --bg-muted: #f2f0e8;
+  --accent: var(--green);
+  --accent-strong: var(--green-dark);
+  --accent-soft: #dce9df;
+  --warn: #8d722c;
   --danger: #9b3b3b;
-  --ok: #2f6b45;
-  --shadow: 0 18px 40px rgba(21, 32, 30, 0.08);
+  --ok: var(--green);
+  --shadow: 0 6px 14px rgba(49, 94, 80, 0.12);
   --radius: 14px;
-  --radius-sm: 10px;
+  --radius-sm: 9px;
   --space-1: 0.25rem;
   --space-2: 0.5rem;
   --space-3: 0.75rem;
@@ -25,32 +38,6 @@
   --space-5: 1.5rem;
   --space-6: 2rem;
   --space-7: 3rem;
-  --sidebar: 16.5rem;
-  --motion: 180ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #101716;
-    --bg-elevated: #182220;
-    --bg-muted: #1f2c29;
-    --ink: #e8efed;
-    --ink-soft: #a7b7b3;
-    --line: #2d3c39;
-    --accent: #6fb4ab;
-  }
-}
-
-/* Explicit dark tokens (class-based, not only prefers) */
-[data-theme="dark"] {
-  --bg: #101716;
-  --bg-elevated: #182220;
-  --bg-muted: #1f2c29;
-  --ink: #e8efed;
-  --ink-soft: #a7b7b3;
-  --line: #2d3c39;
-  --accent: #6fb4ab;
-  --accent-strong: #9ad5cd;
-  --accent-soft: #23403c;
-  --shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+  --sidebar: 232px;
+  --motion: 180ms ease;
 }

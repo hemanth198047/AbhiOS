@@ -2,6 +2,7 @@ import { type FormEvent, useCallback, useEffect, useState } from "react";
 import { api, type Note } from "../api/client";
 import { useAuth } from "../store/auth";
 import { useWorkspaceStore } from "../store/workspace";
+import { PageHeader } from "../components/PageHeader";
 
 export function NotesPage() {
   const token = useAuth((s) => s.token)!;
@@ -54,10 +55,7 @@ export function NotesPage() {
 
   return (
     <div className="stack">
-      <div>
-        <h1>Notes</h1>
-        <p className="muted">Second-brain notes — workspace-isolated, linkable, searchable.</p>
-      </div>
+      <PageHeader kicker="SECOND BRAIN" title="Notes" subtitle="Second-brain notes — workspace-isolated, linkable, searchable." />
       {error && <p className="error">{error}</p>}
 
       <label className="field">

@@ -1,14 +1,27 @@
-import { type FormEvent, useState } from "react";
+import { type FormEvent, useEffect, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { api, type SearchHit } from "../api/client";
+import { PageHeader } from "../components/PageHeader";
 import { useAuth } from "../store/auth";
 import { useWorkspaceStore } from "../store/workspace";
 
 export function SearchPage() {
   const token = useAuth((s) => s.token)!;
   const activeWorkspaceId = useWorkspaceStore((s) => s.activeWorkspaceId);
-  const [q, setQ] = useState("");
+  const [params] = useSearchParams();
+  const [q, setQ] = useState(params.get("q") ?? "");
   const [hits, setHits] = useState<SearchHit[]>([]);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    const initial = params.get("q");
+    if (!initial || !activeWorkspaceId) return;
+    setQ(initial);
+    api
+      .search(token, activeWorkspaceId, initial)
+      .then((res) => setHits(res.hits))
+      .catch((err) => setError(err instanceof Error ? err.message : "Search failed"));
+  }, [params, token, activeWorkspaceId]);
 
   async function onSearch(e: FormEvent) {
     e.preventDefault();
@@ -28,10 +41,11 @@ export function SearchPage() {
 
   return (
     <div className="stack">
-      <div>
-        <h1>Search</h1>
-        <p className="muted">Tasks, notes, and commitments — inside the active workspace only.</p>
-      </div>
+      <PageHeader
+        kicker="FIND ANYTHING"
+        title="Search"
+        subtitle="Tasks, notes, and commitments — inside the active workspace only."
+      />
       <form className="panel row" onSubmit={onSearch}>
         <label className="field" style={{ flex: 1 }}>
           <span>Query</span>
