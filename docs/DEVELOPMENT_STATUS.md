@@ -1,22 +1,22 @@
 # Development Status
 
-Updated: 2026-11-28 (Asia/Kolkata)
+Updated: 2026-11-28 13:15 IST (Asia/Kolkata)
 
 ## Phase
 
-Phase 0–1 complete; **Phase 2 GoalOS foundation tested**
+Phase 0–3 complete; **Phase 4 professional excellence starting**
 
 ## Completed
 
 - Greenfield inspection, agent docs, architecture/research
 - Phase 1 vertical slice + Gradle Groovy
-- Phase 2: life domains, goals, KRs, milestones, links, prioritization, reviews
+- Phase 2: life domains, goals, KRs, milestones, links, prioritization, reviews, calendar, capacity
+- Phase 3: habits, journal, values, behavioral reflections, Wheel of Life
 
 ## In progress / next
 
-- Calendar / time blocking
-- Capacity warnings
-- Phase 3 habits/journaling
+- Phase 4: commitments + decisions
+- Then stakeholders / meetings / risks / achievements
 
 ## Feature status
 
@@ -27,7 +27,10 @@ Phase 0–1 complete; **Phase 2 GoalOS foundation tested**
 | Goals / KRs / milestones / links | Tested |
 | Prioritization + Today attention | Tested |
 | Daily/weekly reviews | Tested |
-| Calendar | Not started |
+| Calendar + capacity | Tested |
+| Habits + journal | Tested |
+| Values + reflections + Wheel | Tested |
+| Commitments / decisions | Not started |
 
 ## Known issues
 

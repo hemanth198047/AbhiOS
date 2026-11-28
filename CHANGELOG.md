@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.1 — 2026-11-28
+
+- Personal values (ranked constitution per workspace)
+- Behavioral reflections (AI-excluded by default, owner-scoped)
+- Wheel of Life assessments with domain scores and average
+
 ## 0.3.0 — 2026-11-28
 
 - Habits with daily logging and 7-day completion counts

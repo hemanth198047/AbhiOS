@@ -70,6 +70,55 @@ class GrowthIT {
         mockMvc.perform(get("/api/v1/workspaces/" + wsB + "/journal").header("Authorization", "Bearer " + tokenB))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$").isEmpty());
+
+        mockMvc.perform(post("/api/v1/workspaces/" + wsA + "/values")
+                        .header("Authorization", "Bearer " + tokenA)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(
+                                Map.of("name", "Integrity", "description", "Say what I mean"))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.name").value("Integrity"));
+
+        mockMvc.perform(get("/api/v1/workspaces/" + wsA + "/values").header("Authorization", "Bearer " + tokenB))
+                .andExpect(status().isForbidden());
+
+        mockMvc.perform(post("/api/v1/workspaces/" + wsA + "/reflections")
+                        .header("Authorization", "Bearer " + tokenA)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of(
+                                "situation", "Interrupted a teammate mid-sentence",
+                                "emotion", "regret",
+                                "lesson", "Pause before speaking",
+                                "excludeFromAi", true))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.excludeFromAi").value(true));
+
+        mockMvc.perform(get("/api/v1/workspaces/" + wsA + "/reflections").header("Authorization", "Bearer " + tokenB))
+                .andExpect(status().isForbidden());
+
+        mockMvc.perform(get("/api/v1/workspaces/" + wsA + "/wheel/domains").header("Authorization", "Bearer " + tokenA))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.domains[0]").isNotEmpty());
+
+        mockMvc.perform(post("/api/v1/workspaces/" + wsA + "/wheel")
+                        .header("Authorization", "Bearer " + tokenA)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of(
+                                "notes", "Quarterly check-in",
+                                "scores", java.util.List.of(
+                                        Map.of("domainName", "Career", "score", 7),
+                                        Map.of("domainName", "Health", "score", 5),
+                                        Map.of("domainName", "Family", "score", 8))))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.averageScore").value(6.7))
+                .andExpect(jsonPath("$.scores.length()").value(3));
+
+        mockMvc.perform(get("/api/v1/workspaces/" + wsA + "/wheel").header("Authorization", "Bearer " + tokenB))
+                .andExpect(status().isForbidden());
+
+        mockMvc.perform(get("/api/v1/workspaces/" + wsB + "/wheel").header("Authorization", "Bearer " + tokenB))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$").isEmpty());
     }
 
     private String register(String email, String name) throws Exception {

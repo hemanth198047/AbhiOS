@@ -7,7 +7,7 @@
 - [x] Architecture + security docs
 - [x] Research matrix + OSS inventory (initial)
 - [x] ADR stack selection
-- [ ] First vertical slice runnable
+- [x] First vertical slice runnable
 
 ## Phase 1 vertical slice
 
@@ -28,15 +28,23 @@
 
 - [x] Habits + daily logs
 - [x] Private journaling (AI-excluded default)
-- [ ] Values / personal constitution
-- [ ] Behavioral reflections
-- [ ] Wheel of Life assessments
+- [x] Values / personal constitution
+- [x] Behavioral reflections
+- [x] Wheel of Life assessments
+
+## Phase 4 — Professional excellence (in progress)
+
+- [ ] Commitment register
+- [ ] Decision journal (ADR-style template)
+- [ ] Stakeholders / meetings / risks (next)
+- [ ] Achievement journal
+- [ ] Principal Architect template (configurable)
 
 ## Immediate next
 
-- Values + behavioral reflections + Wheel of Life
-- Then Phase 4 professional excellence
+- Commitments + decisions vertical slice
+- Then stakeholders / meetings / risks
 
 ## Deferred
 
-Phases 3–10 per `MASTER_PRODUCT_PROMPT.md` §66. AI Phase 6 after core usability.
+Phases 5–10 per `MASTER_PRODUCT_PROMPT.md` §66. AI Phase 6 after core usability.

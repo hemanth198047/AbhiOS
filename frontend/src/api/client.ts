@@ -156,6 +156,45 @@ export type JournalEntry = {
   createdAt: string;
 };
 
+export type PersonalValue = {
+  id: string;
+  workspaceId: string;
+  name: string;
+  description?: string | null;
+  rankOrder: number;
+};
+
+export type BehavioralReflection = {
+  id: string;
+  workspaceId: string;
+  situation: string;
+  triggerText?: string | null;
+  emotion?: string | null;
+  behavior?: string | null;
+  consequence?: string | null;
+  alternativeResponse?: string | null;
+  lesson?: string | null;
+  futureIntention?: string | null;
+  excludeFromAi: boolean;
+  createdAt: string;
+};
+
+export type WheelScore = {
+  id: string;
+  domainName: string;
+  score: number;
+};
+
+export type WheelAssessment = {
+  id: string;
+  workspaceId: string;
+  assessedOn: string;
+  notes?: string | null;
+  createdAt: string;
+  scores: WheelScore[];
+  averageScore: number;
+};
+
 export type TodayResponse = {
   dueToday: Task[];
   overdue: Task[];
@@ -357,4 +396,44 @@ export const api = {
     body: { body: string; entryType?: string; title?: string; mood?: string; excludeFromAi?: boolean },
   ) =>
     request<JournalEntry>(`/workspaces/${workspaceId}/journal`, { method: "POST", body: JSON.stringify(body) }, token),
+  listValues: (token: string, workspaceId: string) =>
+    request<PersonalValue[]>(`/workspaces/${workspaceId}/values`, {}, token),
+  createValue: (
+    token: string,
+    workspaceId: string,
+    body: { name: string; description?: string; rankOrder?: number },
+  ) =>
+    request<PersonalValue>(`/workspaces/${workspaceId}/values`, { method: "POST", body: JSON.stringify(body) }, token),
+  listReflections: (token: string, workspaceId: string) =>
+    request<BehavioralReflection[]>(`/workspaces/${workspaceId}/reflections`, {}, token),
+  createReflection: (
+    token: string,
+    workspaceId: string,
+    body: {
+      situation: string;
+      triggerText?: string;
+      emotion?: string;
+      behavior?: string;
+      consequence?: string;
+      alternativeResponse?: string;
+      lesson?: string;
+      futureIntention?: string;
+      excludeFromAi?: boolean;
+    },
+  ) =>
+    request<BehavioralReflection>(
+      `/workspaces/${workspaceId}/reflections`,
+      { method: "POST", body: JSON.stringify(body) },
+      token,
+    ),
+  wheelDomains: (token: string, workspaceId: string) =>
+    request<{ domains: string[] }>(`/workspaces/${workspaceId}/wheel/domains`, {}, token),
+  listWheel: (token: string, workspaceId: string) =>
+    request<WheelAssessment[]>(`/workspaces/${workspaceId}/wheel`, {}, token),
+  createWheel: (
+    token: string,
+    workspaceId: string,
+    body: { assessedOn?: string; notes?: string; scores: { domainName: string; score: number }[] },
+  ) =>
+    request<WheelAssessment>(`/workspaces/${workspaceId}/wheel`, { method: "POST", body: JSON.stringify(body) }, token),
 };
