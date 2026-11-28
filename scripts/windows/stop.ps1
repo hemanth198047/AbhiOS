@@ -52,7 +52,7 @@ function Stop-TrackedProcess([string]$Label, [string]$PidFile) {
     return
   }
 
-  # Stop the process and its children (cmd → gradle/npm → java/node)
+  # Stop the process and its children (cmd -> gradle/npm -> java/node)
   try {
     $tree = Get-CimInstance Win32_Process -Filter "ProcessId=$procId" -ErrorAction SilentlyContinue
     Get-CimInstance Win32_Process -ErrorAction SilentlyContinue |
@@ -111,7 +111,7 @@ if ($Postgres) {
     }
   }
   else {
-    Write-Abhios "Docker not available — skipped -Postgres stop"
+    Write-Abhios "Docker not available - skipped -Postgres stop"
   }
 }
 

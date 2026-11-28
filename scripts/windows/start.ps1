@@ -8,7 +8,7 @@
   frontend packages when missing, launches backend (:8080) and frontend (:5173),
   and waits until both are healthy.
 
-  Default database is H2 (backend\data) — Docker not required.
+  Default database is H2 (backend\data) - Docker not required.
 
 .PARAMETER Postgres
   Start docker compose db and run backend with SPRING_PROFILES_ACTIVE=postgres.
@@ -83,7 +83,7 @@ function Wait-Http([string]$Url, [string]$Label) {
       Start-Sleep -Seconds 1
     }
   }
-  throw "$Label did not become ready within ${WaitSeconds}s — see logs in $LogDir"
+  throw ("{0} did not become ready within {1}s - see logs in {2}" -f $Label, $WaitSeconds, $LogDir)
 }
 
 function Start-LoggedProcess {
@@ -95,31 +95,35 @@ function Start-LoggedProcess {
     [hashtable]$Environment = @{}
   )
 
-  # cmd.exe redirection keeps Gradle/npm child output in one log file
-  $argLine = ($ArgumentList | ForEach-Object {
-      if ($_ -match '\s') { '"' + ($_ -replace '"', '\"') + '"' } else { $_ }
-    }) -join ' '
-  $cmd = "cd /d `"$WorkingDirectory`" && `"$FilePath`" $argLine > `"$LogPath`" 2>&1"
-
-  $startInfo = @{
-    FilePath               = "cmd.exe"
-    ArgumentList           = @("/c", $cmd)
-    WorkingDirectory       = $WorkingDirectory
-    WindowStyle            = "Hidden"
-    PassThru               = $true
-  }
-
-  # Apply env for this process tree via a wrapper when needed
   foreach ($key in $Environment.Keys) {
     Set-Item -Path "Env:$key" -Value $Environment[$key]
   }
 
-  return Start-Process @startInfo
+  $exe = $FilePath
+  if ($FilePath -eq "npm.cmd") {
+    $npm = Get-Command npm.cmd -ErrorAction SilentlyContinue
+    if (-not $npm) { $npm = Get-Command npm -ErrorAction Stop }
+    $exe = $npm.Source
+  }
+  elseif (($FilePath -eq ".\gradlew.bat") -or ($FilePath -eq "gradlew.bat")) {
+    $exe = Join-Path $WorkingDirectory "gradlew.bat"
+  }
+
+  # Separate stdout/stderr files - Start-Process cannot redirect both to the same path.
+  $errLog = "$LogPath.err"
+  return Start-Process `
+    -FilePath $exe `
+    -ArgumentList $ArgumentList `
+    -WorkingDirectory $WorkingDirectory `
+    -RedirectStandardOutput $LogPath `
+    -RedirectStandardError $errLog `
+    -WindowStyle Hidden `
+    -PassThru
 }
 
 New-Item -ItemType Directory -Force -Path $RunDir, $LogDir, (Join-Path $Root "backend\data") | Out-Null
 
-# —— Prerequisites ——
+# Prerequisites
 if (-not (Get-Command java -ErrorAction SilentlyContinue)) {
   throw "Java not found. Install Temurin/OpenJDK 21+."
 }
@@ -135,13 +139,13 @@ if (-not (Test-Path $gradlew)) {
   throw "Missing backend\gradlew.bat"
 }
 
-# —— Optional Postgres ——
+# Optional Postgres
 $backendEnv = @{}
 if ($Postgres) {
   if (-not (Get-Command docker -ErrorAction SilentlyContinue)) {
     throw "Docker is required for -Postgres."
   }
-  Write-Abhios "Starting Postgres (docker compose)…"
+  Write-Abhios "Starting Postgres (docker compose)..."
   Push-Location $Root
   try {
     & docker compose up -d db
@@ -154,7 +158,7 @@ if ($Postgres) {
     Pop-Location
   }
 
-  Write-Abhios "Waiting for Postgres on localhost:5432…"
+  Write-Abhios "Waiting for Postgres on localhost:5432..."
   $deadline = (Get-Date).AddSeconds($WaitSeconds)
   $ready = $false
   while ((Get-Date) -lt $deadline) {
@@ -180,11 +184,11 @@ else {
   Write-Abhios "Using default H2 database (backend\data)"
 }
 
-# —— Frontend deps ——
+# Frontend deps
 $nodeModules = Join-Path $Root "frontend\node_modules"
 if (-not $SkipInstall) {
   if (-not (Test-Path $nodeModules)) {
-    Write-Abhios "Installing frontend dependencies (npm install)…"
+    Write-Abhios "Installing frontend dependencies (npm install)..."
     Push-Location (Join-Path $Root "frontend")
     try {
       & npm install
@@ -195,17 +199,18 @@ if (-not $SkipInstall) {
     }
   }
   else {
-    Write-Abhios "Frontend node_modules present — skipping npm install"
+    Write-Abhios "Frontend node_modules present - skipping npm install"
   }
 }
 
-# —— Start backend ——
+# Start backend
 if (Test-PidRunning $BackendPidFile) {
-  Write-Abhios "Backend already running (pid $(Get-Content $BackendPidFile -TotalCount 1))"
+  Write-Abhios ("Backend already running (pid {0})" -f (Get-Content $BackendPidFile -TotalCount 1))
 }
 else {
-  Write-Abhios "Starting backend on :8080…"
+  Write-Abhios "Starting backend on :8080..."
   if (Test-Path $BackendLog) { Remove-Item $BackendLog -Force -ErrorAction SilentlyContinue }
+  if (Test-Path "$BackendLog.err") { Remove-Item "$BackendLog.err" -Force -ErrorAction SilentlyContinue }
   $backendProc = Start-LoggedProcess `
     -WorkingDirectory (Join-Path $Root "backend") `
     -FilePath ".\gradlew.bat" `
@@ -215,13 +220,14 @@ else {
   Set-Content -Path $BackendPidFile -Value $backendProc.Id -Encoding ascii
 }
 
-# —— Start frontend ——
+# Start frontend
 if (Test-PidRunning $FrontendPidFile) {
-  Write-Abhios "Frontend already running (pid $(Get-Content $FrontendPidFile -TotalCount 1))"
+  Write-Abhios ("Frontend already running (pid {0})" -f (Get-Content $FrontendPidFile -TotalCount 1))
 }
 else {
-  Write-Abhios "Starting frontend on :5173…"
+  Write-Abhios "Starting frontend on :5173..."
   if (Test-Path $FrontendLog) { Remove-Item $FrontendLog -Force -ErrorAction SilentlyContinue }
+  if (Test-Path "$FrontendLog.err") { Remove-Item "$FrontendLog.err" -Force -ErrorAction SilentlyContinue }
   $frontendProc = Start-LoggedProcess `
     -WorkingDirectory (Join-Path $Root "frontend") `
     -FilePath "npm.cmd" `
