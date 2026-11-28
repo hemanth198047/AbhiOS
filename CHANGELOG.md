@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.2 — 2026-11-28
+
+- Unified search across tasks, notes, and commitments
+- Workspace export v2 includes goals, notes, commitments, decisions, risks, values, skills, roadmaps
+
 ## 0.5.1 — 2026-11-28
 
 - Skills tracking with current/target levels

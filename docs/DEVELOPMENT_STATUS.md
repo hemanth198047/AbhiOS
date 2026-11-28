@@ -1,29 +1,31 @@
 # Development Status
 
-Updated: 2026-11-28 13:35 IST (Asia/Kolkata)
+Updated: 2026-11-28 14:10 IST (Asia/Kolkata)
 
 ## Phase
 
-Phase 0–5 vertical slices complete on `main`
+**Phase 0–5 complete** on `main` (search + export hardening included)
 
 ## Completed
 
-- Phase 1–5 on main including notes, skills, roadmaps, flashcards
+- Full vertical slices through knowledge/learning
+- Unified search; export format `abhios-workspace-v2`
 
-## In progress / next
+## Next
 
-- Hardening / Phase 6 AI abstraction (deferred) / Phase 7 life extensions
+- Phase 6 AI abstraction when requested
+- Optional Phase 7 life domain stubs
 
 ## Feature status
 
 | Feature | Status |
 |---------|--------|
 | Core OS + GoalOS + calendar | Tested |
-| Growth (habits/journal/values/wheel) | Tested |
-| Professional (commitments/decisions/risks/meetings) | Tested |
-| Workspace templates | Tested |
-| Notes + links | Tested |
-| Skills / roadmaps / flashcards | Tested |
+| Growth | Tested |
+| Professional + templates | Tested |
+| Notes / skills / roadmaps / flashcards | Tested |
+| Unified search | Tested |
+| Export v2 | Tested |
 
 ## Known issues
 

@@ -1,31 +1,23 @@
 # Implementation Plan
 
-## Phase 0–3
+## Phase 0–5
 
-- [x] Discovery, vertical slice, GoalOS, calendar/capacity, growth (habits/journal/values/wheel)
+- [x] Discovery, vertical slice, GoalOS, calendar/capacity
+- [x] Growth: habits, journal, values, reflections, Wheel of Life
+- [x] Professional: stakeholders, commitments, decisions, risks, achievements, meetings, templates
+- [x] Knowledge: notes/links, skills, roadmaps, flashcards
+- [x] Hardening: unified search; export v2
 
-## Phase 4 — Professional excellence
+## Phase 6 — AI intelligence (deferred)
 
-- [x] Stakeholders
-- [x] Commitment register (+ overdue on Today)
-- [x] Decision journal (ADR-style)
-- [x] Risks
-- [x] Achievement journal
-- [x] Meetings intelligence (agenda, participants, actions → commitments)
-- [x] Principal Architect + general professional templates (configurable)
+- [ ] Local AI provider abstraction
+- [ ] Scoped memory / insights (after core usability)
 
-## Phase 5 — Knowledge and learning
+## Phase 7+ — Extended life / hardening / commercial
 
-- [x] Notes / second brain (create, search, pin fields)
-- [x] Linked notes
-- [x] Skills tracking
-- [x] Learning roadmaps + milestones
-- [x] Flashcards with SM-2-inspired spaced repetition
+Deferred per `MASTER_PRODUCT_PROMPT.md` until requested.
 
 ## Immediate next
 
-- Product hardening (search breadth, export enrichment) or Phase 6 AI abstraction when requested
-
-## Deferred
-
-Phases 6–10 per `MASTER_PRODUCT_PROMPT.md`. AI Phase 6 after core usability.
+- Local AI abstraction only on explicit request
+- Or UX polish / Phase 7 life stubs
