@@ -190,6 +190,17 @@ class ProIT {
                 .andExpect(jsonPath("$.templateKey").value("principal-architect"))
                 .andExpect(jsonPath("$.values.length()").value(3))
                 .andExpect(jsonPath("$.risks.length()").value(2));
+
+        mockMvc.perform(get("/api/v1/ai/providers").header("Authorization", "Bearer " + tokenA))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].id").value("deterministic-local"))
+                .andExpect(jsonPath("$[0].paid").value(false));
+
+        mockMvc.perform(get("/api/v1/workspaces/" + wsA + "/ai/insights").header("Authorization", "Bearer " + tokenA))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.provider").value("deterministic-local"))
+                .andExpect(jsonPath("$.paid").value(false))
+                .andExpect(jsonPath("$.insights").isArray());
     }
 
     private String register(String email, String name) throws Exception {

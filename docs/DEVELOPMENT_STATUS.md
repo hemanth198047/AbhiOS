@@ -1,31 +1,29 @@
 # Development Status
 
-Updated: 2026-11-28 14:10 IST (Asia/Kolkata)
+Updated: 2026-11-28 14:20 IST (Asia/Kolkata)
 
 ## Phase
 
-**Phase 0–5 complete** on `main` (search + export hardening included)
+**Phase 0–6 foundation complete** (deterministic local AI default)
 
 ## Completed
 
-- Full vertical slices through knowledge/learning
-- Unified search; export format `abhios-workspace-v2`
+- Phases 1–5 vertical slices
+- Search + export v2
+- AI provider abstraction with unpaid deterministic insights
 
 ## Next
 
-- Phase 6 AI abstraction when requested
-- Optional Phase 7 life domain stubs
+- Phase 7 life stubs or optional LLM providers on request
 
 ## Feature status
 
 | Feature | Status |
 |---------|--------|
-| Core OS + GoalOS + calendar | Tested |
-| Growth | Tested |
-| Professional + templates | Tested |
-| Notes / skills / roadmaps / flashcards | Tested |
-| Unified search | Tested |
-| Export v2 | Tested |
+| Core + GoalOS + calendar + growth + pro + knowledge | Tested |
+| Unified search + export v2 | Tested |
+| Deterministic local AI insights | Tested |
+| Paid / remote LLM providers | Not started (by design) |
 
 ## Known issues
 

@@ -849,4 +849,10 @@ export const api = {
       { method: "POST", body: JSON.stringify(body) },
       token,
     ),
+  aiInsights: (token: string, workspaceId: string) =>
+    request<{ provider: string; paid: boolean; insights: { category: string; title: string; detail: string; confidence: number }[] }>(
+      `/workspaces/${workspaceId}/ai/insights`,
+      {},
+      token,
+    ),
 };

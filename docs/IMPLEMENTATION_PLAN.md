@@ -8,16 +8,17 @@
 - [x] Knowledge: notes/links, skills, roadmaps, flashcards
 - [x] Hardening: unified search; export v2
 
-## Phase 6 — AI intelligence (deferred)
+## Phase 6 — AI intelligence
 
-- [ ] Local AI provider abstraction
-- [ ] Scoped memory / insights (after core usability)
+- [x] Provider abstraction (`AiProvider`)
+- [x] Deterministic local insights (default, unpaid)
+- [ ] Optional local LLM / paid providers (explicit opt-in only)
+- [ ] Scoped memory beyond deterministic signals
 
-## Phase 7+ — Extended life / hardening / commercial
+## Phase 7+ — Extended life / commercial
 
 Deferred per `MASTER_PRODUCT_PROMPT.md` until requested.
 
 ## Immediate next
 
-- Local AI abstraction only on explicit request
-- Or UX polish / Phase 7 life stubs
+- Phase 7 life stubs or UX polish when requested

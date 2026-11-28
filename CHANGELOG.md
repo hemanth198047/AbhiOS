@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.0 — 2026-11-28
+
+- AI provider abstraction with default deterministic-local insights (no paid AI)
+- Today page shows local insights from commitments, flashcards, and capacity
+
 ## 0.5.2 — 2026-11-28
 
 - Unified search across tasks, notes, and commitments

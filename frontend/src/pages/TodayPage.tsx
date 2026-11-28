@@ -3,10 +3,13 @@ import { api, type TodayResponse } from "../api/client";
 import { useAuth } from "../store/auth";
 import { useWorkspaceStore } from "../store/workspace";
 
+type Insight = { category: string; title: string; detail: string; confidence: number };
+
 export function TodayPage() {
   const token = useAuth((s) => s.token)!;
   const activeWorkspaceId = useWorkspaceStore((s) => s.activeWorkspaceId);
   const [data, setData] = useState<TodayResponse | null>(null);
+  const [insights, setInsights] = useState<Insight[]>([]);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -15,6 +18,10 @@ export function TodayPage() {
       try {
         const res = await api.today(token, activeWorkspaceId ? [activeWorkspaceId] : undefined);
         if (!cancelled) setData(res);
+        if (activeWorkspaceId) {
+          const ai = await api.aiInsights(token, activeWorkspaceId);
+          if (!cancelled) setInsights(ai.insights ?? []);
+        }
       } catch (err) {
         if (!cancelled) setError(err instanceof Error ? err.message : "Failed to load today");
       }
@@ -54,6 +61,24 @@ export function TodayPage() {
               <p className="muted">
                 Scheduled {data.capacity.scheduledMinutes} min · open tasks {data.capacity.openTaskCount}
               </p>
+            </section>
+          )}
+
+          {insights.length > 0 && (
+            <section className="panel stack">
+              <h2>Local insights</h2>
+              <p className="muted">Deterministic provider — no paid AI.</p>
+              <div className="list">
+                {insights.map((i) => (
+                  <div className="list-item" key={`${i.category}-${i.title}`}>
+                    <div>
+                      <strong>{i.title}</strong>
+                      <p className="muted">{i.category}</p>
+                      <p>{i.detail}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
             </section>
           )}
 
