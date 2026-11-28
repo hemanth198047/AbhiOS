@@ -193,12 +193,10 @@ class ProIT {
 
         mockMvc.perform(get("/api/v1/ai/providers").header("Authorization", "Bearer " + tokenA))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$[0].id").value("deterministic-local"))
-                .andExpect(jsonPath("$[0].paid").value(false));
+                .andExpect(jsonPath("$[?(@.id=='deterministic-local')].paid").value(org.hamcrest.Matchers.hasItem(false)));
 
         mockMvc.perform(get("/api/v1/workspaces/" + wsA + "/ai/insights").header("Authorization", "Bearer " + tokenA))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.provider").value("deterministic-local"))
                 .andExpect(jsonPath("$.paid").value(false))
                 .andExpect(jsonPath("$.insights").isArray());
     }

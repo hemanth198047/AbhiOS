@@ -24,6 +24,7 @@ const moreNav: { to: string; label: string; icon: IconName }[] = [
   { to: "/pro", label: "Professional", icon: "pro" },
   { to: "/notes", label: "Notes", icon: "notes" },
   { to: "/learning", label: "Learning", icon: "learning" },
+  { to: "/life/finance", label: "Life areas", icon: "heart" },
   { to: "/reviews", label: "Reviews", icon: "reviews" },
   { to: "/settings", label: "Settings", icon: "settings" },
 ];

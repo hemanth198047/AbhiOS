@@ -6,6 +6,32 @@ import { PageHeader } from "../components/PageHeader";
 
 const EXAMPLE_COLORS = ["#315e50", "#ef8d77", "#76ae8b", "#6fa3b5"];
 
+type AiModel = {
+  id: string;
+  providerId: string;
+  displayName: string;
+  description: string;
+  available: boolean;
+  free: boolean;
+  availabilityNote: string;
+};
+
+type AiSettings = {
+  profile: string;
+  autoSelect: boolean;
+  preferredProvider: string;
+  preferredModel: string;
+  ollamaBaseUrl: string;
+  active: {
+    providerId: string;
+    modelId: string;
+    displayName: string;
+    paid: boolean;
+    local: boolean;
+    reason: string;
+  };
+};
+
 export function SettingsPage() {
   const token = useAuth((s) => s.token)!;
   const { workspaces, setWorkspaces, activeWorkspaceId } = useWorkspaceStore();
@@ -16,6 +42,12 @@ export function SettingsPage() {
   const [templates, setTemplates] = useState<{ key: string; name: string; description: string }[]>([]);
   const [templateMsg, setTemplateMsg] = useState<string | null>(null);
 
+  const [ai, setAi] = useState<AiSettings | null>(null);
+  const [models, setModels] = useState<AiModel[]>([]);
+  const [ollamaReachable, setOllamaReachable] = useState(false);
+  const [aiBusy, setAiBusy] = useState(false);
+  const [aiMsg, setAiMsg] = useState<string | null>(null);
+
   useEffect(() => {
     api
       .listWorkspaces(token)
@@ -25,16 +57,27 @@ export function SettingsPage() {
       .listWorkspaceTemplates(token)
       .then(setTemplates)
       .catch(() => undefined);
+    void loadAi();
   }, [token, setWorkspaces]);
+
+  async function loadAi() {
+    try {
+      const [settings, catalog] = await Promise.all([api.aiSettings(token), api.aiModels(token)]);
+      setAi(settings);
+      setModels(catalog.models);
+      setOllamaReachable(catalog.ollamaReachable);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to load AI settings");
+    }
+  }
 
   async function onCreate(e: FormEvent) {
     e.preventDefault();
     try {
-      const created = await api.createWorkspace(token, { name, color });
+      await api.createWorkspace(token, { name, color });
       setWorkspaces([...(await api.listWorkspaces(token))]);
       setName("");
       setError(null);
-      void created;
     } catch (err) {
       setError(err instanceof Error ? err.message : "Create failed");
     }
@@ -50,9 +93,159 @@ export function SettingsPage() {
     }
   }
 
+  async function saveAi(e: FormEvent) {
+    e.preventDefault();
+    if (!ai) return;
+    setAiBusy(true);
+    setAiMsg(null);
+    try {
+      const saved = await api.updateAiSettings(token, {
+        profile: ai.profile,
+        autoSelect: ai.autoSelect,
+        preferredProvider: ai.preferredProvider,
+        preferredModel: ai.preferredModel,
+        ollamaBaseUrl: ai.ollamaBaseUrl,
+      });
+      setAi(saved);
+      const catalog = await api.aiModels(token);
+      setModels(catalog.models);
+      setOllamaReachable(catalog.ollamaReachable);
+      setAiMsg(`Active model: ${saved.active.displayName} — ${saved.active.reason}`);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to save AI settings");
+    } finally {
+      setAiBusy(false);
+    }
+  }
+
+  async function refreshModels() {
+    setAiBusy(true);
+    try {
+      const catalog = await api.refreshAiModels(token);
+      setModels(catalog.models);
+      setOllamaReachable(catalog.ollamaReachable);
+      const settings = await api.aiSettings(token);
+      setAi(settings);
+      setAiMsg(`Refreshed. Active: ${catalog.active.displayName} (${catalog.active.reason})`);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Refresh failed");
+    } finally {
+      setAiBusy(false);
+    }
+  }
+
+  function selectModel(model: AiModel) {
+    if (!ai) return;
+    setAi({
+      ...ai,
+      preferredProvider: model.providerId,
+      preferredModel: model.id,
+      autoSelect: ai.autoSelect,
+    });
+  }
+
   return (
     <div className="stack">
-      <PageHeader kicker="PREFERENCES" title="Settings" subtitle="Workspaces are configurable labels — examples like Personal or client spaces are yours to name." />
+      <PageHeader
+        kicker="PREFERENCES"
+        title="Settings"
+        subtitle="Workspaces, free AI models, and export — paid AI stays off unless you add it later."
+      />
+
+      <section className="panel stack">
+        <div className="panel-header">
+          <div>
+            <span className="section-kicker">ARTIFICIAL INTELLIGENCE</span>
+            <h2>Free models across AbhiOS</h2>
+          </div>
+          <button className="btn ghost" type="button" disabled={aiBusy} onClick={() => void refreshModels()}>
+            Refresh availability
+          </button>
+        </div>
+        <p className="muted">
+          Default is zero-cost. Auto-select picks the first available free model (Ollama if running, otherwise
+          deterministic local). Paid providers are not offered here.
+        </p>
+
+        {ai && (
+          <form className="stack" onSubmit={saveAi}>
+            <div className="row">
+              <span className={`pill${ai.active.paid ? " danger" : ""}`}>
+                Active: {ai.active.displayName}
+              </span>
+              <span className="pill">{ollamaReachable ? "Ollama reachable" : "Ollama offline"}</span>
+              <span className="muted">{ai.active.reason}</span>
+            </div>
+
+            <label className="field">
+              <span>Operating profile</span>
+              <select
+                value={ai.profile}
+                onChange={(e) => setAi({ ...ai, profile: e.target.value })}
+              >
+                <option value="OFFLINE">Offline — deterministic only</option>
+                <option value="ZERO_COST">Zero-cost — free local models (default)</option>
+                <option value="BALANCED">Balanced — prefer small free local LLMs</option>
+                <option value="QUALITY">Quality — still free/local only in AbhiOS</option>
+              </select>
+            </label>
+
+            <label className="row" style={{ alignItems: "center", gap: 10 }}>
+              <input
+                type="checkbox"
+                checked={ai.autoSelect}
+                onChange={(e) => setAi({ ...ai, autoSelect: e.target.checked })}
+              />
+              <span>Auto-select best available free model</span>
+            </label>
+
+            <label className="field">
+              <span>Ollama base URL</span>
+              <input
+                value={ai.ollamaBaseUrl}
+                onChange={(e) => setAi({ ...ai, ollamaBaseUrl: e.target.value })}
+                placeholder="http://127.0.0.1:11434"
+              />
+            </label>
+
+            <div className="list">
+              {models.map((m) => (
+                <button
+                  key={`${m.providerId}:${m.id}`}
+                  type="button"
+                  className="list-item"
+                  style={{
+                    width: "100%",
+                    textAlign: "left",
+                    cursor: "pointer",
+                    background:
+                      ai.preferredModel === m.id && ai.preferredProvider === m.providerId
+                        ? "var(--accent-soft)"
+                        : "transparent",
+                  }}
+                  onClick={() => selectModel(m)}
+                >
+                  <div>
+                    <strong>
+                      {m.displayName} {m.free ? "" : "(paid)"}
+                    </strong>
+                    <p className="muted">{m.description}</p>
+                    <p className="muted">{m.availabilityNote}</p>
+                  </div>
+                  <span className={`pill${m.available ? "" : " warn"}`}>
+                    {m.available ? "Available" : "Unavailable"}
+                  </span>
+                </button>
+              ))}
+            </div>
+
+            <button className="btn" type="submit" disabled={aiBusy}>
+              {aiBusy ? "Saving…" : "Save AI settings"}
+            </button>
+            {aiMsg && <p className="muted">{aiMsg}</p>}
+          </form>
+        )}
+      </section>
 
       <form className="panel stack" onSubmit={onCreate}>
         <h2>Create workspace</h2>

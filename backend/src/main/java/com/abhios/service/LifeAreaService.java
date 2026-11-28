@@ -1,0 +1,100 @@
+package com.abhios.service;
+
+import com.abhios.api.dto.LifeDtos;
+import com.abhios.domain.life.LifeArea;
+import com.abhios.domain.life.LifeAreaItem;
+import com.abhios.domain.life.LifeAreaItemRepository;
+import com.abhios.domain.life.LifeAreaItemStatus;
+import com.abhios.exception.ApiException;
+import java.time.Instant;
+import java.util.List;
+import java.util.Locale;
+import java.util.UUID;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+@Service
+public class LifeAreaService {
+
+    private final LifeAreaItemRepository repository;
+    private final WorkspaceAccessService workspaceAccessService;
+
+    public LifeAreaService(LifeAreaItemRepository repository, WorkspaceAccessService workspaceAccessService) {
+        this.repository = repository;
+        this.workspaceAccessService = workspaceAccessService;
+    }
+
+    @Transactional(readOnly = true)
+    public List<LifeDtos.LifeAreaItemResponse> list(UUID userId, UUID workspaceId, String area) {
+        workspaceAccessService.requireMembership(workspaceId, userId);
+        LifeArea lifeArea = parseArea(area);
+        return repository.findByWorkspaceIdAndAreaOrderByUpdatedAtDesc(workspaceId, lifeArea).stream()
+                .map(this::toResponse)
+                .toList();
+    }
+
+    @Transactional
+    public LifeDtos.LifeAreaItemResponse create(
+            UUID userId, UUID workspaceId, String area, LifeDtos.CreateLifeAreaItemRequest req) {
+        workspaceAccessService.requireMembership(workspaceId, userId);
+        LifeArea lifeArea = parseArea(area);
+        Instant now = Instant.now();
+        LifeAreaItemStatus status = parseStatus(req.status() == null ? "OPEN" : req.status());
+        LifeAreaItem item = new LifeAreaItem(
+                UUID.randomUUID(),
+                workspaceId,
+                lifeArea,
+                req.title().trim(),
+                req.notes(),
+                status,
+                Boolean.TRUE.equals(req.excludeFromAi()),
+                now);
+        return toResponse(repository.save(item));
+    }
+
+    @Transactional
+    public LifeDtos.LifeAreaItemResponse update(
+            UUID userId, UUID workspaceId, UUID itemId, LifeDtos.UpdateLifeAreaItemRequest req) {
+        workspaceAccessService.requireMembership(workspaceId, userId);
+        LifeAreaItem item = repository
+                .findByIdAndWorkspaceId(itemId, workspaceId)
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Life item not found"));
+        item.update(
+                req.title().trim(),
+                req.notes(),
+                parseStatus(req.status()),
+                Boolean.TRUE.equals(req.excludeFromAi()),
+                Instant.now());
+        return toResponse(repository.save(item));
+    }
+
+    private LifeArea parseArea(String area) {
+        try {
+            return LifeArea.valueOf(area.trim().toUpperCase(Locale.ROOT));
+        } catch (Exception e) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "Unknown life area");
+        }
+    }
+
+    private LifeAreaItemStatus parseStatus(String status) {
+        try {
+            return LifeAreaItemStatus.valueOf(status.trim().toUpperCase(Locale.ROOT));
+        } catch (Exception e) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "Unknown status");
+        }
+    }
+
+    private LifeDtos.LifeAreaItemResponse toResponse(LifeAreaItem i) {
+        return new LifeDtos.LifeAreaItemResponse(
+                i.getId(),
+                i.getWorkspaceId(),
+                i.getArea().name(),
+                i.getTitle(),
+                i.getNotes(),
+                i.getStatus().name(),
+                i.isExcludeFromAi(),
+                i.getCreatedAt(),
+                i.getUpdatedAt());
+    }
+}

@@ -864,9 +864,157 @@ export const api = {
       token,
     ),
   aiInsights: (token: string, workspaceId: string) =>
-    request<{ provider: string; paid: boolean; insights: { category: string; title: string; detail: string; confidence: number }[] }>(
-      `/workspaces/${workspaceId}/ai/insights`,
-      {},
+    request<{
+      provider: string;
+      model?: string;
+      paid: boolean;
+      selectionReason?: string;
+      insights: { category: string; title: string; detail: string; confidence: number }[];
+    }>(`/workspaces/${workspaceId}/ai/insights`, {}, token),
+  aiSettings: (token: string) =>
+    request<{
+      profile: string;
+      autoSelect: boolean;
+      preferredProvider: string;
+      preferredModel: string;
+      ollamaBaseUrl: string;
+      active: {
+        providerId: string;
+        modelId: string;
+        displayName: string;
+        paid: boolean;
+        local: boolean;
+        reason: string;
+      };
+      updatedAt: string;
+    }>("/ai/settings", {}, token),
+  updateAiSettings: (
+    token: string,
+    body: {
+      profile: string;
+      autoSelect: boolean;
+      preferredProvider: string;
+      preferredModel: string;
+      ollamaBaseUrl: string;
+    },
+  ) =>
+    request<{
+      profile: string;
+      autoSelect: boolean;
+      preferredProvider: string;
+      preferredModel: string;
+      ollamaBaseUrl: string;
+      active: {
+        providerId: string;
+        modelId: string;
+        displayName: string;
+        paid: boolean;
+        local: boolean;
+        reason: string;
+      };
+      updatedAt: string;
+    }>("/ai/settings", { method: "PUT", body: JSON.stringify(body) }, token),
+  aiModels: (token: string) =>
+    request<{
+      ollamaReachable: boolean;
+      active: {
+        providerId: string;
+        modelId: string;
+        displayName: string;
+        paid: boolean;
+        local: boolean;
+        reason: string;
+      };
+      models: {
+        id: string;
+        providerId: string;
+        displayName: string;
+        description: string;
+        requiresLocalRuntime: boolean;
+        available: boolean;
+        free: boolean;
+        availabilityNote: string;
+      }[];
+    }>("/ai/models", {}, token),
+  refreshAiModels: (token: string) =>
+    request<{
+      ollamaReachable: boolean;
+      active: {
+        providerId: string;
+        modelId: string;
+        displayName: string;
+        paid: boolean;
+        local: boolean;
+        reason: string;
+      };
+      models: {
+        id: string;
+        providerId: string;
+        displayName: string;
+        description: string;
+        requiresLocalRuntime: boolean;
+        available: boolean;
+        free: boolean;
+        availabilityNote: string;
+      }[];
+    }>("/ai/models/refresh", { method: "POST" }, token),
+  aiAssist: (token: string, workspaceId: string, body: { kind: string; input?: string }) =>
+    request<{ provider: string; model: string; paid: boolean; output: string }>(
+      `/workspaces/${workspaceId}/ai/assist`,
+      { method: "POST", body: JSON.stringify(body) },
+      token,
+    ),
+  listLifeItems: (token: string, workspaceId: string, area: string) =>
+    request<
+      {
+        id: string;
+        workspaceId: string;
+        area: string;
+        title: string;
+        notes?: string | null;
+        status: string;
+        excludeFromAi: boolean;
+        createdAt: string;
+        updatedAt: string;
+      }[]
+    >(`/workspaces/${workspaceId}/life/${encodeURIComponent(area)}`, {}, token),
+  createLifeItem: (
+    token: string,
+    workspaceId: string,
+    area: string,
+    body: { title: string; notes?: string; status?: string; excludeFromAi?: boolean },
+  ) =>
+    request<{
+      id: string;
+      workspaceId: string;
+      area: string;
+      title: string;
+      notes?: string | null;
+      status: string;
+      excludeFromAi: boolean;
+      createdAt: string;
+      updatedAt: string;
+    }>(`/workspaces/${workspaceId}/life/${encodeURIComponent(area)}`, { method: "POST", body: JSON.stringify(body) }, token),
+  updateLifeItem: (
+    token: string,
+    workspaceId: string,
+    area: string,
+    itemId: string,
+    body: { title: string; notes?: string; status: string; excludeFromAi: boolean },
+  ) =>
+    request<{
+      id: string;
+      workspaceId: string;
+      area: string;
+      title: string;
+      notes?: string | null;
+      status: string;
+      excludeFromAi: boolean;
+      createdAt: string;
+      updatedAt: string;
+    }>(
+      `/workspaces/${workspaceId}/life/${encodeURIComponent(area)}/${itemId}`,
+      { method: "PUT", body: JSON.stringify(body) },
       token,
     ),
 };

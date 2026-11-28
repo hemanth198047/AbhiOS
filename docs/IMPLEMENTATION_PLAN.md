@@ -12,13 +12,16 @@
 
 - [x] Provider abstraction (`AiProvider`)
 - [x] Deterministic local insights (default, unpaid)
-- [ ] Optional local LLM / paid providers (explicit opt-in only)
-- [ ] Scoped memory beyond deterministic signals
+- [x] AI Settings: free-model catalog, availability probe, auto-select
+- [x] Optional local LLM via Ollama (free models only; graceful fallback)
+- [x] Cross-app assist endpoint (`/ai/assist`) used from Today + Life areas
+- [ ] Scoped memory beyond deterministic signals (later)
 
-## Phase 7+ — Extended life / commercial
+## Phase 7 — Extended life management (stubs)
 
-Deferred per `MASTER_PRODUCT_PROMPT.md` until requested.
+- [x] Life area items API + UI: family, finance, health, spiritual, relationship, entrepreneurship
+- [ ] Deeper domain workflows (budgets, health metrics, etc.) when requested
 
 ## Immediate next
 
-- Phase 7 life stubs or UX polish when requested
+- Phase 7 depth, scoped AI memory, or Phase 8 integrations when requested

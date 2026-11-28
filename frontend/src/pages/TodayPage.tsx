@@ -23,6 +23,8 @@ export function TodayPage() {
   const activeWorkspaceId = useWorkspaceStore((s) => s.activeWorkspaceId);
   const [data, setData] = useState<TodayResponse | null>(null);
   const [insights, setInsights] = useState<Insight[]>([]);
+  const [aiMeta, setAiMeta] = useState<string | null>(null);
+  const [assistOut, setAssistOut] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -33,7 +35,12 @@ export function TodayPage() {
         if (!cancelled) setData(res);
         if (activeWorkspaceId) {
           const ai = await api.aiInsights(token, activeWorkspaceId);
-          if (!cancelled) setInsights(ai.insights ?? []);
+          if (!cancelled) {
+            setInsights(ai.insights ?? []);
+            setAiMeta(
+              `${ai.provider}${ai.model ? "/" + ai.model : ""}${ai.selectionReason ? " · " + ai.selectionReason : ""}`,
+            );
+          }
         }
       } catch (err) {
         if (!cancelled) setError(err instanceof Error ? err.message : "Failed to load today");
@@ -70,6 +77,26 @@ export function TodayPage() {
               <Icon name="timer" size={17} />
               Pomodoro
             </button>
+            <button
+              className="btn ghost"
+              type="button"
+              disabled={!activeWorkspaceId}
+              onClick={async () => {
+                if (!activeWorkspaceId) return;
+                try {
+                  const res = await api.aiAssist(token, activeWorkspaceId, {
+                    kind: "SUGGEST_NEXT",
+                    input: "What deserves focus this morning?",
+                  });
+                  setAssistOut(res.output);
+                } catch (err) {
+                  setError(err instanceof Error ? err.message : "AI assist failed");
+                }
+              }}
+            >
+              <Icon name="spark" size={17} />
+              Ask AI
+            </button>
             <Link className="primary-button" to="/inbox">
               <Icon name="plus" size={17} />
               Add new
@@ -90,6 +117,13 @@ export function TodayPage() {
           </button>
         </div>
       )}
+      {assistOut && (
+        <div className="panel stack">
+          <span className="section-kicker">FREE AI ASSIST</span>
+          <p>{assistOut}</p>
+        </div>
+      )}
+      {aiMeta && <p className="muted">AI: {aiMeta}</p>}
       {!data && !error && <p className="muted">Loading…</p>}
 
       {data && (

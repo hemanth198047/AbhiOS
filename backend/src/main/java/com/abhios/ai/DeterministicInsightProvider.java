@@ -33,6 +33,21 @@ public class DeterministicInsightProvider implements AiProvider {
     }
 
     @Override
+    public String displayName() {
+        return "Deterministic local";
+    }
+
+    @Override
+    public boolean paid() {
+        return false;
+    }
+
+    @Override
+    public boolean available() {
+        return true;
+    }
+
+    @Override
     public boolean enabled() {
         return true;
     }
@@ -72,5 +87,23 @@ public class DeterministicInsightProvider implements AiProvider {
                     0.7));
         }
         return insights;
+    }
+
+    @Override
+    public String assist(UUID userId, UUID workspaceId, String kind, String input, String modelId) {
+        String text = input == null ? "" : input.trim();
+        return switch (kind == null ? "" : kind.toUpperCase()) {
+            case "SUGGEST_NEXT" -> text.isBlank()
+                    ? "Pick one overdue commitment or a due flashcard — small closed loops beat open loops."
+                    : "Next step for \"" + truncate(text, 80) + "\": define a 25-minute outcome and schedule it.";
+            case "SUMMARIZE" -> text.isBlank()
+                    ? "Nothing to summarize yet."
+                    : "Summary: " + truncate(text, 220);
+            default -> "Deterministic assist: keep workspaces isolated, confirm high-impact actions, prefer local free models.";
+        };
+    }
+
+    private static String truncate(String s, int max) {
+        return s.length() <= max ? s : s.substring(0, max - 1) + "…";
     }
 }

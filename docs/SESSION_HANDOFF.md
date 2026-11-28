@@ -1,20 +1,20 @@
 # SESSION HANDOFF
 
-**Updated:** 2026-11-28 14:35 IST (Asia/Kolkata)  
-**Phase:** Phase 0–6 foundation + sample design system applied  
+**Updated:** 2026-11-28 15:30 IST (Asia/Kolkata)  
+**Phase:** Phase 0–7 foundation (AI settings + life stubs)  
 **Branch:** `main` (push directly; no PRs)
 
 ## Exact next action
 
-1. Optional Phase 7 life stubs (finance / health / family) when requested.
-2. Optional paid/local LLM providers behind `AiProvider` — never default on.
-3. Postgres path verification when Docker is available; UX polish pass.
+1. Deeper Phase 7 domain workflows (finance/health metrics) when requested.
+2. Scoped AI memory beyond deterministic signals.
+3. Postgres path verification when Docker is available.
 
 ## Done this run
 
-- Phase 3–5 complete
-- Search + export hardening
-- Phase 6 start: `AiProvider` + deterministic-local insights on Today (paid=false)
+- AI Settings: free-model catalog, Ollama probe, auto-select available free model
+- Cross-app `/ai/assist`; Today Ask AI + Life “Ask free AI”
+- Phase 7 life-area stubs (family, finance, health, spiritual, relationship, entrepreneurship)
 
 ## Tests
 

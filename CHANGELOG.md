@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.0 — 2026-11-28
+
+- AI Settings: free-model catalog, Ollama availability probe, auto-select best available free model
+- Cross-app AI assist endpoint; Today + Life areas can ask the active free model
+- Phase 7 life-area stubs: family, finance, health, spiritual, relationship, entrepreneurship
+
 ## 0.6.2 — 2026-11-28
 
 - Windows PowerShell start/stop/setup scripts aligned with Unix scripts
