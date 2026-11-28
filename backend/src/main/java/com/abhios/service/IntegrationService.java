@@ -9,9 +9,17 @@ import com.abhios.domain.workspace.Workspace;
 import com.abhios.exception.ApiException;
 import com.abhios.integration.IcsCalendarIntegration;
 import com.abhios.integration.IcsCodec;
+import com.abhios.integration.IcsFeedIntegration;
 import com.abhios.integration.IntegrationProvider;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -28,6 +36,7 @@ public class IntegrationService {
     private final IntegrationConnectionRepository connectionRepository;
     private final CalendarEventRepository calendarEventRepository;
     private final WorkspaceAccessService workspaceAccessService;
+    private final ObjectMapper objectMapper = new ObjectMapper();
 
     public IntegrationService(
             List<IntegrationProvider> providers,
@@ -49,6 +58,7 @@ public class IntegrationService {
                 .collect(Collectors.toMap(IntegrationConnection::getProviderKey, Function.identity(), (a, b) -> a));
 
         return providers.stream()
+                .sorted(java.util.Comparator.comparing(IntegrationProvider::key))
                 .map(p -> {
                     IntegrationConnection c = byKey.get(p.key());
                     boolean enabled = c != null && c.isEnabled();
@@ -151,6 +161,75 @@ public class IntegrationService {
         return new IntegrationDtos.ImportResult(imported, skipped, warnings);
     }
 
+    @Transactional
+    public IntegrationDtos.ProviderInfo setFeedUrl(UUID userId, UUID workspaceId, String feedUrl) {
+        workspaceAccessService.requireMembership(workspaceId, userId);
+        requireProvider(IcsFeedIntegration.KEY);
+        String url = normalizeFeedUrl(feedUrl);
+        Instant now = Instant.now();
+        Map<String, Object> config = new HashMap<>();
+        config.put("feedUrl", url);
+        String json;
+        try {
+            json = objectMapper.writeValueAsString(config);
+        } catch (Exception e) {
+            throw new ApiException(HttpStatus.INTERNAL_SERVER_ERROR, "Failed to store feed URL");
+        }
+        IntegrationConnection connection = connectionRepository
+                .findByWorkspaceIdAndProviderKey(workspaceId, IcsFeedIntegration.KEY)
+                .orElseGet(() -> connectionRepository.save(new IntegrationConnection(
+                        UUID.randomUUID(),
+                        workspaceId,
+                        IcsFeedIntegration.KEY,
+                        true,
+                        "Remote ICS / webcal feed",
+                        json,
+                        now)));
+        connection.setEnabled(true, now);
+        connection.setConfigJson(json, now);
+        connectionRepository.save(connection);
+        return setEnabled(userId, workspaceId, IcsFeedIntegration.KEY, true);
+    }
+
+    @Transactional
+    public IntegrationDtos.SyncResult syncFeed(UUID userId, UUID workspaceId) throws Exception {
+        workspaceAccessService.requireMembership(workspaceId, userId);
+        IntegrationConnection connection = connectionRepository
+                .findByWorkspaceIdAndProviderKey(workspaceId, IcsFeedIntegration.KEY)
+                .orElseThrow(() -> new ApiException(HttpStatus.BAD_REQUEST, "ICS feed not configured"));
+        if (connection.getConfigJson() == null || connection.getConfigJson().isBlank()) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "ICS feed URL missing");
+        }
+        String feedUrl = objectMapper.readTree(connection.getConfigJson()).path("feedUrl").asText(null);
+        if (feedUrl == null || feedUrl.isBlank()) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "ICS feed URL missing");
+        }
+        HttpRequest req = HttpRequest.newBuilder(URI.create(feedUrl))
+                .timeout(Duration.ofSeconds(20))
+                .GET()
+                .build();
+        HttpResponse<String> res =
+                HttpClient.newHttpClient().send(req, HttpResponse.BodyHandlers.ofString());
+        if (res.statusCode() < 200 || res.statusCode() >= 300) {
+            throw new ApiException(HttpStatus.BAD_GATEWAY, "Feed fetch failed (" + res.statusCode() + ")");
+        }
+        IntegrationDtos.ImportResult imported = importIcs(userId, workspaceId, res.body());
+        setEnabled(userId, workspaceId, IcsFeedIntegration.KEY, true);
+        return new IntegrationDtos.SyncResult(
+                imported.imported(), "Synced " + imported.imported() + " event(s) from feed");
+    }
+
+    private static String normalizeFeedUrl(String feedUrl) {
+        String u = feedUrl.trim();
+        if (u.startsWith("webcal://")) {
+            u = "https://" + u.substring("webcal://".length());
+        }
+        if (!(u.startsWith("http://") || u.startsWith("https://"))) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "Feed URL must be http(s) or webcal");
+        }
+        return u;
+    }
+
     private IntegrationProvider requireProvider(String key) {
         return providers.stream()
                 .filter(p -> p.key().equals(key))
@@ -158,3 +237,4 @@ public class IntegrationService {
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Unknown integration: " + key));
     }
 }
+

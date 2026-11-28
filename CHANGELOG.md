@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.10.0 — 2026-11-28
+
+- Scoped workspace AI memory (CRUD + assist retrieval; exclude/expire supported)
+- Life-area depth: category, amount/unit, summaries for finance/health
+- Remote ICS/webcal feed sync; Google & Outlook OAuth connectors (credential-gated)
+- Playwright + axe-core auth smoke (`npm run test:e2e`)
+
 ## 0.9.0 — 2026-11-28
 
 - Phase 9 hardening: security headers, auth rate limiting, request size bounds

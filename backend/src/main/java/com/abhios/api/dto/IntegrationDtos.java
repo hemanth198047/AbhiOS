@@ -22,4 +22,11 @@ public final class IntegrationDtos {
     public record ImportIcsRequest(@NotBlank String ics) {}
 
     public record ImportResult(int imported, int skipped, List<String> warnings) {}
+
+    public record SetFeedUrlRequest(@NotBlank String feedUrl) {}
+
+    public record OAuthStartResponse(String providerKey, String authorizationUrl, boolean credentialsConfigured) {}
+
+    public record SyncResult(int imported, String message) {}
 }
+

@@ -42,9 +42,10 @@ Default DB is **H2** under `backend/data` (no Docker).
 - Register / login (JWT) with auth rate limiting
 - Workspaces with membership isolation
 - Inbox, projects, tasks, Today, goals, calendar, habits, journal, growth, pro, notes, learning, life areas
-- Free AI (deterministic + optional Ollama); ICS calendar import/export
+- Free AI (deterministic + optional Ollama) with scoped workspace memory
+- Life areas with finance/health amounts; ICS file + feed sync; optional Google/Outlook OAuth
 - JSON workspace export; local H2 backup/restore scripts
-- Security headers + actuator health/info
+- Security headers + actuator health/info; Playwright/axe smoke tests
 
 ## Documentation
 

@@ -12,6 +12,7 @@ AbhiOS hardening focuses on **local single-user reliability** before any commerc
 | Health / info | Actuator health (incl. DB) + `/actuator/info` product metadata |
 | Recovery | `scripts/backup.sh` / `restore.sh` (+ Windows PS1) for H2 `backend/data` |
 | Accessibility | Skip link, focus-visible, reduced-motion, auth errors as `role="alert"` |
+| UI QA | Playwright + axe smoke on `/auth` (`frontend/e2e`) |
 | Tests | `HardeningIT` — health, headers, auth rate limit |
 
 ## Operator checklist

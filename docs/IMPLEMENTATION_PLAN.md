@@ -15,19 +15,20 @@
 - [x] AI Settings: free-model catalog, availability probe, auto-select
 - [x] Optional local LLM via Ollama (free models only; graceful fallback)
 - [x] Cross-app assist endpoint (`/ai/assist`) used from Today + Life areas
-- [ ] Scoped memory beyond deterministic signals (later)
+- [x] Scoped workspace AI memory (inspect / edit / delete / exclude)
 
-## Phase 7 — Extended life management (stubs)
+## Phase 7 — Extended life management
 
 - [x] Life area items API + UI: family, finance, health, spiritual, relationship, entrepreneurship
-- [ ] Deeper domain workflows (budgets, health metrics, etc.) when requested
+- [x] Depth fields: category, amount/unit, due/recorded; area summary totals
 
-## Phase 8 — Optional integrations (foundation)
+## Phase 8 — Optional integrations
 
 - [x] `IntegrationProvider` SPI (optional, removable, no Abhi* product coupling)
 - [x] ICS calendar file import/export (RFC 5545 subset, no OAuth)
+- [x] Remote ICS / webcal feed sync
+- [x] Google + Outlook OAuth connectors (activate when client credentials are set)
 - [x] Settings → Integrations enable/disable; disable does not break core calendar
-- [ ] OAuth calendar providers (Google/Outlook) when requested
 
 ## Phase 9 — Product hardening
 
@@ -36,8 +37,13 @@
 - [x] Backup / restore scripts (H2 local data)
 - [x] Accessibility polish (reduced-motion, auth alerts)
 - [x] HardeningIT + RELEASE / HARDENING docs
-- [ ] Broader UI QA automation (axe/Playwright) when requested
+- [x] Playwright + axe smoke (`frontend` `npm run test:e2e`)
+
+## Phase 10 — Commercial expansion
+
+- [ ] Multi-user commercial hosting, entitlements, billing — **only when explicitly authorized**
 
 ## Immediate next
 
-- Phase 7 depth, scoped AI memory, OAuth calendars, or Phase 10 **only when authorized**
+- Phase 10 commercial packaging when authorized
+- Deeper OAuth event sync pull when credentials are available in an environment

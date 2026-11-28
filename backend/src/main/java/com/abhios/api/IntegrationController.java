@@ -74,4 +74,18 @@ public class IntegrationController {
         String ics = new String(file.getBytes(), StandardCharsets.UTF_8);
         return integrationService.importIcs(principal.getId(), workspaceId, ics);
     }
+
+    @PutMapping("/ics-feed/url")
+    public IntegrationDtos.ProviderInfo setFeedUrl(
+            @AuthenticationPrincipal UserPrincipal principal,
+            @PathVariable UUID workspaceId,
+            @Valid @RequestBody IntegrationDtos.SetFeedUrlRequest request) {
+        return integrationService.setFeedUrl(principal.getId(), workspaceId, request.feedUrl());
+    }
+
+    @PostMapping("/ics-feed/sync")
+    public IntegrationDtos.SyncResult syncFeed(
+            @AuthenticationPrincipal UserPrincipal principal, @PathVariable UUID workspaceId) throws Exception {
+        return integrationService.syncFeed(principal.getId(), workspaceId);
+    }
 }

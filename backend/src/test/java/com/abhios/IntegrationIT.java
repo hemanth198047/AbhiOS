@@ -34,9 +34,9 @@ class IntegrationIT {
 
         mockMvc.perform(get("/api/v1/workspaces/" + ws + "/integrations").header("Authorization", "Bearer " + token))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$[0].key").value("ics-calendar"))
-                .andExpect(jsonPath("$[0].enabled").value(false))
-                .andExpect(jsonPath("$[0].localOnly").value(true));
+                .andExpect(jsonPath("$[?(@.key=='ics-calendar')].localOnly").value(org.hamcrest.Matchers.hasItem(true)))
+                .andExpect(jsonPath("$[?(@.key=='ics-calendar')].enabled").value(org.hamcrest.Matchers.hasItem(false)))
+                .andExpect(jsonPath("$[?(@.key=='google-calendar')].localOnly").value(org.hamcrest.Matchers.hasItem(false)));
 
         String ics = """
                 BEGIN:VCALENDAR
@@ -60,7 +60,7 @@ class IntegrationIT {
 
         mockMvc.perform(get("/api/v1/workspaces/" + ws + "/integrations").header("Authorization", "Bearer " + token))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$[0].enabled").value(true));
+                .andExpect(jsonPath("$[?(@.key=='ics-calendar')].enabled").value(org.hamcrest.Matchers.hasItem(true)));
 
         MvcResult export = mockMvc.perform(get("/api/v1/workspaces/" + ws + "/integrations/ics/export")
                         .header("Authorization", "Bearer " + token))

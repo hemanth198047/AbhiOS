@@ -59,6 +59,7 @@ export function SettingsPage() {
   const [integrations, setIntegrations] = useState<Integration[]>([]);
   const [icsMsg, setIcsMsg] = useState<string | null>(null);
   const [icsBusy, setIcsBusy] = useState(false);
+  const [feedUrl, setFeedUrl] = useState("");
 
   useEffect(() => {
     api
@@ -332,8 +333,8 @@ export function SettingsPage() {
           </div>
         </div>
         <p className="muted">
-          File-based adapters only for now. No OAuth and no links to other Abhi* products. Core calendar keeps
-          working if you disable an integration.
+          ICS file/feed adapters work locally. Google/Outlook OAuth activate only when you set client credentials.
+          No links to other Abhi* products. Core calendar keeps working if you disable an integration.
         </p>
         {!activeWorkspaceId && <p className="muted">Select a workspace to manage integrations.</p>}
         <div className="list">
@@ -342,27 +343,88 @@ export function SettingsPage() {
               <div>
                 <strong>{i.displayName}</strong>
                 <p className="muted">{i.description}</p>
-                <p className="muted">{i.localOnly ? "Local file only" : "External"} · optional</p>
+                <p className="muted">{i.localOnly ? "Local / file" : "OAuth external"} · optional</p>
               </div>
-              <button
-                className="btn ghost"
-                type="button"
-                disabled={!activeWorkspaceId || icsBusy}
-                onClick={async () => {
-                  if (!activeWorkspaceId) return;
-                  try {
-                    const updated = await api.setIntegrationEnabled(token, activeWorkspaceId, i.key, !i.enabled);
-                    setIntegrations((prev) => prev.map((x) => (x.key === i.key ? { ...x, ...updated } : x)));
-                    setError(null);
-                  } catch (err) {
-                    setError(err instanceof Error ? err.message : "Failed to update integration");
-                  }
-                }}
-              >
-                {i.enabled ? "Disable" : "Enable"}
-              </button>
+              <div className="row" style={{ gap: 8 }}>
+                {!i.localOnly && (
+                  <button
+                    className="btn secondary"
+                    type="button"
+                    disabled={!activeWorkspaceId || icsBusy}
+                    onClick={async () => {
+                      if (!activeWorkspaceId) return;
+                      try {
+                        const start = await api.startOAuth(token, activeWorkspaceId, i.key);
+                        if (!start.credentialsConfigured || !start.authorizationUrl) {
+                          setIcsMsg(
+                            `${i.displayName} needs credentials in the environment before Connect works.`,
+                          );
+                          return;
+                        }
+                        window.location.href = start.authorizationUrl;
+                      } catch (err) {
+                        setError(err instanceof Error ? err.message : "OAuth start failed");
+                      }
+                    }}
+                  >
+                    Connect
+                  </button>
+                )}
+                <button
+                  className="btn ghost"
+                  type="button"
+                  disabled={!activeWorkspaceId || icsBusy}
+                  onClick={async () => {
+                    if (!activeWorkspaceId) return;
+                    try {
+                      const updated = await api.setIntegrationEnabled(token, activeWorkspaceId, i.key, !i.enabled);
+                      setIntegrations((prev) => prev.map((x) => (x.key === i.key ? { ...x, ...updated } : x)));
+                      setError(null);
+                    } catch (err) {
+                      setError(err instanceof Error ? err.message : "Failed to update integration");
+                    }
+                  }}
+                >
+                  {i.enabled ? "Disable" : "Enable"}
+                </button>
+              </div>
             </div>
           ))}
+        </div>
+
+        <div className="stack">
+          <label className="field">
+            <span>Remote ICS / webcal feed URL</span>
+            <input
+              value={feedUrl}
+              onChange={(e) => setFeedUrl(e.target.value)}
+              placeholder="https://…/basic.ics or webcal://…"
+            />
+          </label>
+          <div className="row" style={{ flexWrap: "wrap", gap: 8 }}>
+            <button
+              className="btn secondary"
+              type="button"
+              disabled={!activeWorkspaceId || icsBusy || !feedUrl.trim()}
+              onClick={async () => {
+                if (!activeWorkspaceId) return;
+                setIcsBusy(true);
+                try {
+                  await api.setIcsFeedUrl(token, activeWorkspaceId, feedUrl.trim());
+                  const result = await api.syncIcsFeed(token, activeWorkspaceId);
+                  setIcsMsg(result.message);
+                  setIntegrations(await api.listIntegrations(token, activeWorkspaceId));
+                  setError(null);
+                } catch (err) {
+                  setError(err instanceof Error ? err.message : "Feed sync failed");
+                } finally {
+                  setIcsBusy(false);
+                }
+              }}
+            >
+              Save &amp; sync feed
+            </button>
+          </div>
         </div>
 
         <div className="row" style={{ flexWrap: "wrap", gap: 8 }}>

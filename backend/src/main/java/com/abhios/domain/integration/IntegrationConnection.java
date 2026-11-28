@@ -91,4 +91,10 @@ public class IntegrationConnection {
         this.enabled = enabled;
         this.updatedAt = now;
     }
+
+    public void setConfigJson(String configJson, Instant now) {
+        this.configJson = configJson;
+        this.updatedAt = now;
+    }
 }
+

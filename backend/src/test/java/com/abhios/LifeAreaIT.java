@@ -38,12 +38,23 @@ class LifeAreaIT {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(Map.of(
                                 "title", "Review monthly budget",
-                                "notes", "Phase 7 stub",
-                                "status", "OPEN"))))
+                                "notes", "Phase 7 depth",
+                                "status", "OPEN",
+                                "category", "bills",
+                                "amount", 1200,
+                                "unit", "INR"))))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.area").value("FINANCE"))
                 .andExpect(jsonPath("$.title").value("Review monthly budget"))
+                .andExpect(jsonPath("$.amount").value(1200))
+                .andExpect(jsonPath("$.category").value("bills"))
                 .andReturn();
+
+        mockMvc.perform(get("/api/v1/workspaces/" + wsA + "/life/finance/summary")
+                        .header("Authorization", "Bearer " + tokenA))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.openCount").value(1))
+                .andExpect(jsonPath("$.amountSum").value(1200));
         String itemId = objectMapper.readTree(created.getResponse().getContentAsString()).get("id").asText();
 
         mockMvc.perform(get("/api/v1/workspaces/" + wsA + "/life/finance").header("Authorization", "Bearer " + tokenB))

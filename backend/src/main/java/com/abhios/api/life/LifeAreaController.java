@@ -33,6 +33,14 @@ public class LifeAreaController {
         return lifeAreaService.list(principal.getId(), workspaceId, area);
     }
 
+    @GetMapping("/summary")
+    public LifeDtos.LifeAreaSummary summary(
+            @AuthenticationPrincipal UserPrincipal principal,
+            @PathVariable UUID workspaceId,
+            @PathVariable String area) {
+        return lifeAreaService.summary(principal.getId(), workspaceId, area);
+    }
+
     @PostMapping
     public LifeDtos.LifeAreaItemResponse create(
             @AuthenticationPrincipal UserPrincipal principal,

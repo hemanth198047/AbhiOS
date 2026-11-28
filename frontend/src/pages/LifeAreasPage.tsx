@@ -7,8 +7,8 @@ import { useWorkspaceStore } from "../store/workspace";
 
 const AREAS: { key: string; title: string; blurb: string }[] = [
   { key: "family", title: "Family", blurb: "Household coordination and family priorities." },
-  { key: "finance", title: "Finance", blurb: "Personal money habits, bills, and reviews." },
-  { key: "health", title: "Health", blurb: "Wellbeing check-ins and recovery practices." },
+  { key: "finance", title: "Finance", blurb: "Bills, budgets, and money reviews with amounts." },
+  { key: "health", title: "Health", blurb: "Wellbeing metrics, check-ins, and recovery practices." },
   { key: "spiritual", title: "Spiritual", blurb: "Reflection, practice, and meaning." },
   { key: "relationship", title: "Relationships", blurb: "People you invest in outside work." },
   { key: "entrepreneurship", title: "Entrepreneurship", blurb: "Side ventures and builder energy." },
@@ -20,6 +20,9 @@ type LifeItem = {
   notes?: string | null;
   status: string;
   excludeFromAi: boolean;
+  category?: string | null;
+  amount?: number | null;
+  unit?: string | null;
 };
 
 export function LifeAreasPage() {
@@ -29,27 +32,47 @@ export function LifeAreasPage() {
   const token = useAuth((s) => s.token)!;
   const activeWorkspaceId = useWorkspaceStore((s) => s.activeWorkspaceId);
   const [items, setItems] = useState<LifeItem[]>([]);
+  const [summary, setSummary] = useState<{ openCount: number; doneCount: number; amountSum: number; amountUnit?: string | null } | null>(
+    null,
+  );
   const [title, setTitle] = useState("");
   const [notes, setNotes] = useState("");
+  const [category, setCategory] = useState("");
+  const [amount, setAmount] = useState("");
+  const [unit, setUnit] = useState(area === "finance" ? "INR" : area === "health" ? "steps" : "");
   const [error, setError] = useState<string | null>(null);
   const [assist, setAssist] = useState<string | null>(null);
 
   const refresh = useCallback(async () => {
     if (!activeWorkspaceId) return;
-    setItems(await api.listLifeItems(token, activeWorkspaceId, area));
+    const [list, sum] = await Promise.all([
+      api.listLifeItems(token, activeWorkspaceId, area),
+      api.lifeAreaSummary(token, activeWorkspaceId, area),
+    ]);
+    setItems(list);
+    setSummary(sum);
   }, [token, activeWorkspaceId, area]);
 
   useEffect(() => {
+    setUnit(area === "finance" ? "INR" : area === "health" ? "steps" : "");
     refresh().catch((err) => setError(err instanceof Error ? err.message : "Failed to load"));
-  }, [refresh]);
+  }, [refresh, area]);
 
   async function onCreate(e: FormEvent) {
     e.preventDefault();
     if (!activeWorkspaceId || !title.trim()) return;
     try {
-      await api.createLifeItem(token, activeWorkspaceId, area, { title, notes: notes || undefined });
+      await api.createLifeItem(token, activeWorkspaceId, area, {
+        title,
+        notes: notes || undefined,
+        category: category || undefined,
+        amount: amount ? Number(amount) : undefined,
+        unit: unit || undefined,
+      });
       setTitle("");
       setNotes("");
+      setCategory("");
+      setAmount("");
       await refresh();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Create failed");
@@ -63,6 +86,9 @@ export function LifeAreasPage() {
       notes: item.notes ?? undefined,
       status: "DONE",
       excludeFromAi: item.excludeFromAi,
+      category: item.category,
+      amount: item.amount,
+      unit: item.unit,
     });
     await refresh();
   }
@@ -107,7 +133,24 @@ export function LifeAreasPage() {
         ))}
       </nav>
 
-      {error && <p className="error">{error}</p>}
+      {summary && (
+        <div className="row" style={{ flexWrap: "wrap", gap: 8 }}>
+          <span className="pill">Open {summary.openCount}</span>
+          <span className="pill">Done {summary.doneCount}</span>
+          {(area === "finance" || area === "health") && (
+            <span className="pill">
+              Total {summary.amountSum}
+              {summary.amountUnit ? ` ${summary.amountUnit}` : ""}
+            </span>
+          )}
+        </div>
+      )}
+
+      {error && (
+        <p className="error" role="alert">
+          {error}
+        </p>
+      )}
       {assist && (
         <div className="panel">
           <span className="section-kicker">AI ASSIST</span>
@@ -116,11 +159,29 @@ export function LifeAreasPage() {
       )}
 
       <form className="panel stack" onSubmit={onCreate}>
-        <h2>Add item</h2>
+        <h2>{area === "finance" ? "Log money item" : area === "health" ? "Log health entry" : "Add item"}</h2>
         <label className="field">
           <span>Title</span>
           <input value={title} onChange={(e) => setTitle(e.target.value)} required />
         </label>
+        <label className="field">
+          <span>Category</span>
+          <input
+            value={category}
+            onChange={(e) => setCategory(e.target.value)}
+            placeholder={area === "finance" ? "bills / savings / income" : area === "health" ? "sleep / steps / mood" : "optional"}
+          />
+        </label>
+        <div className="row" style={{ gap: 12 }}>
+          <label className="field" style={{ flex: 1 }}>
+            <span>Amount / value</span>
+            <input type="number" step="any" value={amount} onChange={(e) => setAmount(e.target.value)} />
+          </label>
+          <label className="field" style={{ width: 120 }}>
+            <span>Unit</span>
+            <input value={unit} onChange={(e) => setUnit(e.target.value)} />
+          </label>
+        </div>
         <label className="field">
           <span>Notes</span>
           <textarea value={notes} onChange={(e) => setNotes(e.target.value)} />
@@ -136,6 +197,11 @@ export function LifeAreasPage() {
           <div className="list-item" key={item.id}>
             <div>
               <strong>{item.title}</strong>
+              <p className="muted">
+                {[item.category, item.amount != null ? `${item.amount}${item.unit ? ` ${item.unit}` : ""}` : null]
+                  .filter(Boolean)
+                  .join(" · ")}
+              </p>
               {item.notes && <p className="muted">{item.notes}</p>}
             </div>
             <div className="row">

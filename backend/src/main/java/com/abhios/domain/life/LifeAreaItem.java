@@ -6,6 +6,7 @@ import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.UUID;
 
@@ -36,6 +37,21 @@ public class LifeAreaItem {
     @Column(name = "exclude_from_ai", nullable = false)
     private boolean excludeFromAi;
 
+    @Column(length = 64)
+    private String category;
+
+    @Column(precision = 18, scale = 2)
+    private BigDecimal amount;
+
+    @Column(length = 32)
+    private String unit;
+
+    @Column(name = "due_at")
+    private Instant dueAt;
+
+    @Column(name = "recorded_at")
+    private Instant recordedAt;
+
     @Column(name = "created_at", nullable = false)
     private Instant createdAt;
 
@@ -52,6 +68,11 @@ public class LifeAreaItem {
             String notes,
             LifeAreaItemStatus status,
             boolean excludeFromAi,
+            String category,
+            BigDecimal amount,
+            String unit,
+            Instant dueAt,
+            Instant recordedAt,
             Instant now) {
         this.id = id;
         this.workspaceId = workspaceId;
@@ -60,6 +81,11 @@ public class LifeAreaItem {
         this.notes = notes;
         this.status = status;
         this.excludeFromAi = excludeFromAi;
+        this.category = category;
+        this.amount = amount;
+        this.unit = unit;
+        this.dueAt = dueAt;
+        this.recordedAt = recordedAt;
         this.createdAt = now;
         this.updatedAt = now;
     }
@@ -92,6 +118,26 @@ public class LifeAreaItem {
         return excludeFromAi;
     }
 
+    public String getCategory() {
+        return category;
+    }
+
+    public BigDecimal getAmount() {
+        return amount;
+    }
+
+    public String getUnit() {
+        return unit;
+    }
+
+    public Instant getDueAt() {
+        return dueAt;
+    }
+
+    public Instant getRecordedAt() {
+        return recordedAt;
+    }
+
     public Instant getCreatedAt() {
         return createdAt;
     }
@@ -100,11 +146,26 @@ public class LifeAreaItem {
         return updatedAt;
     }
 
-    public void update(String title, String notes, LifeAreaItemStatus status, boolean excludeFromAi, Instant now) {
+    public void update(
+            String title,
+            String notes,
+            LifeAreaItemStatus status,
+            boolean excludeFromAi,
+            String category,
+            BigDecimal amount,
+            String unit,
+            Instant dueAt,
+            Instant recordedAt,
+            Instant now) {
         this.title = title;
         this.notes = notes;
         this.status = status;
         this.excludeFromAi = excludeFromAi;
+        this.category = category;
+        this.amount = amount;
+        this.unit = unit;
+        this.dueAt = dueAt;
+        this.recordedAt = recordedAt;
         this.updatedAt = now;
     }
 }

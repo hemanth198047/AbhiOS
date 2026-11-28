@@ -2,6 +2,7 @@ package com.abhios.ai;
 
 import com.abhios.api.dto.AiDtos;
 import com.abhios.domain.ai.UserAiSettings;
+import com.abhios.service.AiMemoryService;
 import com.abhios.service.AiSettingsService;
 import com.abhios.service.WorkspaceAccessService;
 import java.util.LinkedHashMap;
@@ -17,16 +18,19 @@ public class AiService {
     private final List<AiProvider> providers;
     private final WorkspaceAccessService workspaceAccessService;
     private final AiSettingsService aiSettingsService;
+    private final AiMemoryService aiMemoryService;
     private final DeterministicInsightProvider deterministicInsightProvider;
 
     public AiService(
             List<AiProvider> providers,
             WorkspaceAccessService workspaceAccessService,
             AiSettingsService aiSettingsService,
+            AiMemoryService aiMemoryService,
             DeterministicInsightProvider deterministicInsightProvider) {
         this.providers = providers;
         this.workspaceAccessService = workspaceAccessService;
         this.aiSettingsService = aiSettingsService;
+        this.aiMemoryService = aiMemoryService;
         this.deterministicInsightProvider = deterministicInsightProvider;
     }
 
@@ -65,12 +69,17 @@ public class AiService {
         UserAiSettings settings = aiSettingsService.getOrCreate(userId);
         ResolvedAiModel active = aiSettingsService.resolveActiveModel(settings);
         AiProvider provider = findProvider(active.providerId());
+        // Retrieve memory only after membership check, scoped to this workspace.
+        String memory = aiMemoryService.contextBlock(userId, workspaceId, 8);
+        String enrichedInput = memory.isBlank()
+                ? request.input()
+                : memory + "\nUser request:\n" + (request.input() == null ? "" : request.input());
         String output;
         try {
-            output = provider.assist(userId, workspaceId, request.kind(), request.input(), active.modelId());
+            output = provider.assist(userId, workspaceId, request.kind(), enrichedInput, active.modelId());
             if (output == null || output.isBlank()) {
                 output = deterministicInsightProvider.assist(
-                        userId, workspaceId, request.kind(), request.input(), active.modelId());
+                        userId, workspaceId, request.kind(), enrichedInput, active.modelId());
                 active = new ResolvedAiModel(
                         "deterministic-local",
                         "builtin",
@@ -81,7 +90,7 @@ public class AiService {
             }
         } catch (Exception e) {
             output = deterministicInsightProvider.assist(
-                    userId, workspaceId, request.kind(), request.input(), active.modelId());
+                    userId, workspaceId, request.kind(), enrichedInput, active.modelId());
             active = new ResolvedAiModel(
                     "deterministic-local",
                     "builtin",

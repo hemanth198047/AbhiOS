@@ -974,15 +974,36 @@ export const api = {
         notes?: string | null;
         status: string;
         excludeFromAi: boolean;
+        category?: string | null;
+        amount?: number | null;
+        unit?: string | null;
+        dueAt?: string | null;
+        recordedAt?: string | null;
         createdAt: string;
         updatedAt: string;
       }[]
     >(`/workspaces/${workspaceId}/life/${encodeURIComponent(area)}`, {}, token),
+  lifeAreaSummary: (token: string, workspaceId: string, area: string) =>
+    request<{ area: string; openCount: number; doneCount: number; amountSum: number; amountUnit?: string | null }>(
+      `/workspaces/${workspaceId}/life/${encodeURIComponent(area)}/summary`,
+      {},
+      token,
+    ),
   createLifeItem: (
     token: string,
     workspaceId: string,
     area: string,
-    body: { title: string; notes?: string; status?: string; excludeFromAi?: boolean },
+    body: {
+      title: string;
+      notes?: string;
+      status?: string;
+      excludeFromAi?: boolean;
+      category?: string;
+      amount?: number;
+      unit?: string;
+      dueAt?: string;
+      recordedAt?: string;
+    },
   ) =>
     request<{
       id: string;
@@ -992,6 +1013,9 @@ export const api = {
       notes?: string | null;
       status: string;
       excludeFromAi: boolean;
+      category?: string | null;
+      amount?: number | null;
+      unit?: string | null;
       createdAt: string;
       updatedAt: string;
     }>(`/workspaces/${workspaceId}/life/${encodeURIComponent(area)}`, { method: "POST", body: JSON.stringify(body) }, token),
@@ -1000,7 +1024,17 @@ export const api = {
     workspaceId: string,
     area: string,
     itemId: string,
-    body: { title: string; notes?: string; status: string; excludeFromAi: boolean },
+    body: {
+      title: string;
+      notes?: string;
+      status: string;
+      excludeFromAi: boolean;
+      category?: string | null;
+      amount?: number | null;
+      unit?: string | null;
+      dueAt?: string | null;
+      recordedAt?: string | null;
+    },
   ) =>
     request<{
       id: string;
@@ -1017,6 +1051,33 @@ export const api = {
       { method: "PUT", body: JSON.stringify(body) },
       token,
     ),
+  listMemory: (token: string, workspaceId: string) =>
+    request<
+      {
+        id: string;
+        workspaceId: string;
+        kind: string;
+        content: string;
+        sensitivity: string;
+        sourceRef?: string | null;
+        excludeFromAi: boolean;
+        expiresAt?: string | null;
+        createdAt: string;
+        updatedAt: string;
+      }[]
+    >(`/workspaces/${workspaceId}/ai/memory`, {}, token),
+  createMemory: (
+    token: string,
+    workspaceId: string,
+    body: { kind: string; content: string; sensitivity?: string; excludeFromAi?: boolean },
+  ) =>
+    request<{ id: string; kind: string; content: string; sensitivity: string; excludeFromAi: boolean }>(
+      `/workspaces/${workspaceId}/ai/memory`,
+      { method: "POST", body: JSON.stringify(body) },
+      token,
+    ),
+  deleteMemory: (token: string, workspaceId: string, memoryId: string) =>
+    request<void>(`/workspaces/${workspaceId}/ai/memory/${memoryId}`, { method: "DELETE" }, token),
   listIntegrations: (token: string, workspaceId: string) =>
     request<
       {
@@ -1057,6 +1118,24 @@ export const api = {
     request<{ imported: number; skipped: number; warnings: string[] }>(
       `/workspaces/${workspaceId}/integrations/ics/import`,
       { method: "POST", body: JSON.stringify({ ics }) },
+      token,
+    ),
+  setIcsFeedUrl: (token: string, workspaceId: string, feedUrl: string) =>
+    request<{ key: string; enabled: boolean }>(
+      `/workspaces/${workspaceId}/integrations/ics-feed/url`,
+      { method: "PUT", body: JSON.stringify({ feedUrl }) },
+      token,
+    ),
+  syncIcsFeed: (token: string, workspaceId: string) =>
+    request<{ imported: number; message: string }>(
+      `/workspaces/${workspaceId}/integrations/ics-feed/sync`,
+      { method: "POST" },
+      token,
+    ),
+  startOAuth: (token: string, workspaceId: string, providerKey: string) =>
+    request<{ providerKey: string; authorizationUrl: string | null; credentialsConfigured: boolean }>(
+      `/workspaces/${workspaceId}/integrations/${encodeURIComponent(providerKey)}/oauth/start`,
+      {},
       token,
     ),
 };

@@ -6,6 +6,7 @@ import com.abhios.domain.life.LifeAreaItem;
 import com.abhios.domain.life.LifeAreaItemRepository;
 import com.abhios.domain.life.LifeAreaItemStatus;
 import com.abhios.exception.ApiException;
+import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.List;
 import java.util.Locale;
@@ -34,6 +35,25 @@ public class LifeAreaService {
                 .toList();
     }
 
+    @Transactional(readOnly = true)
+    public LifeDtos.LifeAreaSummary summary(UUID userId, UUID workspaceId, String area) {
+        workspaceAccessService.requireMembership(workspaceId, userId);
+        LifeArea lifeArea = parseArea(area);
+        List<LifeAreaItem> items = repository.findByWorkspaceIdAndAreaOrderByUpdatedAtDesc(workspaceId, lifeArea);
+        long open = items.stream().filter(i -> i.getStatus() == LifeAreaItemStatus.OPEN).count();
+        long done = items.stream().filter(i -> i.getStatus() == LifeAreaItemStatus.DONE).count();
+        BigDecimal sum = items.stream()
+                .map(LifeAreaItem::getAmount)
+                .filter(a -> a != null)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+        String unit = items.stream()
+                .map(LifeAreaItem::getUnit)
+                .filter(u -> u != null && !u.isBlank())
+                .findFirst()
+                .orElse(lifeArea == LifeArea.FINANCE ? "INR" : null);
+        return new LifeDtos.LifeAreaSummary(lifeArea.name(), open, done, sum, unit);
+    }
+
     @Transactional
     public LifeDtos.LifeAreaItemResponse create(
             UUID userId, UUID workspaceId, String area, LifeDtos.CreateLifeAreaItemRequest req) {
@@ -49,6 +69,11 @@ public class LifeAreaService {
                 req.notes(),
                 status,
                 Boolean.TRUE.equals(req.excludeFromAi()),
+                blankToNull(req.category()),
+                req.amount(),
+                blankToNull(req.unit()),
+                req.dueAt(),
+                req.recordedAt() == null ? now : req.recordedAt(),
                 now);
         return toResponse(repository.save(item));
     }
@@ -65,6 +90,11 @@ public class LifeAreaService {
                 req.notes(),
                 parseStatus(req.status()),
                 Boolean.TRUE.equals(req.excludeFromAi()),
+                blankToNull(req.category()),
+                req.amount(),
+                blankToNull(req.unit()),
+                req.dueAt(),
+                req.recordedAt(),
                 Instant.now());
         return toResponse(repository.save(item));
     }
@@ -85,6 +115,10 @@ public class LifeAreaService {
         }
     }
 
+    private static String blankToNull(String s) {
+        return s == null || s.isBlank() ? null : s.trim();
+    }
+
     private LifeDtos.LifeAreaItemResponse toResponse(LifeAreaItem i) {
         return new LifeDtos.LifeAreaItemResponse(
                 i.getId(),
@@ -94,6 +128,11 @@ public class LifeAreaService {
                 i.getNotes(),
                 i.getStatus().name(),
                 i.isExcludeFromAi(),
+                i.getCategory(),
+                i.getAmount(),
+                i.getUnit(),
+                i.getDueAt(),
+                i.getRecordedAt(),
                 i.getCreatedAt(),
                 i.getUpdatedAt());
     }

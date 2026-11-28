@@ -11,6 +11,7 @@ import { InboxPage } from "./pages/InboxPage";
 import { JournalPage } from "./pages/JournalPage";
 import { LearningPage } from "./pages/LearningPage";
 import { LifeAreasPage } from "./pages/LifeAreasPage";
+import { MemoryPage } from "./pages/MemoryPage";
 import { NotesPage } from "./pages/NotesPage";
 import { PomodoroPage } from "./pages/PomodoroPage";
 import { ProPage } from "./pages/ProPage";
@@ -81,6 +82,7 @@ export default function App() {
           <Route path="learning" element={<LearningPage />} />
           <Route path="life" element={<LifeAreasPage />} />
           <Route path="life/:area" element={<LifeAreasPage />} />
+          <Route path="memory" element={<MemoryPage />} />
           <Route path="reviews" element={<ReviewsPage />} />
           <Route path="search" element={<SearchPage />} />
           <Route path="settings" element={<SettingsPage />} />

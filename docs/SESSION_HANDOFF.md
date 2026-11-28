@@ -1,21 +1,22 @@
 # SESSION HANDOFF
 
-**Updated:** 2026-11-28 16:00 IST (Asia/Kolkata)  
-**Phase:** Phase 0–9 (product hardening foundation)  
+**Updated:** 2026-11-28 16:30 IST (Asia/Kolkata)  
+**Phase:** Phase 6–9 depth complete (v0.10.0); Phase 10 commercial still gated  
 **Branch:** `main` (push directly; no PRs)
 
 ## Exact next action
 
-1. Phase 7 depth, scoped AI memory, or OAuth calendars when requested.
-2. Broader UI QA automation (axe/Playwright) when requested.
-3. Phase 10 commercial expansion **only when explicitly authorized**.
+1. Phase 10 commercial expansion **only when explicitly authorized**.
+2. Live Google/Outlook sync verification when OAuth client secrets are provided.
+3. Expand Playwright coverage beyond auth smoke when requested.
 
 ## Done this run
 
-- Phase 9: security headers, auth rate limit, request bounds, actuator info
-- Backup/restore scripts (bash + Windows)
-- HardeningIT; docs HARDENING.md + RELEASE.md
+- Scoped AI memory API + Memory UI (workspace-isolated retrieval into assist)
+- Life-area depth (amount/category/unit + summary)
+- ICS feed sync + Google/Outlook OAuth start/callback (credential-gated)
+- Playwright + axe auth smoke tests
 
 ## Tests
 
-`./gradlew test` · `npm run build`
+`./gradlew test` · `npm run build` · `npm run test:e2e` (needs `test:e2e:install` + running UI)

@@ -2,7 +2,7 @@
 
 ## Version
 
-Current product version: **0.9.0** (Phase 9 hardening).
+Current product version: **0.10.0** (Phase 6–9 depth).
 
 Reported at `GET /actuator/info` under `abhios.version`.
 
@@ -50,6 +50,9 @@ Restore:
 | `ABHIOS_AUTH_RATE_LIMIT_MAX` | Auth attempts per window (default 30) |
 | `ABHIOS_AUTH_RATE_LIMIT_WINDOW_MS` | Window length (default 60000) |
 | `ABHIOS_OLLAMA_BASE_URL` | Optional local LLM |
+| `ABHIOS_GOOGLE_CLIENT_ID` / `SECRET` | Optional Google Calendar OAuth |
+| `ABHIOS_OUTLOOK_CLIENT_ID` / `SECRET` | Optional Outlook Calendar OAuth |
+| `ABHIOS_PUBLIC_APP_BASE` | Post-OAuth redirect to UI (default `http://127.0.0.1:5173`) |
 
 ## Out of scope
 
