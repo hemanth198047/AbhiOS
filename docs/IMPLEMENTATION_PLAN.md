@@ -24,9 +24,18 @@
 - [x] Calendar / time blocking (basic)
 - [x] Capacity warnings
 
+## Phase 3 — Personality & personal development
+
+- [x] Habits + daily logs
+- [x] Private journaling (AI-excluded default)
+- [ ] Values / personal constitution
+- [ ] Behavioral reflections
+- [ ] Wheel of Life assessments
+
 ## Immediate next
 
-- Phase 3 habits / journaling / values
+- Values + behavioral reflections + Wheel of Life
+- Then Phase 4 professional excellence
 
 ## Deferred
 

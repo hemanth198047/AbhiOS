@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.0 — 2026-11-28
+
+- Habits with daily logging and 7-day completion counts
+- Private journaling (owner-scoped, AI excluded by default)
+
 ## 0.2.1 — 2026-11-28
 
 - Calendar events (workspace-scoped) with focus/meeting/buffer types

@@ -5,7 +5,9 @@ import { AppShell } from "./components/AppShell";
 import { AuthPage } from "./pages/AuthPage";
 import { CalendarPage } from "./pages/CalendarPage";
 import { GoalsPage } from "./pages/GoalsPage";
+import { HabitsPage } from "./pages/HabitsPage";
 import { InboxPage } from "./pages/InboxPage";
+import { JournalPage } from "./pages/JournalPage";
 import { ProjectsPage } from "./pages/ProjectsPage";
 import { ReviewsPage } from "./pages/ReviewsPage";
 import { SearchPage } from "./pages/SearchPage";
@@ -42,6 +44,8 @@ export default function App() {
           <Route path="projects" element={<ProjectsPage />} />
           <Route path="goals" element={<GoalsPage />} />
           <Route path="calendar" element={<CalendarPage />} />
+          <Route path="habits" element={<HabitsPage />} />
+          <Route path="journal" element={<JournalPage />} />
           <Route path="reviews" element={<ReviewsPage />} />
           <Route path="search" element={<SearchPage />} />
           <Route path="settings" element={<SettingsPage />} />

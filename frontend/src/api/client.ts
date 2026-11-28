@@ -134,6 +134,28 @@ export type CapacitySnapshot = {
   conflicts: { eventId: string; title: string; startsAt: string; endsAt: string }[];
 };
 
+export type Habit = {
+  id: string;
+  workspaceId: string;
+  title: string;
+  motivation?: string | null;
+  cadence: string;
+  targetPerPeriod: number;
+  active: boolean;
+  completionsLast7Days: number;
+};
+
+export type JournalEntry = {
+  id: string;
+  workspaceId: string;
+  entryType: string;
+  title?: string | null;
+  body: string;
+  mood?: string | null;
+  excludeFromAi: boolean;
+  createdAt: string;
+};
+
 export type TodayResponse = {
   dueToday: Task[];
   overdue: Task[];
@@ -309,4 +331,30 @@ export const api = {
     const q = params.toString() ? `?${params}` : "";
     return request<CapacitySnapshot>(`/capacity${q}`, {}, token);
   },
+  listHabits: (token: string, workspaceId: string) =>
+    request<Habit[]>(`/workspaces/${workspaceId}/habits`, {}, token),
+  createHabit: (
+    token: string,
+    workspaceId: string,
+    body: { title: string; cadence?: string; targetPerPeriod?: number; motivation?: string },
+  ) => request<Habit>(`/workspaces/${workspaceId}/habits`, { method: "POST", body: JSON.stringify(body) }, token),
+  logHabit: (
+    token: string,
+    workspaceId: string,
+    habitId: string,
+    body: { completed?: boolean; loggedOn?: string; note?: string },
+  ) =>
+    request<{ id: string; completed: boolean }>(
+      `/workspaces/${workspaceId}/habits/${habitId}/logs`,
+      { method: "POST", body: JSON.stringify(body) },
+      token,
+    ),
+  listJournal: (token: string, workspaceId: string) =>
+    request<JournalEntry[]>(`/workspaces/${workspaceId}/journal`, {}, token),
+  createJournal: (
+    token: string,
+    workspaceId: string,
+    body: { body: string; entryType?: string; title?: string; mood?: string; excludeFromAi?: boolean },
+  ) =>
+    request<JournalEntry>(`/workspaces/${workspaceId}/journal`, { method: "POST", body: JSON.stringify(body) }, token),
 };

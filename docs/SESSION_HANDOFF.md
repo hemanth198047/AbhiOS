@@ -1,26 +1,21 @@
 # SESSION HANDOFF
 
-**Updated:** 2026-11-28 13:00 IST (Asia/Kolkata)  
-**Phase:** Phase 2 GoalOS + calendar/capacity done  
+**Updated:** 2026-11-28 13:05 IST (Asia/Kolkata)  
+**Phase:** Phase 3 Growth/Reflection foundation started (habits + journal)  
 **Branch:** `main` (push directly; no PRs)
 
 ## Exact next action
 
-1. Start **Phase 3**: habits, routines, journaling, values (GrowthOS / ReflectionOS).
-2. Or deepen calendar (week grid UI, drag-reschedule).
+1. Values / personal constitution + behavioral reflections (Phase 3 remainder).
+2. Wheel of Life assessments.
+3. Then Phase 4 professional excellence (commitments, decisions, ADR template).
 
-## Done
+## Done this run
 
-- Phase 0–1 core OS
-- Phase 2 goals/KRs/milestones/links/prioritization/reviews
-- Calendar events + overlap capacity warnings on Today
-- Tests: Isolation + Goalos + Calendar ITs green
+- Phase 2 GoalOS + prioritization + reviews
+- Calendar + capacity warnings
+- Phase 3: habits (+ daily logs), private journal (AI-excluded by default), isolation tests
 
-## Commands
+## Tests
 
-```bash
-cd backend && ./gradlew test
-cd frontend && npm run build
-./gradlew bootRun   # backend
-npm run dev         # frontend
-```
+`./gradlew test` · `npm run build`
