@@ -76,6 +76,12 @@ class NoteIT {
         mockMvc.perform(get("/api/v1/workspaces/" + wsB + "/notes").header("Authorization", "Bearer " + tokenB))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$").isEmpty());
+
+        mockMvc.perform(get("/api/v1/search?workspaceId=" + wsA + "&q=async")
+                        .header("Authorization", "Bearer " + tokenA))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.notes[0].title").value("Event bus ADR outline"))
+                .andExpect(jsonPath("$.hits[0].type").value("note"));
     }
 
     private String register(String email, String name) throws Exception {

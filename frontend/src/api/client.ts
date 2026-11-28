@@ -368,6 +368,20 @@ export type Flashcard = {
   dueOn: string;
 };
 
+export type SearchHit = {
+  type: string;
+  id: string;
+  title: string;
+  snippet: string;
+};
+
+export type SearchResponsePayload = {
+  tasks: Task[];
+  notes: Note[];
+  commitments: Commitment[];
+  hits: SearchHit[];
+};
+
 export type TodayResponse = {
   dueToday: Task[];
   overdue: Task[];
@@ -457,7 +471,11 @@ export const api = {
     return request<TodayResponse>(`/today${q}`, {}, token);
   },
   search: (token: string, workspaceId: string, q: string) =>
-    request<Task[]>(`/search?workspaceId=${encodeURIComponent(workspaceId)}&q=${encodeURIComponent(q)}`, {}, token),
+    request<SearchResponsePayload>(
+      `/search?workspaceId=${encodeURIComponent(workspaceId)}&q=${encodeURIComponent(q)}`,
+      {},
+      token,
+    ),
   exportWorkspace: (token: string, workspaceId: string) =>
     request<Record<string, unknown>>(`/workspaces/${workspaceId}/export`, {}, token),
   listLifeDomains: (token: string, workspaceId: string) =>
