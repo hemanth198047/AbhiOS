@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Start AbhiOS: dependency checks, optional Postgres, backend (8080), frontend (5173).
+# Build + start AbhiOS. Prompt returns in this same terminal so you can run stop.sh here.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -12,29 +12,26 @@ FRONTEND_LOG="${LOG_DIR}/frontend.log"
 
 USE_POSTGRES=0
 SKIP_INSTALL=0
+SKIP_BUILD=0
+DO_WAIT=0
+STAY=0
 WAIT_SECONDS=90
 
 usage() {
   cat <<'EOF'
 Usage: scripts/start.sh [options]
 
-Starts AbhiOS backend + frontend for local development.
+Builds and starts AbhiOS (no separate setup step). Returns this terminal's
+prompt so you can stop with: scripts/stop.sh
 
 Options:
-  --postgres      Start Postgres via docker compose and run backend with
-                  SPRING_PROFILES_ACTIVE=postgres (requires Docker)
-  --skip-install  Do not run npm install even if node_modules is missing
-  --wait <sec>    Seconds to wait for services to become healthy (default: 90)
-  -h, --help      Show this help
-
-Default DB is H2 (file under backend/data) — no Docker required.
-
-URLs:
-  App      http://localhost:5173
-  API      http://localhost:8080
-  Health   http://localhost:8080/actuator/health
-
-Stop with: scripts/stop.sh
+  --postgres      Start Postgres via docker compose
+  --skip-install  Skip npm install
+  --skip-build    Skip backend bootJar
+  --wait          Wait until healthy before returning the prompt
+  --wait-sec <n>  Health timeout seconds (default: 90)
+  --stay          Wait for Enter in this terminal, then stop
+  -h, --help      Show help
 EOF
 }
 
@@ -42,8 +39,11 @@ while [[ $# -gt 0 ]]; do
   case "$1" in
     --postgres) USE_POSTGRES=1; shift ;;
     --skip-install) SKIP_INSTALL=1; shift ;;
-    --wait)
-      WAIT_SECONDS="${2:?--wait requires a number}"
+    --skip-build) SKIP_BUILD=1; shift ;;
+    --wait) DO_WAIT=1; shift ;;
+    --stay) STAY=1; shift ;;
+    --wait-sec)
+      WAIT_SECONDS="${2:?--wait-sec requires a number}"
       shift 2
       ;;
     -h|--help) usage; exit 0 ;;
@@ -86,6 +86,7 @@ wait_http() {
   local url="$1"
   local label="$2"
   local deadline=$((SECONDS + WAIT_SECONDS))
+  log "Waiting for ${label} (up to ${WAIT_SECONDS}s)..."
   while (( SECONDS < deadline )); do
     if curl -fsS --max-time 2 "${url}" >/dev/null 2>&1; then
       log "${label} is up (${url})"
@@ -93,10 +94,9 @@ wait_http() {
     fi
     sleep 1
   done
-  die "${label} did not become ready within ${WAIT_SECONDS}s — see logs in ${LOG_DIR}"
+  die "${label} did not become ready within ${WAIT_SECONDS}s - see logs in ${LOG_DIR}"
 }
 
-# —— Prerequisites ——
 require_cmd java
 require_cmd curl
 require_cmd npm
@@ -110,13 +110,24 @@ if [[ ! -x "${ROOT}/backend/gradlew" ]]; then
   die "Missing executable backend/gradlew"
 fi
 
-# —— Optional Postgres ——
+if (( SKIP_BUILD == 0 )); then
+  log "Building backend (bootJar)..."
+  (cd "${ROOT}/backend" && ./gradlew bootJar --no-daemon)
+else
+  log "Skipping backend bootJar (--skip-build)"
+fi
+
+if (( SKIP_INSTALL == 0 )); then
+  log "Installing/refreshing frontend dependencies (npm install)..."
+  (cd "${ROOT}/frontend" && npm install)
+fi
+
 if (( USE_POSTGRES == 1 )); then
   require_cmd docker
   if ! docker compose version >/dev/null 2>&1 && ! docker-compose version >/dev/null 2>&1; then
     die "Docker Compose is required for --postgres"
   fi
-  log "Starting Postgres (docker compose)…"
+  log "Starting Postgres (docker compose)..."
   (
     cd "${ROOT}"
     if docker compose version >/dev/null 2>&1; then
@@ -125,7 +136,7 @@ if (( USE_POSTGRES == 1 )); then
       docker-compose up -d db
     fi
   )
-  log "Waiting for Postgres on localhost:5432…"
+  log "Waiting for Postgres on localhost:5432..."
   deadline=$((SECONDS + WAIT_SECONDS))
   until (echo >/dev/tcp/127.0.0.1/5432) >/dev/null 2>&1; do
     if (( SECONDS >= deadline )); then
@@ -133,7 +144,6 @@ if (( USE_POSTGRES == 1 )); then
     fi
     sleep 1
   done
-  # Give Postgres a moment after the port opens
   sleep 2
   export SPRING_PROFILES_ACTIVE=postgres
   log "Backend will use profile: postgres"
@@ -142,25 +152,12 @@ else
   log "Using default H2 database (backend/data)"
 fi
 
-# —— Frontend deps ——
-if (( SKIP_INSTALL == 0 )); then
-  if [[ ! -d "${ROOT}/frontend/node_modules" ]]; then
-    log "Installing frontend dependencies (npm install)…"
-    (cd "${ROOT}/frontend" && npm install)
-  else
-    log "Frontend node_modules present — skipping npm install (use a fresh install manually if needed)"
-  fi
-fi
-
-# —— Avoid duplicate starts ——
 if is_running_pid "${BACKEND_PID_FILE}"; then
   log "Backend already running (pid $(cat "${BACKEND_PID_FILE}"))"
 else
-  log "Starting backend on :8080…"
+  log "Starting backend on :8080..."
   (
     cd "${ROOT}/backend"
-    # New session so stop.sh can terminate the whole Gradle/Java tree
-    # Prefer bootRun for local/dev; inherits SPRING_PROFILES_ACTIVE when set
     if command -v setsid >/dev/null 2>&1; then
       setsid ./gradlew bootRun --no-daemon >"${BACKEND_LOG}" 2>&1 &
     else
@@ -173,7 +170,7 @@ fi
 if is_running_pid "${FRONTEND_PID_FILE}"; then
   log "Frontend already running (pid $(cat "${FRONTEND_PID_FILE}"))"
 else
-  log "Starting frontend on :5173…"
+  log "Starting frontend on :5173..."
   (
     cd "${ROOT}/frontend"
     if command -v setsid >/dev/null 2>&1; then
@@ -185,19 +182,38 @@ else
   )
 fi
 
-wait_http "http://127.0.0.1:8080/actuator/health" "Backend"
-wait_http "http://127.0.0.1:5173" "Frontend"
+if (( DO_WAIT == 1 )); then
+  wait_http "http://127.0.0.1:8080/actuator/health" "Backend"
+  wait_http "http://127.0.0.1:5173" "Frontend"
+else
+  log "Apps are starting in the background (prompt is free now)."
+  log "Give them ~20-40s, then open http://localhost:5173"
+fi
 
 cat <<EOF
 
-AbhiOS is running.
+AbhiOS launched.
 
   App       http://localhost:5173
   API       http://localhost:8080
-  Health    http://localhost:8080/actuator/health
-
+  Pomodoro  http://localhost:5173/pomodoro
   Logs      ${LOG_DIR}/
-  PIDs      ${RUN_DIR}/
 
-Stop with:  ${ROOT}/scripts/stop.sh
+Stop in THIS same terminal:
+  ${ROOT}/scripts/stop.sh
 EOF
+
+if (( STAY == 1 )); then
+  echo ""
+  echo "Press Enter to STOP AbhiOS (Ctrl+C leaves apps running)."
+  if ! read -r _; then
+    log "Interrupted - apps left running."
+    exit 0
+  fi
+  log "Stopping from this same terminal..."
+  if (( USE_POSTGRES == 1 )); then
+    "${ROOT}/scripts/stop.sh" --postgres
+  else
+    "${ROOT}/scripts/stop.sh"
+  fi
+fi

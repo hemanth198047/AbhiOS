@@ -1,48 +1,47 @@
 # AbhiOS scripts
 
-## setup vs start — which one?
+## One command to run
+
+**`start` builds and starts** the app. No separate setup step.
 
 | Script | When to use |
 |--------|-------------|
-| **setup** | **Once** after cloning, or when dependencies/tooling change. Builds backend, runs tests, `npm install`. Does **not** keep the app running. |
-| **start** | **Every time** you want to run AbhiOS. Starts backend + frontend (and waits until healthy). |
-| **stop** | When you want to shut the local stack down. |
-
-Typical flow on a new machine:
-
-1. Install **Java 21+** and **Node 22+**
-2. Run **setup** once
-3. Run **start** whenever you develop
-4. Run **stop** when finished
-
-`start` will also install frontend packages automatically if `frontend/node_modules` is missing, so on a clean clone you can often skip setup and just run start — setup is the fuller “verify everything builds” path.
+| **start** | Build + run AbhiOS. Returns your prompt so you can type in the **same window**. |
+| **stop** | Shut everything down — run it in the **same window** after start. |
+| **abhios** | Optional wrapper: `abhios.ps1 start` / `abhios.ps1 stop`. |
 
 ## Windows (PowerShell)
 
 From the repo root:
 
 ```powershell
-# First time / after dependency changes
-.\scripts\windows\setup.ps1
-
-# Run the app (H2 DB, no Docker)
+# Build + start (prompt comes back in THIS window)
 .\scripts\windows\start.ps1
 
-# Optional Postgres
-.\scripts\windows\start.ps1 -Postgres
-
-# Stop (use a NEW PowerShell window if start is still waiting)
+# Later, in the SAME window — stop
 .\scripts\windows\stop.ps1
-.\scripts\windows\stop.ps1 -Postgres
 
-# Start without holding the terminal on health checks
-.\scripts\windows\start.ps1 -NoWait
-
-# Health
-.\scripts\windows\healthcheck.ps1
+# Or one entrypoint
+.\scripts\windows\abhios.ps1 start
+.\scripts\windows\abhios.ps1 stop
 ```
 
-**If the start window looks “stuck” / won’t take typing:** the script is only waiting for healthy ports (or Windows console Quick Edit paused it — click the window and press Escape). AbhiOS is already running in the background. Open a **new** PowerShell window and run `.\scripts\windows\stop.ps1` from the repo root. `Ctrl+C` in the start window only cancels the wait; it does not stop the app.
+Stay in the start window and stop with Enter:
+
+```powershell
+.\scripts\windows\start.ps1 -Stay
+# Press Enter when you want to stop
+```
+
+Optional flags:
+
+```powershell
+.\scripts\windows\start.ps1 -Postgres          # Docker Postgres profile
+.\scripts\windows\start.ps1 -Wait              # Wait until healthy before prompt returns
+.\scripts\windows\start.ps1 -SkipBuild         # Skip bootJar (faster restart)
+.\scripts\windows\start.ps1 -SkipInstall       # Skip npm install
+.\scripts\windows\healthcheck.ps1
+```
 
 If execution is blocked:
 
@@ -50,14 +49,16 @@ If execution is blocked:
 Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
 ```
 
+`setup.ps1` is deprecated and just forwards to `start.ps1`.
+
 ## macOS / Linux (bash)
 
 ```bash
-./scripts/setup.sh      # once / refresh
-./scripts/start.sh      # run app
-./scripts/stop.sh       # stop
+./scripts/start.sh              # build + run, prompt returns
+./scripts/stop.sh               # stop in the same terminal
 ./scripts/start.sh --postgres
-./scripts/stop.sh --postgres
+./scripts/start.sh --stay       # press Enter to stop
+./scripts/start.sh --wait       # wait for health before returning
 ```
 
 ## URLs

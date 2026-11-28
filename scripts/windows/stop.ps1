@@ -107,4 +107,4 @@ if ($Postgres) {
   }
 }
 
-Write-Abhios "Done."
+Write-Abhios "Done. You can reuse this same window - run start.ps1 again whenever you want."

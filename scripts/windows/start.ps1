@@ -1,42 +1,53 @@
 #Requires -Version 5.1
 <#
 .SYNOPSIS
-  Start AbhiOS backend + frontend on Windows.
+  Build and start AbhiOS (backend + frontend) on Windows.
 
 .DESCRIPTION
-  Checks Java/npm, optionally starts Postgres via Docker Compose, installs
-  frontend packages when missing, launches backend (:8080) and frontend (:5173),
-  and waits until both are healthy.
+  One command for daily use - no separate setup step:
+    1. Checks Java 21+ and npm
+    2. Builds the backend (bootJar)
+    3. Installs frontend packages when needed
+    4. Starts backend (:8080) and frontend (:5173) in the background
+    5. Returns THIS window's prompt so you can type stop here
 
-  Default database is H2 (backend\data) - Docker not required.
+  Stop later in the SAME window:
+    .\scripts\windows\stop.ps1
 
 .PARAMETER Postgres
   Start docker compose db and run backend with SPRING_PROFILES_ACTIVE=postgres.
 
+.PARAMETER SkipBuild
+  Skip backend bootJar (still starts bootRun, which compiles as needed).
+
 .PARAMETER SkipInstall
   Skip npm install even if node_modules is missing.
 
-.PARAMETER WaitSeconds
-  How long to wait for health checks (default 90).
+.PARAMETER Wait
+  Wait until health checks pass before returning the prompt (default: return immediately).
 
-.PARAMETER NoWait
-  Launch backend/frontend in the background and return the prompt immediately
-  (skip the health-check wait). Use this if you want the terminal free right away.
+.PARAMETER WaitSeconds
+  Health-check timeout when -Wait is set (default 90).
+
+.PARAMETER Stay
+  After start, wait in this window for Enter, then stop the apps (no second command).
 
 .EXAMPLE
   .\scripts\windows\start.ps1
 
 .EXAMPLE
-  .\scripts\windows\start.ps1 -Postgres
+  .\scripts\windows\start.ps1 -Stay
 
 .EXAMPLE
-  .\scripts\windows\start.ps1 -NoWait
+  .\scripts\windows\start.ps1 -Postgres -Wait
 #>
 [CmdletBinding()]
 param(
   [switch]$Postgres,
+  [switch]$SkipBuild,
   [switch]$SkipInstall,
-  [switch]$NoWait,
+  [switch]$Wait,
+  [switch]$Stay,
   [int]$WaitSeconds = 90
 )
 
@@ -48,14 +59,13 @@ $BackendPidFile = Join-Path $RunDir "backend.pid"
 $FrontendPidFile = Join-Path $RunDir "frontend.pid"
 $BackendLog = Join-Path $LogDir "backend.log"
 $FrontendLog = Join-Path $LogDir "frontend.log"
+$StopScript = Join-Path $PSScriptRoot "stop.ps1"
 
 function Write-Abhios([string]$Message) {
   Write-Host "[abhios] $Message"
 }
 
 function Get-JavaMajor {
-  # java -version writes to stderr; under $ErrorActionPreference=Stop that becomes
-  # a terminating NativeCommandError. Capture via cmd so stderr is plain text.
   $out = cmd /c "java -version 2>&1"
   $text = if ($out -is [array]) { $out -join "`n" } else { [string]$out }
   if ($text -match '"(\d+)') { return [int]$Matches[1] }
@@ -78,7 +88,7 @@ function Test-PidRunning([string]$PidFile) {
 }
 
 function Wait-Http([string]$Url, [string]$Label) {
-  Write-Abhios "Waiting for $Label (up to ${WaitSeconds}s). Ctrl+C only cancels this wait - apps keep running."
+  Write-Abhios "Waiting for $Label (up to ${WaitSeconds}s)..."
   $deadline = (Get-Date).AddSeconds($WaitSeconds)
   $tick = 0
   while ((Get-Date) -lt $deadline) {
@@ -89,9 +99,7 @@ function Wait-Http([string]$Url, [string]$Label) {
         return
       }
     }
-    catch {
-      # still starting
-    }
+    catch { }
     Start-Sleep -Seconds 1
     $tick++
     if (($tick % 10) -eq 0) {
@@ -99,18 +107,6 @@ function Wait-Http([string]$Url, [string]$Label) {
     }
   }
   throw ("{0} did not become ready within {1}s - see logs in {2}" -f $Label, $WaitSeconds, $LogDir)
-}
-
-function Write-StopHint {
-  Write-Host ""
-  Write-Host "  Apps run in the BACKGROUND - this window is free when start finishes."
-  Write-Host "  To stop AbhiOS, open a NEW PowerShell window and run:"
-  Write-Host "    cd `"$Root`""
-  Write-Host "    .\scripts\windows\stop.ps1"
-  if ($Postgres) {
-    Write-Host "    .\scripts\windows\stop.ps1 -Postgres"
-  }
-  Write-Host ""
 }
 
 function Start-LoggedProcess {
@@ -136,7 +132,6 @@ function Start-LoggedProcess {
     $exe = Join-Path $WorkingDirectory "gradlew.bat"
   }
 
-  # Separate stdout/stderr files - Start-Process cannot redirect both to the same path.
   $errLog = "$LogPath.err"
   return Start-Process `
     -FilePath $exe `
@@ -146,6 +141,19 @@ function Start-LoggedProcess {
     -RedirectStandardError $errLog `
     -WindowStyle Hidden `
     -PassThru
+}
+
+function Invoke-StopHere {
+  param([switch]$WithPostgres)
+  if (-not (Test-Path $StopScript)) {
+    throw "Missing stop script: $StopScript"
+  }
+  if ($WithPostgres) {
+    & $StopScript -Postgres
+  }
+  else {
+    & $StopScript
+  }
 }
 
 New-Item -ItemType Directory -Force -Path $RunDir, $LogDir, (Join-Path $Root "backend\data") | Out-Null
@@ -164,6 +172,41 @@ if (-not (Get-Command npm -ErrorAction SilentlyContinue)) {
 $gradlew = Join-Path $Root "backend\gradlew.bat"
 if (-not (Test-Path $gradlew)) {
   throw "Missing backend\gradlew.bat"
+}
+
+# Build backend (replaces separate setup.ps1 for day-to-day use)
+if (-not $SkipBuild) {
+  Write-Abhios "Building backend (bootJar)..."
+  Push-Location (Join-Path $Root "backend")
+  try {
+    & .\gradlew.bat bootJar --no-daemon
+    if ($LASTEXITCODE -ne 0) { throw "Backend build failed (exit $LASTEXITCODE)" }
+  }
+  finally {
+    Pop-Location
+  }
+}
+else {
+  Write-Abhios "Skipping backend bootJar (-SkipBuild)"
+}
+
+# Frontend deps (always ensure packages exist; refresh when missing)
+$nodeModules = Join-Path $Root "frontend\node_modules"
+if (-not $SkipInstall) {
+  if (-not (Test-Path $nodeModules)) {
+    Write-Abhios "Installing frontend dependencies (npm install)..."
+  }
+  else {
+    Write-Abhios "Refreshing frontend dependencies (npm install)..."
+  }
+  Push-Location (Join-Path $Root "frontend")
+  try {
+    & npm install
+    if ($LASTEXITCODE -ne 0) { throw "npm install failed" }
+  }
+  finally {
+    Pop-Location
+  }
 }
 
 # Optional Postgres
@@ -211,25 +254,6 @@ else {
   Write-Abhios "Using default H2 database (backend\data)"
 }
 
-# Frontend deps
-$nodeModules = Join-Path $Root "frontend\node_modules"
-if (-not $SkipInstall) {
-  if (-not (Test-Path $nodeModules)) {
-    Write-Abhios "Installing frontend dependencies (npm install)..."
-    Push-Location (Join-Path $Root "frontend")
-    try {
-      & npm install
-      if ($LASTEXITCODE -ne 0) { throw "npm install failed" }
-    }
-    finally {
-      Pop-Location
-    }
-  }
-  else {
-    Write-Abhios "Frontend node_modules present - skipping npm install"
-  }
-}
-
 # Start backend
 if (Test-PidRunning $BackendPidFile) {
   Write-Abhios ("Backend already running (pid {0})" -f (Get-Content $BackendPidFile -TotalCount 1))
@@ -263,25 +287,45 @@ else {
   Set-Content -Path $FrontendPidFile -Value $frontendProc.Id -Encoding ascii
 }
 
-Write-Abhios "Backend and frontend launched in the background."
-Write-StopHint
-
-if ($NoWait) {
-  Write-Abhios "Skipping health wait (-NoWait). Check http://localhost:5173 in a few seconds."
-  Write-Abhios "Logs: $LogDir"
-  return
+if ($Wait) {
+  Wait-Http -Url "http://127.0.0.1:8080/actuator/health" -Label "Backend"
+  Wait-Http -Url "http://127.0.0.1:5173" -Label "Frontend"
+}
+else {
+  Write-Abhios "Apps are starting in the background (prompt is free now)."
+  Write-Abhios "Give them ~20-40s, then open http://localhost:5173"
 }
 
-Wait-Http -Url "http://127.0.0.1:8080/actuator/health" -Label "Backend"
-Wait-Http -Url "http://127.0.0.1:5173" -Label "Frontend"
-
 Write-Host ""
-Write-Host "AbhiOS is running."
+Write-Host "AbhiOS launched."
 Write-Host ""
 Write-Host "  App       http://localhost:5173"
 Write-Host "  API       http://localhost:8080"
-Write-Host "  Health    http://localhost:8080/actuator/health"
-Write-Host ""
+Write-Host "  Pomodoro  http://localhost:5173/pomodoro"
 Write-Host "  Logs      $LogDir"
-Write-Host "  PIDs      $RunDir"
-Write-StopHint
+Write-Host ""
+
+if ($Stay) {
+  Write-Host "This window is waiting. Press Enter to STOP AbhiOS."
+  Write-Host "(Or press Ctrl+C to leave the apps running and exit the script.)"
+  Write-Host ""
+  try {
+    $null = Read-Host "STOP"
+  }
+  catch {
+    Write-Abhios "Interrupted - apps left running. Stop later with: .\scripts\windows\stop.ps1"
+    return
+  }
+  Write-Abhios "Stopping from this same window..."
+  Invoke-StopHere -WithPostgres:$Postgres
+  return
+}
+
+Write-Host "Stop in THIS same window (no new window needed):"
+Write-Host "  .\scripts\windows\stop.ps1"
+if ($Postgres) {
+  Write-Host "  .\scripts\windows\stop.ps1 -Postgres"
+}
+Write-Host ""
+Write-Host "Or start with -Stay to stop by pressing Enter in this window."
+Write-Host ""
