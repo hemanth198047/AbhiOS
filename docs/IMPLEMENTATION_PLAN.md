@@ -18,12 +18,13 @@
 
 - [x] Notes / second brain (create, search, pin fields)
 - [x] Linked notes
-- [ ] Learning roadmaps / skills / flashcards
+- [x] Skills tracking
+- [x] Learning roadmaps + milestones
+- [x] Flashcards with SM-2-inspired spaced repetition
 
 ## Immediate next
 
-- Learning roadmaps + skill tracking
-- Then spaced repetition / flashcards
+- Product hardening (search breadth, export enrichment) or Phase 6 AI abstraction when requested
 
 ## Deferred
 

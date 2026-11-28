@@ -4,16 +4,15 @@ Updated: 2026-11-28 13:35 IST (Asia/Kolkata)
 
 ## Phase
 
-Phase 0–4 complete; **Phase 5 notes foundation tested**
+Phase 0–5 vertical slices complete on `main`
 
 ## Completed
 
-- Phase 1–4 on main
-- Phase 5 notes: create/search/link with workspace isolation
+- Phase 1–5 on main including notes, skills, roadmaps, flashcards
 
 ## In progress / next
 
-- Learning roadmaps / skills / flashcards
+- Hardening / Phase 6 AI abstraction (deferred) / Phase 7 life extensions
 
 ## Feature status
 
@@ -24,7 +23,7 @@ Phase 0–4 complete; **Phase 5 notes foundation tested**
 | Professional (commitments/decisions/risks/meetings) | Tested |
 | Workspace templates | Tested |
 | Notes + links | Tested |
-| Learning / skills | Not started |
+| Skills / roadmaps / flashcards | Tested |
 
 ## Known issues
 

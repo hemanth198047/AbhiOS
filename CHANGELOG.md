@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.1 — 2026-11-28
+
+- Skills tracking with current/target levels
+- Learning roadmaps with milestones
+- Flashcards with SM-2-inspired spaced repetition reviews
+
 ## 0.5.0 — 2026-11-28
 
 - Second-brain notes: types, tags, search, and note-to-note links (workspace-isolated)

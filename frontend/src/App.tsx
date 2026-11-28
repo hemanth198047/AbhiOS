@@ -9,6 +9,7 @@ import { GrowthPage } from "./pages/GrowthPage";
 import { HabitsPage } from "./pages/HabitsPage";
 import { InboxPage } from "./pages/InboxPage";
 import { JournalPage } from "./pages/JournalPage";
+import { LearningPage } from "./pages/LearningPage";
 import { NotesPage } from "./pages/NotesPage";
 import { ProPage } from "./pages/ProPage";
 import { ProjectsPage } from "./pages/ProjectsPage";
@@ -52,6 +53,7 @@ export default function App() {
           <Route path="growth" element={<GrowthPage />} />
           <Route path="pro" element={<ProPage />} />
           <Route path="notes" element={<NotesPage />} />
+          <Route path="learning" element={<LearningPage />} />
           <Route path="reviews" element={<ReviewsPage />} />
           <Route path="search" element={<SearchPage />} />
           <Route path="settings" element={<SettingsPage />} />

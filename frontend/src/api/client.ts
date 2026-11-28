@@ -323,6 +323,51 @@ export type Note = {
   links: NoteLink[];
 };
 
+export type Skill = {
+  id: string;
+  workspaceId: string;
+  name: string;
+  category?: string | null;
+  description?: string | null;
+  currentLevel: number;
+  targetLevel: number;
+  status: string;
+};
+
+export type LearningMilestone = {
+  id: string;
+  roadmapId: string;
+  title: string;
+  description?: string | null;
+  status: string;
+  dueAt?: string | null;
+  completedAt?: string | null;
+  sortOrder: number;
+};
+
+export type LearningRoadmap = {
+  id: string;
+  workspaceId: string;
+  skillId?: string | null;
+  title: string;
+  objective?: string | null;
+  status: string;
+  targetAt?: string | null;
+  milestones: LearningMilestone[];
+};
+
+export type Flashcard = {
+  id: string;
+  workspaceId: string;
+  skillId?: string | null;
+  frontText: string;
+  backText: string;
+  easeFactor: number;
+  intervalDays: number;
+  repetitions: number;
+  dueOn: string;
+};
+
 export type TodayResponse = {
   dueToday: Task[];
   overdue: Task[];
@@ -728,6 +773,61 @@ export const api = {
   ) =>
     request<NoteLink>(
       `/workspaces/${workspaceId}/notes/${noteId}/links`,
+      { method: "POST", body: JSON.stringify(body) },
+      token,
+    ),
+  listSkills: (token: string, workspaceId: string) =>
+    request<Skill[]>(`/workspaces/${workspaceId}/skills`, {}, token),
+  createSkill: (
+    token: string,
+    workspaceId: string,
+    body: {
+      name: string;
+      category?: string;
+      description?: string;
+      currentLevel?: number;
+      targetLevel?: number;
+      status?: string;
+    },
+  ) => request<Skill>(`/workspaces/${workspaceId}/skills`, { method: "POST", body: JSON.stringify(body) }, token),
+  listRoadmaps: (token: string, workspaceId: string) =>
+    request<LearningRoadmap[]>(`/workspaces/${workspaceId}/learning-roadmaps`, {}, token),
+  createRoadmap: (
+    token: string,
+    workspaceId: string,
+    body: { title: string; objective?: string; skillId?: string; status?: string; targetAt?: string },
+  ) =>
+    request<LearningRoadmap>(
+      `/workspaces/${workspaceId}/learning-roadmaps`,
+      { method: "POST", body: JSON.stringify(body) },
+      token,
+    ),
+  addRoadmapMilestone: (
+    token: string,
+    workspaceId: string,
+    roadmapId: string,
+    body: { title: string; description?: string; dueAt?: string },
+  ) =>
+    request<LearningMilestone>(
+      `/workspaces/${workspaceId}/learning-roadmaps/${roadmapId}/milestones`,
+      { method: "POST", body: JSON.stringify(body) },
+      token,
+    ),
+  createFlashcard: (
+    token: string,
+    workspaceId: string,
+    body: { frontText: string; backText: string; skillId?: string },
+  ) =>
+    request<Flashcard>(
+      `/workspaces/${workspaceId}/flashcards`,
+      { method: "POST", body: JSON.stringify(body) },
+      token,
+    ),
+  dueFlashcards: (token: string, workspaceId: string) =>
+    request<Flashcard[]>(`/workspaces/${workspaceId}/flashcards/due`, {}, token),
+  reviewFlashcard: (token: string, workspaceId: string, cardId: string, body: { quality: number }) =>
+    request<Flashcard>(
+      `/workspaces/${workspaceId}/flashcards/${cardId}/review`,
       { method: "POST", body: JSON.stringify(body) },
       token,
     ),
