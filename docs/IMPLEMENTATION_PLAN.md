@@ -1,6 +1,6 @@
 # Implementation Plan
 
-## Phase 0 — Discovery & architecture (this session)
+## Phase 0 — Discovery & architecture
 
 - [x] Inspect repo (greenfield)
 - [x] Agent docs + Cursor rules
@@ -15,14 +15,7 @@
 
 ## Phase 2 — Goals & intelligent execution
 
-- [x] Life domains (seedable defaults)
-- [x] Goals / key results / milestones
-- [x] Goal–task links
-- [x] Explainable prioritization
-- [x] Today: top priorities + goals needing attention
-- [x] Daily / weekly review endpoints + UI
-- [x] Calendar / time blocking (basic)
-- [x] Capacity warnings
+- [x] Life domains, goals, KRs, milestones, links, prioritization, reviews, calendar, capacity
 
 ## Phase 3 — Personality & personal development
 
@@ -32,18 +25,20 @@
 - [x] Behavioral reflections
 - [x] Wheel of Life assessments
 
-## Phase 4 — Professional excellence (in progress)
+## Phase 4 — Professional excellence
 
-- [ ] Commitment register
-- [ ] Decision journal (ADR-style template)
-- [ ] Stakeholders / meetings / risks (next)
-- [ ] Achievement journal
+- [x] Stakeholders
+- [x] Commitment register (+ overdue on Today)
+- [x] Decision journal (ADR-style)
+- [x] Risks
+- [x] Achievement journal
+- [ ] Meetings intelligence
 - [ ] Principal Architect template (configurable)
 
 ## Immediate next
 
-- Commitments + decisions vertical slice
-- Then stakeholders / meetings / risks
+- Meetings (agenda / notes / actions → commitments)
+- Then Principal Architect template
 
 ## Deferred
 

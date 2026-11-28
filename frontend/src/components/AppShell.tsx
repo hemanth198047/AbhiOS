@@ -65,6 +65,9 @@ export function AppShell() {
           <NavLink className={({ isActive }) => `nav-link${isActive ? " active" : ""}`} to="/growth">
             Growth
           </NavLink>
+          <NavLink className={({ isActive }) => `nav-link${isActive ? " active" : ""}`} to="/pro">
+            Professional
+          </NavLink>
           <NavLink className={({ isActive }) => `nav-link${isActive ? " active" : ""}`} to="/reviews">
             Reviews
           </NavLink>

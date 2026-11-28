@@ -38,6 +38,9 @@ export function TodayPage() {
             <span className="pill">Inbox {data.openInboxCount}</span>
             <span className="pill warn">Due today {data.dueToday.length}</span>
             <span className="pill danger">Overdue {data.overdue.length}</span>
+            <span className="pill danger">
+              Overdue commitments {(data.overdueCommitments ?? []).length}
+            </span>
             <span className="pill">Goals needing attention {data.goalsNeedingAttention.length}</span>
             <span className={`pill${data.capacity?.overcommitted ? " danger" : ""}`}>
               {data.capacity?.overcommitted ? "Overcommitted" : "Capacity OK"}
@@ -106,6 +109,28 @@ export function TodayPage() {
                       <strong>{item.goal.title}</strong>
                       <p className="muted">{item.reason}</p>
                     </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </section>
+
+          <section className="panel stack">
+            <h2>Overdue commitments</h2>
+            {(data.overdueCommitments ?? []).length === 0 ? (
+              <div className="empty">No overdue professional commitments.</div>
+            ) : (
+              <div className="list">
+                {data.overdueCommitments.map((c) => (
+                  <div className="list-item" key={c.id}>
+                    <div>
+                      <strong>{c.promiseText}</strong>
+                      <p className="muted">
+                        {c.counterparty || "Unspecified"}
+                        {c.dueAt ? ` · due ${c.dueAt}` : ""}
+                      </p>
+                    </div>
+                    <span className="pill danger">{c.status}</span>
                   </div>
                 ))}
               </div>

@@ -28,6 +28,7 @@ public class TodayService {
     private final TaskService taskService;
     private final PrioritizationService prioritizationService;
     private final CalendarService calendarService;
+    private final ProService proService;
 
     public TodayService(
             TaskRepository taskRepository,
@@ -36,7 +37,8 @@ public class TodayService {
             WorkspaceAccessService workspaceAccessService,
             TaskService taskService,
             PrioritizationService prioritizationService,
-            CalendarService calendarService) {
+            CalendarService calendarService,
+            ProService proService) {
         this.taskRepository = taskRepository;
         this.inboxItemRepository = inboxItemRepository;
         this.calendarEventRepository = calendarEventRepository;
@@ -44,6 +46,7 @@ public class TodayService {
         this.taskService = taskService;
         this.prioritizationService = prioritizationService;
         this.calendarService = calendarService;
+        this.proService = proService;
     }
 
     @Transactional(readOnly = true)
@@ -60,7 +63,7 @@ public class TodayService {
                 new CalendarDtos.CapacitySnapshot(0, 0, false, "No workspaces selected", List.of());
         if (selected.isEmpty()) {
             return new TodayDtos.TodayResponse(
-                    List.of(), List.of(), List.of(), List.of(), List.of(), emptyCapacity, inbox);
+                    List.of(), List.of(), List.of(), List.of(), List.of(), emptyCapacity, inbox, List.of());
         }
 
         LocalDate today = LocalDate.now(ZONE);
@@ -89,6 +92,8 @@ public class TodayService {
                 .map(calendarService::toResponse)
                 .toList();
         var capacity = calendarService.capacity(userId, selected, today);
-        return new TodayDtos.TodayResponse(dueToday, overdue, top, goalsAttention, events, capacity, inbox);
+        var overdueCommitments = proService.overdueCommitments(userId, selected);
+        return new TodayDtos.TodayResponse(
+                dueToday, overdue, top, goalsAttention, events, capacity, inbox, overdueCommitments);
     }
 }

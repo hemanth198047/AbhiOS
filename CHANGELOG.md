@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.0 — 2026-11-28
+
+- Professional workspace slice: stakeholders, commitment register, ADR-style decisions
+- Risks and achievement journal
+- Overdue commitments surfaced on Today
+
 ## 0.3.1 — 2026-11-28
 
 - Personal values (ranked constitution per workspace)

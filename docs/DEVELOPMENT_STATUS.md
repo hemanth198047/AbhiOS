@@ -1,22 +1,21 @@
 # Development Status
 
-Updated: 2026-11-28 13:15 IST (Asia/Kolkata)
+Updated: 2026-11-28 13:25 IST (Asia/Kolkata)
 
 ## Phase
 
-Phase 0–3 complete; **Phase 4 professional excellence starting**
+Phase 0–3 complete; **Phase 4 professional slice tested** (meetings + architect template remain)
 
 ## Completed
 
-- Greenfield inspection, agent docs, architecture/research
-- Phase 1 vertical slice + Gradle Groovy
-- Phase 2: life domains, goals, KRs, milestones, links, prioritization, reviews, calendar, capacity
-- Phase 3: habits, journal, values, behavioral reflections, Wheel of Life
+- Phase 1–2 core OS + GoalOS + calendar/capacity
+- Phase 3 growth: habits, journal, values, reflections, Wheel of Life
+- Phase 4: stakeholders, commitments, decisions, risks, achievements; overdue commitments on Today
 
 ## In progress / next
 
-- Phase 4: commitments + decisions
-- Then stakeholders / meetings / risks / achievements
+- Meetings intelligence
+- Principal Architect configurable template
 
 ## Feature status
 
@@ -24,13 +23,12 @@ Phase 0–3 complete; **Phase 4 professional excellence starting**
 |---------|--------|
 | Auth / workspaces / isolation | Tested |
 | Inbox / tasks / projects | Tested |
-| Goals / KRs / milestones / links | Tested |
-| Prioritization + Today attention | Tested |
-| Daily/weekly reviews | Tested |
+| Goals / prioritization / reviews | Tested |
 | Calendar + capacity | Tested |
-| Habits + journal | Tested |
-| Values + reflections + Wheel | Tested |
-| Commitments / decisions | Not started |
+| Habits / journal / values / wheel | Tested |
+| Stakeholders / commitments / decisions | Tested |
+| Risks / achievements | Tested |
+| Meetings / architect template | Not started |
 
 ## Known issues
 

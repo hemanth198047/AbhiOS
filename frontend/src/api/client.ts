@@ -195,6 +195,80 @@ export type WheelAssessment = {
   averageScore: number;
 };
 
+export type Stakeholder = {
+  id: string;
+  workspaceId: string;
+  name: string;
+  roleTitle?: string | null;
+  organization?: string | null;
+  notes?: string | null;
+};
+
+export type Commitment = {
+  id: string;
+  workspaceId: string;
+  promiseText: string;
+  stakeholderId?: string | null;
+  counterparty?: string | null;
+  promisedAt?: string | null;
+  dueAt?: string | null;
+  followUpAt?: string | null;
+  status: string;
+  overdue: boolean;
+  dependencies?: string | null;
+  evidence?: string | null;
+  outcome?: string | null;
+  linkedProjectId?: string | null;
+  linkedTaskId?: string | null;
+};
+
+export type Decision = {
+  id: string;
+  workspaceId: string;
+  title: string;
+  contextText?: string | null;
+  problem?: string | null;
+  objectives?: string | null;
+  optionsText?: string | null;
+  constraintsText?: string | null;
+  tradeoffs?: string | null;
+  rationale?: string | null;
+  consequences?: string | null;
+  risks?: string | null;
+  status: string;
+  decidedAt?: string | null;
+  followUpAt?: string | null;
+  linkedProjectId?: string | null;
+};
+
+export type Risk = {
+  id: string;
+  workspaceId: string;
+  title: string;
+  description?: string | null;
+  category?: string | null;
+  likelihood: string;
+  impact: string;
+  status: string;
+  mitigation?: string | null;
+  ownerName?: string | null;
+  reviewAt?: string | null;
+  linkedProjectId?: string | null;
+  linkedDecisionId?: string | null;
+};
+
+export type Achievement = {
+  id: string;
+  workspaceId: string;
+  title: string;
+  description?: string | null;
+  evidence?: string | null;
+  achievedOn: string;
+  category?: string | null;
+  linkedProjectId?: string | null;
+  linkedGoalId?: string | null;
+};
+
 export type TodayResponse = {
   dueToday: Task[];
   overdue: Task[];
@@ -203,6 +277,7 @@ export type TodayResponse = {
   todaysEvents: CalendarEvent[];
   capacity: CapacitySnapshot;
   openInboxCount: number;
+  overdueCommitments: Commitment[];
 };
 
 function authHeaders(token?: string | null): HeadersInit {
@@ -436,4 +511,106 @@ export const api = {
     body: { assessedOn?: string; notes?: string; scores: { domainName: string; score: number }[] },
   ) =>
     request<WheelAssessment>(`/workspaces/${workspaceId}/wheel`, { method: "POST", body: JSON.stringify(body) }, token),
+  listStakeholders: (token: string, workspaceId: string) =>
+    request<Stakeholder[]>(`/workspaces/${workspaceId}/stakeholders`, {}, token),
+  createStakeholder: (
+    token: string,
+    workspaceId: string,
+    body: { name: string; roleTitle?: string; organization?: string; notes?: string },
+  ) =>
+    request<Stakeholder>(
+      `/workspaces/${workspaceId}/stakeholders`,
+      { method: "POST", body: JSON.stringify(body) },
+      token,
+    ),
+  listCommitments: (token: string, workspaceId: string) =>
+    request<Commitment[]>(`/workspaces/${workspaceId}/commitments`, {}, token),
+  createCommitment: (
+    token: string,
+    workspaceId: string,
+    body: {
+      promiseText: string;
+      stakeholderId?: string;
+      counterparty?: string;
+      promisedAt?: string;
+      dueAt?: string;
+      followUpAt?: string;
+      status?: string;
+      dependencies?: string;
+      evidence?: string;
+    },
+  ) =>
+    request<Commitment>(
+      `/workspaces/${workspaceId}/commitments`,
+      { method: "POST", body: JSON.stringify(body) },
+      token,
+    ),
+  updateCommitment: (
+    token: string,
+    workspaceId: string,
+    commitmentId: string,
+    body: Record<string, unknown>,
+  ) =>
+    request<Commitment>(
+      `/workspaces/${workspaceId}/commitments/${commitmentId}`,
+      { method: "PUT", body: JSON.stringify(body) },
+      token,
+    ),
+  listDecisions: (token: string, workspaceId: string) =>
+    request<Decision[]>(`/workspaces/${workspaceId}/decisions`, {}, token),
+  createDecision: (
+    token: string,
+    workspaceId: string,
+    body: {
+      title: string;
+      contextText?: string;
+      problem?: string;
+      objectives?: string;
+      optionsText?: string;
+      constraintsText?: string;
+      tradeoffs?: string;
+      rationale?: string;
+      consequences?: string;
+      risks?: string;
+      status?: string;
+      decidedAt?: string;
+      followUpAt?: string;
+      linkedProjectId?: string;
+    },
+  ) =>
+    request<Decision>(`/workspaces/${workspaceId}/decisions`, { method: "POST", body: JSON.stringify(body) }, token),
+  listRisks: (token: string, workspaceId: string) =>
+    request<Risk[]>(`/workspaces/${workspaceId}/risks`, {}, token),
+  createRisk: (
+    token: string,
+    workspaceId: string,
+    body: {
+      title: string;
+      description?: string;
+      category?: string;
+      likelihood?: string;
+      impact?: string;
+      status?: string;
+      mitigation?: string;
+      ownerName?: string;
+    },
+  ) => request<Risk>(`/workspaces/${workspaceId}/risks`, { method: "POST", body: JSON.stringify(body) }, token),
+  listAchievements: (token: string, workspaceId: string) =>
+    request<Achievement[]>(`/workspaces/${workspaceId}/achievements`, {}, token),
+  createAchievement: (
+    token: string,
+    workspaceId: string,
+    body: {
+      title: string;
+      description?: string;
+      evidence?: string;
+      achievedOn?: string;
+      category?: string;
+    },
+  ) =>
+    request<Achievement>(
+      `/workspaces/${workspaceId}/achievements`,
+      { method: "POST", body: JSON.stringify(body) },
+      token,
+    ),
 };
