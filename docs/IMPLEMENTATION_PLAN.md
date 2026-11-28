@@ -21,13 +21,12 @@
 - [x] Explainable prioritization
 - [x] Today: top priorities + goals needing attention
 - [x] Daily / weekly review endpoints + UI
-- [ ] Calendar / time blocking
-- [ ] Capacity warnings
+- [x] Calendar / time blocking (basic)
+- [x] Capacity warnings
 
 ## Immediate next
 
-- Calendar basics + capacity warning
-- Then Phase 3 habits/journaling
+- Phase 3 habits / journaling / values
 
 ## Deferred
 

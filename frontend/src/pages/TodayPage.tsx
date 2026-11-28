@@ -39,7 +39,41 @@ export function TodayPage() {
             <span className="pill warn">Due today {data.dueToday.length}</span>
             <span className="pill danger">Overdue {data.overdue.length}</span>
             <span className="pill">Goals needing attention {data.goalsNeedingAttention.length}</span>
+            <span className={`pill${data.capacity?.overcommitted ? " danger" : ""}`}>
+              {data.capacity?.overcommitted ? "Overcommitted" : "Capacity OK"}
+            </span>
           </div>
+
+          {data.capacity && (
+            <section className="panel stack">
+              <h2>Capacity</h2>
+              <p className="muted">{data.capacity.explanation}</p>
+              <p className="muted">
+                Scheduled {data.capacity.scheduledMinutes} min · open tasks {data.capacity.openTaskCount}
+              </p>
+            </section>
+          )}
+
+          <section className="panel stack">
+            <h2>Today&apos;s schedule</h2>
+            {(data.todaysEvents ?? []).length === 0 ? (
+              <div className="empty">No calendar blocks today.</div>
+            ) : (
+              <div className="list">
+                {data.todaysEvents.map((ev) => (
+                  <div className="list-item" key={ev.id}>
+                    <div>
+                      <strong>{ev.title}</strong>
+                      <p className="muted">
+                        {ev.eventType} · {new Date(ev.startsAt).toLocaleTimeString()} –{" "}
+                        {new Date(ev.endsAt).toLocaleTimeString()}
+                      </p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </section>
 
           <section className="panel stack">
             <h2>Top priorities</h2>

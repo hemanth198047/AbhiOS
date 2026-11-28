@@ -114,11 +114,33 @@ export type GoalAttentionItem = {
   reason: string;
 };
 
+export type CalendarEvent = {
+  id: string;
+  workspaceId: string;
+  title: string;
+  notes?: string | null;
+  startsAt: string;
+  endsAt: string;
+  allDay: boolean;
+  eventType: string;
+  linkedTaskId?: string | null;
+};
+
+export type CapacitySnapshot = {
+  scheduledMinutes: number;
+  openTaskCount: number;
+  overcommitted: boolean;
+  explanation: string;
+  conflicts: { eventId: string; title: string; startsAt: string; endsAt: string }[];
+};
+
 export type TodayResponse = {
   dueToday: Task[];
   overdue: Task[];
   topPriorities: PriorityItem[];
   goalsNeedingAttention: GoalAttentionItem[];
+  todaysEvents: CalendarEvent[];
+  capacity: CapacitySnapshot;
   openInboxCount: number;
 };
 
@@ -259,4 +281,32 @@ export const api = {
   },
   weeklyReview: (token: string, workspaceId: string) =>
     request<Record<string, unknown>>(`/reviews/weekly?workspaceId=${encodeURIComponent(workspaceId)}`, {}, token),
+  listCalendar: (token: string, workspaceId: string, start?: string, end?: string) => {
+    const params = new URLSearchParams();
+    if (start) params.set("start", start);
+    if (end) params.set("end", end);
+    const q = params.toString() ? `?${params}` : "";
+    return request<CalendarEvent[]>(`/workspaces/${workspaceId}/calendar${q}`, {}, token);
+  },
+  createCalendarEvent: (
+    token: string,
+    workspaceId: string,
+    body: {
+      title: string;
+      startsAt: string;
+      endsAt: string;
+      eventType?: string;
+      notes?: string;
+      allDay?: boolean;
+      linkedTaskId?: string | null;
+    },
+  ) =>
+    request<CalendarEvent>(`/workspaces/${workspaceId}/calendar`, { method: "POST", body: JSON.stringify(body) }, token),
+  capacity: (token: string, workspaceIds?: string[], day?: string) => {
+    const params = new URLSearchParams();
+    (workspaceIds ?? []).forEach((id) => params.append("workspaceIds", id));
+    if (day) params.set("day", day);
+    const q = params.toString() ? `?${params}` : "";
+    return request<CapacitySnapshot>(`/capacity${q}`, {}, token);
+  },
 };

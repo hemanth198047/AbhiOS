@@ -10,5 +10,7 @@ public final class TodayDtos {
             List<TaskDtos.TaskResponse> overdue,
             List<GoalDtos.PriorityItem> topPriorities,
             List<GoalDtos.GoalAttentionItem> goalsNeedingAttention,
+            List<CalendarDtos.EventResponse> todaysEvents,
+            CalendarDtos.CapacitySnapshot capacity,
             long openInboxCount) {}
 }

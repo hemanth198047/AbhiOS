@@ -1,6 +1,6 @@
 # Test Results
 
-## 2026-11-28 — Phase 2 GoalOS
+## 2026-11-28 — Phase 2 + calendar
 
 ### Backend (`./gradlew test`)
 
@@ -8,7 +8,8 @@
 |-------|--------|
 | `AbhiosBackendApplicationTests` | Pass |
 | `WorkspaceIsolationIT` (2) | Pass |
-| `GoalosIT` | Pass — domains, goals, KR, milestone, task link, priorities, today, reviews, isolation |
+| `GoalosIT` | Pass |
+| `CalendarIT` | Pass — isolation + overlap capacity |
 
 ### Frontend
 

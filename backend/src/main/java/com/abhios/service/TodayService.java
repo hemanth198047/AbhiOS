@@ -1,7 +1,9 @@
 package com.abhios.service;
 
+import com.abhios.api.dto.CalendarDtos;
 import com.abhios.api.dto.GoalDtos;
 import com.abhios.api.dto.TodayDtos;
+import com.abhios.domain.calendar.CalendarEventRepository;
 import com.abhios.domain.inbox.InboxItemRepository;
 import com.abhios.domain.inbox.InboxStatus;
 import com.abhios.domain.task.TaskRepository;
@@ -21,21 +23,27 @@ public class TodayService {
 
     private final TaskRepository taskRepository;
     private final InboxItemRepository inboxItemRepository;
+    private final CalendarEventRepository calendarEventRepository;
     private final WorkspaceAccessService workspaceAccessService;
     private final TaskService taskService;
     private final PrioritizationService prioritizationService;
+    private final CalendarService calendarService;
 
     public TodayService(
             TaskRepository taskRepository,
             InboxItemRepository inboxItemRepository,
+            CalendarEventRepository calendarEventRepository,
             WorkspaceAccessService workspaceAccessService,
             TaskService taskService,
-            PrioritizationService prioritizationService) {
+            PrioritizationService prioritizationService,
+            CalendarService calendarService) {
         this.taskRepository = taskRepository;
         this.inboxItemRepository = inboxItemRepository;
+        this.calendarEventRepository = calendarEventRepository;
         this.workspaceAccessService = workspaceAccessService;
         this.taskService = taskService;
         this.prioritizationService = prioritizationService;
+        this.calendarService = calendarService;
     }
 
     @Transactional(readOnly = true)
@@ -48,8 +56,11 @@ public class TodayService {
             selected = workspaceIds.stream().filter(allowed::contains).toList();
         }
         long inbox = inboxItemRepository.countByUserIdAndStatus(userId, InboxStatus.OPEN);
+        CalendarDtos.CapacitySnapshot emptyCapacity =
+                new CalendarDtos.CapacitySnapshot(0, 0, false, "No workspaces selected", List.of());
         if (selected.isEmpty()) {
-            return new TodayDtos.TodayResponse(List.of(), List.of(), List.of(), List.of(), inbox);
+            return new TodayDtos.TodayResponse(
+                    List.of(), List.of(), List.of(), List.of(), List.of(), emptyCapacity, inbox);
         }
 
         LocalDate today = LocalDate.now(ZONE);
@@ -74,6 +85,10 @@ public class TodayService {
         }
 
         var goalsAttention = prioritizationService.goalsNeedingAttention(userId, selected);
-        return new TodayDtos.TodayResponse(dueToday, overdue, top, goalsAttention, inbox);
+        var events = calendarEventRepository.findOverlappingInWorkspaces(selected, start, end).stream()
+                .map(calendarService::toResponse)
+                .toList();
+        var capacity = calendarService.capacity(userId, selected, today);
+        return new TodayDtos.TodayResponse(dueToday, overdue, top, goalsAttention, events, capacity, inbox);
     }
 }

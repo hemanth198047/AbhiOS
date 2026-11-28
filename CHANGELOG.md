@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.1 — 2026-11-28
+
+- Calendar events (workspace-scoped) with focus/meeting/buffer types
+- Capacity snapshot with overlap detection; Today schedule + overcommitment warning
+
 ## 0.2.0 — 2026-11-28
 
 - Phase 2 GoalOS: life domains, goals, KRs, milestones, goal–task links

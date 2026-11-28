@@ -3,6 +3,7 @@ import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { api } from "./api/client";
 import { AppShell } from "./components/AppShell";
 import { AuthPage } from "./pages/AuthPage";
+import { CalendarPage } from "./pages/CalendarPage";
 import { GoalsPage } from "./pages/GoalsPage";
 import { InboxPage } from "./pages/InboxPage";
 import { ProjectsPage } from "./pages/ProjectsPage";
@@ -40,6 +41,7 @@ export default function App() {
           <Route path="tasks" element={<TasksPage />} />
           <Route path="projects" element={<ProjectsPage />} />
           <Route path="goals" element={<GoalsPage />} />
+          <Route path="calendar" element={<CalendarPage />} />
           <Route path="reviews" element={<ReviewsPage />} />
           <Route path="search" element={<SearchPage />} />
           <Route path="settings" element={<SettingsPage />} />
