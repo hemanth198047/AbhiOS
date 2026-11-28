@@ -3,9 +3,31 @@ import { api } from "../api/client";
 import { AbhiOSMark } from "../components/Icon";
 import { useAuth } from "../store/auth";
 
+const HAS_ACCOUNT_KEY = "abhios-has-account";
+
+function initialMode(): "login" | "register" {
+  try {
+    if (localStorage.getItem(HAS_ACCOUNT_KEY) === "1") return "login";
+    // Persist key remains after sign-out (token null) — treat as returning user.
+    const raw = localStorage.getItem("abhios-auth");
+    if (raw) return "login";
+    return "register";
+  } catch {
+    return "login";
+  }
+}
+
+function markHasAccount() {
+  try {
+    localStorage.setItem(HAS_ACCOUNT_KEY, "1");
+  } catch {
+    /* ignore quota / private mode */
+  }
+}
+
 export function AuthPage() {
   const setAuth = useAuth((s) => s.setAuth);
-  const [mode, setMode] = useState<"login" | "register">("register");
+  const [mode, setMode] = useState<"login" | "register">(initialMode);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [displayName, setDisplayName] = useState("");
@@ -21,6 +43,7 @@ export function AuthPage() {
         mode === "register"
           ? await api.register({ email, password, displayName })
           : await api.login({ email, password });
+      markHasAccount();
       setAuth(res);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Authentication failed");

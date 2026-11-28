@@ -105,7 +105,9 @@ public class AiSettingsService {
         Set<String> installedSet = normalizeTags(installed);
 
         List<AiDtos.FreeModelResponse> models = new ArrayList<>();
+        Set<String> catalogIds = new HashSet<>();
         for (FreeModel m : FreeModelCatalog.all()) {
+            catalogIds.add(m.id());
             boolean available;
             String note;
             if ("deterministic-local".equals(m.providerId())) {
@@ -118,7 +120,6 @@ public class AiSettingsService {
                 available = isInstalled(m.id(), installedSet);
                 note = available ? "Installed in Ollama" : "Not installed — run: ollama pull " + m.id();
             }
-            // OFFLINE profile hides remote/local-runtime models that need a daemon? Still show but mark.
             if (s.getProfile() == AiOperatingProfile.OFFLINE && m.requiresLocalRuntime() && !available) {
                 note = "Offline profile — install locally to enable";
             }
@@ -131,6 +132,24 @@ public class AiSettingsService {
                     available,
                     true,
                     note));
+        }
+
+        // Surface every installed Ollama tag as a free selectable model, even if not in the curated list.
+        if (reachable) {
+            for (String tag : installed) {
+                if (catalogIds.contains(tag) || isCoveredByCatalog(tag, catalogIds)) {
+                    continue;
+                }
+                models.add(new AiDtos.FreeModelResponse(
+                        tag,
+                        "ollama",
+                        tag,
+                        "Installed free local Ollama model.",
+                        true,
+                        true,
+                        true,
+                        "Installed in Ollama"));
+            }
         }
 
         ResolvedAiModel active = resolveActiveModel(s);
@@ -175,25 +194,14 @@ public class AiSettingsService {
 
         if (!s.isAutoSelect()) {
             if (preferredAvailable(s, installedSet, reachable)) {
-                FreeModel match = findCatalog(s.getPreferredProvider(), s.getPreferredModel())
-                        .orElse(FreeModelCatalog.DETERMINISTIC);
-                return new ResolvedAiModel(
-                        match.providerId(),
-                        match.id(),
-                        match.displayName(),
-                        false,
-                        true,
-                        "User preference");
+                return resolvedPreference(s, "User preference");
             }
             return deterministic("Preferred model unavailable — using deterministic fallback");
         }
 
         // Auto-select: keep preference if available, else best available free model by rank.
         if (preferredAvailable(s, installedSet, reachable)) {
-            FreeModel match = findCatalog(s.getPreferredProvider(), s.getPreferredModel())
-                    .orElse(FreeModelCatalog.DETERMINISTIC);
-            return new ResolvedAiModel(
-                    match.providerId(), match.id(), match.displayName(), false, true, "Preferred model available");
+            return resolvedPreference(s, "Preferred model available");
         }
 
         if (reachable) {
@@ -227,6 +235,19 @@ public class AiSettingsService {
         return new ResolvedAiModel(d.providerId(), d.id(), d.displayName(), false, true, reason);
     }
 
+    private ResolvedAiModel resolvedPreference(UserAiSettings s, String reason) {
+        return findCatalog(s.getPreferredProvider(), s.getPreferredModel())
+                .map(match -> new ResolvedAiModel(
+                        match.providerId(), match.id(), match.displayName(), false, true, reason))
+                .orElseGet(() -> new ResolvedAiModel(
+                        s.getPreferredProvider(),
+                        s.getPreferredModel(),
+                        s.getPreferredModel(),
+                        false,
+                        true,
+                        reason));
+    }
+
     private boolean preferredAvailable(UserAiSettings s, Set<String> installed, boolean ollamaUp) {
         String provider = s.getPreferredProvider();
         String model = s.getPreferredModel();
@@ -238,6 +259,10 @@ public class AiSettingsService {
 
     private static boolean isKnownFreeModel(String provider, String model) {
         if ("deterministic-local".equals(provider) || "builtin".equals(model)) return true;
+        if ("ollama".equals(provider) && model != null && !model.isBlank()) {
+            // Any Ollama tag is treated as free/local — refuse only unknown paid providers.
+            return true;
+        }
         return FreeModelCatalog.all().stream()
                 .anyMatch(m -> m.providerId().equals(provider) && m.id().equals(model));
     }
@@ -262,8 +287,27 @@ public class AiSettingsService {
 
     private static boolean isInstalled(String catalogId, Set<String> installed) {
         if (installed.contains(catalogId)) return true;
+        boolean catalogHasTag = catalogId.contains(":");
         for (String tag : installed) {
-            if (tag.equals(catalogId) || tag.startsWith(catalogId + "-") || tag.startsWith(catalogId + "@")) {
+            if (tag.equals(catalogId)
+                    || tag.startsWith(catalogId + "-")
+                    || tag.startsWith(catalogId + "@")) {
+                return true;
+            }
+            // Catalog "tinyllama" matches installed "tinyllama:latest"
+            if (!catalogHasTag) {
+                String tagBase = tag.contains(":") ? tag.substring(0, tag.indexOf(':')) : tag;
+                if (catalogId.equalsIgnoreCase(tagBase) || tag.startsWith(catalogId + ":")) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    private static boolean isCoveredByCatalog(String installedTag, Set<String> catalogIds) {
+        for (String id : catalogIds) {
+            if (isInstalled(id, Set.of(installedTag))) {
                 return true;
             }
         }

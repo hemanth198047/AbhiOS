@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.8.1 — 2026-11-28
+
+- Fix Settings/AI “Unexpected server error” when Flyway V11/V12 pending (restart applies migrations)
+- AI free-model catalog lists installed Ollama tags; clearer exception logging
+- Profile menu in top bar; sign-out returns to Sign in (Create account only for first visit)
+
 ## 0.8.0 — 2026-11-28
 
 - Phase 8 foundation: optional `IntegrationProvider` SPI (no Abhi* product coupling)

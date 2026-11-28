@@ -434,9 +434,61 @@ p {
 .topbar-actions {
   position: absolute;
   right: 36px;
+  z-index: 12;
   display: flex;
   align-items: center;
   gap: 12px;
+}
+.profile-menu {
+  position: relative;
+}
+.profile-dropdown {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 8px);
+  min-width: 220px;
+  padding: 8px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: #fffefb;
+  box-shadow: 0 12px 32px rgba(28, 45, 38, 0.12);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  z-index: 20;
+}
+.profile-dropdown-head {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 12px 12px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 4px;
+}
+.profile-dropdown-head strong {
+  font-size: var(--text-sm);
+}
+.profile-dropdown-head .muted {
+  font-size: var(--text-xs);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.profile-dropdown button {
+  border: 0;
+  background: transparent;
+  text-align: left;
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--ink);
+  min-height: 40px;
+}
+.profile-dropdown button:hover {
+  background: rgba(42, 83, 70, 0.08);
+}
+.profile-dropdown button.danger-item {
+  color: #a33b2b;
 }
 .icon-button,
 .user-button {
@@ -449,6 +501,9 @@ p {
   min-height: var(--touch);
   padding: 4px;
   border-radius: 10px;
+  cursor: pointer;
+  position: relative;
+  z-index: 1;
 }
 .icon-button {
   position: relative;

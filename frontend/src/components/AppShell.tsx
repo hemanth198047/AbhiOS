@@ -1,4 +1,4 @@
-import { type FormEvent, useMemo, useState } from "react";
+import { type FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
 import { openPomodoroWindow } from "../lib/pomodoroWindow";
 import { useAuth } from "../store/auth";
@@ -43,11 +43,31 @@ function initials(name: string | null | undefined) {
 
 export function AppShell() {
   const navigate = useNavigate();
-  const { displayName, clear } = useAuth();
+  const { displayName, email, clear } = useAuth();
   const { workspaces, activeWorkspaceId, setActiveWorkspaceId } = useWorkspaceStore();
   const [query, setQuery] = useState("");
+  const [profileOpen, setProfileOpen] = useState(false);
+  const profileRef = useRef<HTMLDivElement>(null);
 
   const greetingName = useMemo(() => displayName?.split(/\s+/)[0] ?? "there", [displayName]);
+
+  useEffect(() => {
+    if (!profileOpen) return;
+    function onDocClick(e: MouseEvent) {
+      if (profileRef.current && !profileRef.current.contains(e.target as Node)) {
+        setProfileOpen(false);
+      }
+    }
+    function onKey(e: KeyboardEvent) {
+      if (e.key === "Escape") setProfileOpen(false);
+    }
+    document.addEventListener("mousedown", onDocClick);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onDocClick);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [profileOpen]);
 
   function onSearch(e: FormEvent) {
     e.preventDefault();
@@ -188,17 +208,61 @@ export function AppShell() {
               <Icon name="bell" size={20} />
             </button>
             <span className="topbar-divider" aria-hidden="true" />
-            <button
-              className="user-button"
-              type="button"
-              aria-label="Open settings"
-              onClick={() => navigate("/settings")}
-            >
-              <span className="avatar" aria-hidden="true">
-                {initials(displayName)}
-              </span>
-              <Icon name="chevron" size={14} />
-            </button>
+            <div className="profile-menu" ref={profileRef}>
+              <button
+                className="user-button"
+                type="button"
+                aria-label="Open profile menu"
+                aria-haspopup="menu"
+                aria-expanded={profileOpen}
+                onClick={() => setProfileOpen((v) => !v)}
+              >
+                <span className="avatar" aria-hidden="true">
+                  {initials(displayName)}
+                </span>
+                <Icon name="chevron" size={14} />
+              </button>
+              {profileOpen && (
+                <div className="profile-dropdown" role="menu">
+                  <div className="profile-dropdown-head">
+                    <strong>{displayName ?? "You"}</strong>
+                    {email && <span className="muted">{email}</span>}
+                  </div>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => {
+                      setProfileOpen(false);
+                      navigate("/settings");
+                    }}
+                  >
+                    Settings
+                  </button>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => {
+                      setProfileOpen(false);
+                      navigate("/settings");
+                    }}
+                  >
+                    AI &amp; integrations
+                  </button>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    className="danger-item"
+                    onClick={() => {
+                      setProfileOpen(false);
+                      clear();
+                      navigate("/auth", { replace: true });
+                    }}
+                  >
+                    Sign out
+                  </button>
+                </div>
+              )}
+            </div>
           </div>
         </header>
 

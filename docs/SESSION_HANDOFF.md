@@ -1,7 +1,7 @@
 # SESSION HANDOFF
 
-**Updated:** 2026-11-28 21:15 IST (Asia/Kolkata)  
-**Phase:** Phase 0–8 foundation (integrations SPI + ICS)  
+**Updated:** 2026-11-28 15:45 IST (Asia/Kolkata)  
+**Phase:** Phase 0–8 + UX fixes  
 **Branch:** `main` (push directly; no PRs)
 
 ## Exact next action
@@ -12,9 +12,9 @@
 
 ## Done this run
 
-- Phase 8: `IntegrationProvider` SPI + `ics-calendar` local adapter
-- ICS export/import APIs + Settings Integrations UI
-- Disable-without-breaking-core covered by `IntegrationIT`
+- Fixed Settings/AI 500s: pending Flyway V11/V12 applied on restart; exception handler logs + 404
+- AI catalog surfaces installed Ollama tags; better tag matching
+- Profile menu (Settings / Sign out); sign-out opens Sign in (not Create account)
 
 ## Tests
 
