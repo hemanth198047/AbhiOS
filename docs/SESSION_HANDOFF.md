@@ -1,20 +1,20 @@
 # SESSION HANDOFF
 
-**Updated:** 2026-11-28 15:30 IST (Asia/Kolkata)  
-**Phase:** Phase 0–7 foundation (AI settings + life stubs)  
+**Updated:** 2026-11-28 21:15 IST (Asia/Kolkata)  
+**Phase:** Phase 0–8 foundation (integrations SPI + ICS)  
 **Branch:** `main` (push directly; no PRs)
 
 ## Exact next action
 
-1. Deeper Phase 7 domain workflows (finance/health metrics) when requested.
-2. Scoped AI memory beyond deterministic signals.
-3. Postgres path verification when Docker is available.
+1. Phase 9 product hardening when requested.
+2. Deeper Phase 7 domain workflows (finance/health metrics) when requested.
+3. OAuth calendar providers or scoped AI memory when requested.
 
 ## Done this run
 
-- AI Settings: free-model catalog, Ollama probe, auto-select available free model
-- Cross-app `/ai/assist`; Today Ask AI + Life “Ask free AI”
-- Phase 7 life-area stubs (family, finance, health, spiritual, relationship, entrepreneurship)
+- Phase 8: `IntegrationProvider` SPI + `ics-calendar` local adapter
+- ICS export/import APIs + Settings Integrations UI
+- Disable-without-breaking-core covered by `IntegrationIT`
 
 ## Tests
 

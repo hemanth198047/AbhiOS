@@ -11,6 +11,8 @@ import org.springframework.data.repository.query.Param;
 public interface CalendarEventRepository extends JpaRepository<CalendarEvent, UUID> {
     Optional<CalendarEvent> findByIdAndWorkspaceId(UUID id, UUID workspaceId);
 
+    List<CalendarEvent> findByWorkspaceIdOrderByStartsAtAsc(UUID workspaceId);
+
     @Query("""
             select e from CalendarEvent e
             where e.workspaceId = :workspaceId

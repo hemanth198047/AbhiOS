@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.8.0 — 2026-11-28
+
+- Phase 8 foundation: optional `IntegrationProvider` SPI (no Abhi* product coupling)
+- ICS calendar file import/export (standard .ics, no OAuth)
+- Settings → Integrations: enable/disable; core calendar remains usable when disabled
+
 ## 0.7.0 — 2026-11-28
 
 - AI Settings: free-model catalog, Ollama availability probe, auto-select best available free model

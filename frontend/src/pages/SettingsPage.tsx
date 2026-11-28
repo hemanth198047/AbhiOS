@@ -48,6 +48,18 @@ export function SettingsPage() {
   const [aiBusy, setAiBusy] = useState(false);
   const [aiMsg, setAiMsg] = useState<string | null>(null);
 
+  type Integration = {
+    key: string;
+    displayName: string;
+    description: string;
+    optional: boolean;
+    localOnly: boolean;
+    enabled: boolean;
+  };
+  const [integrations, setIntegrations] = useState<Integration[]>([]);
+  const [icsMsg, setIcsMsg] = useState<string | null>(null);
+  const [icsBusy, setIcsBusy] = useState(false);
+
   useEffect(() => {
     api
       .listWorkspaces(token)
@@ -59,6 +71,17 @@ export function SettingsPage() {
       .catch(() => undefined);
     void loadAi();
   }, [token, setWorkspaces]);
+
+  useEffect(() => {
+    if (!activeWorkspaceId) {
+      setIntegrations([]);
+      return;
+    }
+    api
+      .listIntegrations(token, activeWorkspaceId)
+      .then(setIntegrations)
+      .catch((err) => setError(err instanceof Error ? err.message : "Failed to load integrations"));
+  }, [token, activeWorkspaceId]);
 
   async function loadAi() {
     try {
@@ -149,7 +172,7 @@ export function SettingsPage() {
       <PageHeader
         kicker="PREFERENCES"
         title="Settings"
-        subtitle="Workspaces, free AI models, and export — paid AI stays off unless you add it later."
+        subtitle="Workspaces, free AI models, integrations, and export — paid AI stays off unless you add it later."
       />
 
       <section className="panel stack">
@@ -299,6 +322,107 @@ export function SettingsPage() {
           ))}
         </div>
         {templateMsg && <p className="muted">{templateMsg}</p>}
+      </section>
+
+      <section className="panel stack">
+        <div className="panel-header">
+          <div>
+            <span className="section-kicker">INTEGRATIONS</span>
+            <h2>Optional connections</h2>
+          </div>
+        </div>
+        <p className="muted">
+          File-based adapters only for now. No OAuth and no links to other Abhi* products. Core calendar keeps
+          working if you disable an integration.
+        </p>
+        {!activeWorkspaceId && <p className="muted">Select a workspace to manage integrations.</p>}
+        <div className="list">
+          {integrations.map((i) => (
+            <div className="list-item" key={i.key}>
+              <div>
+                <strong>{i.displayName}</strong>
+                <p className="muted">{i.description}</p>
+                <p className="muted">{i.localOnly ? "Local file only" : "External"} · optional</p>
+              </div>
+              <button
+                className="btn ghost"
+                type="button"
+                disabled={!activeWorkspaceId || icsBusy}
+                onClick={async () => {
+                  if (!activeWorkspaceId) return;
+                  try {
+                    const updated = await api.setIntegrationEnabled(token, activeWorkspaceId, i.key, !i.enabled);
+                    setIntegrations((prev) => prev.map((x) => (x.key === i.key ? { ...x, ...updated } : x)));
+                    setError(null);
+                  } catch (err) {
+                    setError(err instanceof Error ? err.message : "Failed to update integration");
+                  }
+                }}
+              >
+                {i.enabled ? "Disable" : "Enable"}
+              </button>
+            </div>
+          ))}
+        </div>
+
+        <div className="row" style={{ flexWrap: "wrap", gap: 8 }}>
+          <button
+            className="btn secondary"
+            type="button"
+            disabled={!activeWorkspaceId || icsBusy}
+            onClick={async () => {
+              if (!activeWorkspaceId) return;
+              setIcsBusy(true);
+              setIcsMsg(null);
+              try {
+                const text = await api.exportIcs(token, activeWorkspaceId);
+                const blob = new Blob([text], { type: "text/calendar" });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement("a");
+                a.href = url;
+                a.download = "abhios-calendar.ics";
+                a.click();
+                URL.revokeObjectURL(url);
+                setIcsMsg("Downloaded abhios-calendar.ics");
+              } catch (err) {
+                setError(err instanceof Error ? err.message : "ICS export failed");
+              } finally {
+                setIcsBusy(false);
+              }
+            }}
+          >
+            Export calendar (.ics)
+          </button>
+          <label className="btn ghost" style={{ cursor: activeWorkspaceId ? "pointer" : "not-allowed" }}>
+            Import calendar (.ics)
+            <input
+              type="file"
+              accept=".ics,text/calendar"
+              style={{ display: "none" }}
+              disabled={!activeWorkspaceId || icsBusy}
+              onChange={async (e) => {
+                const file = e.target.files?.[0];
+                e.target.value = "";
+                if (!file || !activeWorkspaceId) return;
+                setIcsBusy(true);
+                setIcsMsg(null);
+                try {
+                  const text = await file.text();
+                  const result = await api.importIcs(token, activeWorkspaceId, text);
+                  setIcsMsg(`Imported ${result.imported} event(s)` + (result.skipped ? `, skipped ${result.skipped}` : ""));
+                  const list = await api.listIntegrations(token, activeWorkspaceId);
+                  setIntegrations(list);
+                  setError(null);
+                } catch (err) {
+                  setError(err instanceof Error ? err.message : "ICS import failed");
+                } finally {
+                  setIcsBusy(false);
+                }
+              }}
+            />
+          </label>
+        </div>
+        {icsMsg && <p className="muted">{icsMsg}</p>}
       </section>
 
       <section className="panel stack">

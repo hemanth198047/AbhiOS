@@ -22,6 +22,13 @@
 - [x] Life area items API + UI: family, finance, health, spiritual, relationship, entrepreneurship
 - [ ] Deeper domain workflows (budgets, health metrics, etc.) when requested
 
+## Phase 8 — Optional integrations (foundation)
+
+- [x] `IntegrationProvider` SPI (optional, removable, no Abhi* product coupling)
+- [x] ICS calendar file import/export (RFC 5545 subset, no OAuth)
+- [x] Settings → Integrations enable/disable; disable does not break core calendar
+- [ ] OAuth calendar providers (Google/Outlook) when requested
+
 ## Immediate next
 
-- Phase 7 depth, scoped AI memory, or Phase 8 integrations when requested
+- Phase 9 hardening, Phase 7 depth, scoped AI memory, or OAuth calendars when requested

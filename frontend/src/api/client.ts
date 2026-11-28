@@ -1017,4 +1017,46 @@ export const api = {
       { method: "PUT", body: JSON.stringify(body) },
       token,
     ),
+  listIntegrations: (token: string, workspaceId: string) =>
+    request<
+      {
+        key: string;
+        displayName: string;
+        description: string;
+        optional: boolean;
+        localOnly: boolean;
+        enabled: boolean;
+        connectionId?: string | null;
+      }[]
+    >(`/workspaces/${workspaceId}/integrations`, {}, token),
+  setIntegrationEnabled: (token: string, workspaceId: string, providerKey: string, enabled: boolean) =>
+    request<{
+      key: string;
+      displayName: string;
+      description: string;
+      optional: boolean;
+      localOnly: boolean;
+      enabled: boolean;
+      connectionId?: string | null;
+    }>(
+      `/workspaces/${workspaceId}/integrations/${encodeURIComponent(providerKey)}/enabled`,
+      { method: "PUT", body: JSON.stringify({ enabled }) },
+      token,
+    ),
+  exportIcs: async (token: string, workspaceId: string) => {
+    const res = await fetch(`${API_BASE}/workspaces/${workspaceId}/integrations/ics/export`, {
+      headers: { ...authHeaders(token) },
+    });
+    if (!res.ok) {
+      if (res.status === 401) clearLocalSession();
+      throw new Error(`ICS export failed (${res.status})`);
+    }
+    return res.text();
+  },
+  importIcs: (token: string, workspaceId: string, ics: string) =>
+    request<{ imported: number; skipped: number; warnings: string[] }>(
+      `/workspaces/${workspaceId}/integrations/ics/import`,
+      { method: "POST", body: JSON.stringify({ ics }) },
+      token,
+    ),
 };
