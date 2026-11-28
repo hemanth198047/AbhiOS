@@ -66,7 +66,8 @@ function saveState(state: PomodoroState) {
 }
 
 function formatTime(ms: number) {
-  const total = Math.max(0, Math.ceil(ms / 1000));
+  // Floor so a freshly wound 25:00.0 never displays as 25:01 from ceil rounding.
+  const total = Math.max(0, Math.floor(ms / 1000));
   const m = Math.floor(total / 60);
   const s = total % 60;
   return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
@@ -182,12 +183,15 @@ export function PomodoroPage() {
     if ("Notification" in window && Notification.permission === "default") {
       void Notification.requestPermission();
     }
+    const startedAt = Date.now();
+    // Keep the display clock in sync with endsAt so we never flash > 25:00.
+    setNow(startedAt);
     setState((prev) => {
       const ms = prev.remainingMs > 0 ? prev.remainingMs : PHASE_MS[prev.phase];
       return {
         ...prev,
         running: true,
-        endsAt: Date.now() + ms,
+        endsAt: startedAt + ms,
         remainingMs: ms,
       };
     });
