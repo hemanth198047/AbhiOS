@@ -1,0 +1,13 @@
+---
+description: Security and privacy rules
+globs: backend/**/*,docs/SECURITY*.md,docs/THREAT*.md
+alwaysApply: false
+---
+
+# Security
+
+- AuthN + AuthZ on every mutating and workspace-scoped endpoint.
+- Isolation before retrieval — never post-filter across workspaces for AI/search.
+- Journals/reflections private by default; exclude from cross-workspace AI.
+- Validate and sanitize all inputs; treat imports as untrusted.
+- No secrets in repo; no logging of tokens or sensitive bodies.

@@ -1,0 +1,13 @@
+---
+description: Architecture constraints for AbhiOS
+globs: docs/**/*,backend/**/*,frontend/**/*
+alwaysApply: false
+---
+
+# Architecture
+
+- Modular monolith only until proven need for split services.
+- No Redis/Kafka/Elasticsearch/K8s without demonstrated need.
+- Module boundaries: identity, workspace, tasks, inbox, projects, later pillars.
+- All domain entities are user-owned and workspace-scoped where applicable.
+- Document ADRs under `docs/adr/` for irreversible decisions.

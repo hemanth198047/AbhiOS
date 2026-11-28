@@ -1,0 +1,13 @@
+---
+description: AI and privacy constraints
+globs: backend/**/ai/**/*,docs/**/AI*,**/*Intelligence*
+alwaysApply: false
+---
+
+# AI & privacy
+
+- Zero paid AI spend by default; app must work without AI.
+- Deterministic logic for dates, filters, priority scoring, analytics.
+- Provider abstraction only; no dependency on AbhiMax/AIMax.
+- Scope retrieval by workspace permissions before prompting.
+- User must confirm high-impact AI actions; never claim actions that were not executed.

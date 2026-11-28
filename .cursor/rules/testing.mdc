@@ -1,0 +1,12 @@
+---
+description: Testing requirements
+globs: "**/*Test*.java,**/*.test.ts,**/*.spec.ts"
+alwaysApply: false
+---
+
+# Testing
+
+- Never fabricate pass/fail results.
+- Workspace isolation tests required for authz-sensitive APIs.
+- Prefer realistic synthetic data; never use confidential corporate data.
+- Prefer journey-level API tests over status-code-only checks.

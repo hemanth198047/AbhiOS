@@ -1,0 +1,47 @@
+import { useEffect } from "react";
+import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
+import { api } from "./api/client";
+import { AppShell } from "./components/AppShell";
+import { AuthPage } from "./pages/AuthPage";
+import { InboxPage } from "./pages/InboxPage";
+import { ProjectsPage } from "./pages/ProjectsPage";
+import { SearchPage } from "./pages/SearchPage";
+import { SettingsPage } from "./pages/SettingsPage";
+import { TasksPage } from "./pages/TasksPage";
+import { TodayPage } from "./pages/TodayPage";
+import { useAuth } from "./store/auth";
+import { useWorkspaceStore } from "./store/workspace";
+
+function Protected() {
+  const token = useAuth((s) => s.token);
+  const setWorkspaces = useWorkspaceStore((s) => s.setWorkspaces);
+
+  useEffect(() => {
+    if (!token) return;
+    api.listWorkspaces(token).then(setWorkspaces).catch(() => undefined);
+  }, [token, setWorkspaces]);
+
+  if (!token) return <Navigate to="/auth" replace />;
+  return <AppShell />;
+}
+
+export default function App() {
+  const token = useAuth((s) => s.token);
+
+  return (
+    <BrowserRouter>
+      <Routes>
+        <Route path="/auth" element={token ? <Navigate to="/" replace /> : <AuthPage />} />
+        <Route element={<Protected />}>
+          <Route index element={<TodayPage />} />
+          <Route path="inbox" element={<InboxPage />} />
+          <Route path="tasks" element={<TasksPage />} />
+          <Route path="projects" element={<ProjectsPage />} />
+          <Route path="search" element={<SearchPage />} />
+          <Route path="settings" element={<SettingsPage />} />
+        </Route>
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </BrowserRouter>
+  );
+}

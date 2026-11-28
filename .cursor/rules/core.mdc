@@ -1,0 +1,14 @@
+---
+description: Core AbhiOS development rules for all tasks
+globs:
+alwaysApply: true
+---
+
+# Core
+
+- Follow `AGENTS.md` and `docs/SESSION_HANDOFF.md`.
+- AbhiOS is fully independent — no coupling to other owner products.
+- Prefer Java/Spring for backend work; free deployable stack first (H2 local, Postgres prod).
+- Minimal patches; no speculative refactors; no regenerating working code.
+- Update `docs/SESSION_HANDOFF.md` when finishing a meaningful slice of work.
+- Never hardcode Personal/Wissen/Morgan as product identity — they are example workspaces only.

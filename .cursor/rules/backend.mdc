@@ -1,0 +1,14 @@
+---
+description: Backend Java/Spring conventions
+globs: backend/**/*
+alwaysApply: false
+---
+
+# Backend
+
+- Java 21, Spring Boot modular monolith, Flyway migrations.
+- Enforce workspace membership in services before any read/write.
+- Prefer constructor injection; keep controllers thin.
+- DTOs at API boundary; never expose entities directly if they leak internals.
+- Use timezone-aware `Instant` / `OffsetDateTime`; default display zone Asia/Kolkata configurable.
+- Add isolation tests for every new workspace-scoped resource.

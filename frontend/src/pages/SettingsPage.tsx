@@ -1,0 +1,113 @@
+import { type FormEvent, useEffect, useState } from "react";
+import { api } from "../api/client";
+import { useAuth } from "../store/auth";
+import { useWorkspaceStore } from "../store/workspace";
+
+const EXAMPLE_COLORS = ["#2F6F68", "#3D5A80", "#8B5E34", "#5C4B7A"];
+
+export function SettingsPage() {
+  const token = useAuth((s) => s.token)!;
+  const { workspaces, setWorkspaces, activeWorkspaceId } = useWorkspaceStore();
+  const [name, setName] = useState("");
+  const [color, setColor] = useState(EXAMPLE_COLORS[0]);
+  const [error, setError] = useState<string | null>(null);
+  const [exportPreview, setExportPreview] = useState<string | null>(null);
+
+  useEffect(() => {
+    api
+      .listWorkspaces(token)
+      .then(setWorkspaces)
+      .catch((err) => setError(err instanceof Error ? err.message : "Failed to load workspaces"));
+  }, [token, setWorkspaces]);
+
+  async function onCreate(e: FormEvent) {
+    e.preventDefault();
+    try {
+      const created = await api.createWorkspace(token, { name, color });
+      setWorkspaces([...(await api.listWorkspaces(token))]);
+      setName("");
+      setError(null);
+      void created;
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Create failed");
+    }
+  }
+
+  async function onExport() {
+    if (!activeWorkspaceId) return;
+    try {
+      const payload = await api.exportWorkspace(token, activeWorkspaceId);
+      setExportPreview(JSON.stringify(payload, null, 2));
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Export failed");
+    }
+  }
+
+  return (
+    <div className="stack">
+      <div>
+        <h1>Settings</h1>
+        <p className="muted">
+          Workspaces are configurable labels — examples like Personal or client spaces are yours to name.
+        </p>
+      </div>
+
+      <form className="panel stack" onSubmit={onCreate}>
+        <h2>Create workspace</h2>
+        <label className="field">
+          <span>Name</span>
+          <input value={name} onChange={(e) => setName(e.target.value)} required placeholder="e.g. Personal" />
+        </label>
+        <label className="field">
+          <span>Color</span>
+          <select value={color} onChange={(e) => setColor(e.target.value)}>
+            {EXAMPLE_COLORS.map((c) => (
+              <option key={c} value={c}>
+                {c}
+              </option>
+            ))}
+          </select>
+        </label>
+        <button className="btn" type="submit">
+          Create workspace
+        </button>
+      </form>
+
+      <section className="panel stack">
+        <h2>Your workspaces</h2>
+        <div className="list">
+          {workspaces.map((w) => (
+            <div className="list-item" key={w.id}>
+              <div className="row">
+                <span className="workspace-dot" style={{ background: w.color || "#2F6F68" }} />
+                <strong>{w.name}</strong>
+              </div>
+              <span className="muted">{w.slug}</span>
+            </div>
+          ))}
+        </div>
+        <button className="btn secondary" type="button" onClick={onExport} disabled={!activeWorkspaceId}>
+          Export active workspace (JSON)
+        </button>
+        {exportPreview && (
+          <pre
+            style={{
+              overflow: "auto",
+              maxHeight: "18rem",
+              background: "var(--bg)",
+              padding: "1rem",
+              borderRadius: "var(--radius-sm)",
+              border: "1px solid var(--line)",
+              fontFamily: "var(--font-mono)",
+              fontSize: "0.8rem",
+            }}
+          >
+            {exportPreview}
+          </pre>
+        )}
+      </section>
+
+      {error && <p className="error">{error}</p>}
+    </div>
+  );
+}

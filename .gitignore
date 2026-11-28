@@ -1,16 +1,5 @@
-# Compiled class file
+# Java / Maven
 *.class
-
-# Log file
-*.log
-
-# BlueJ files
-*.ctxt
-
-# Mobile Tools for Java (J2ME)
-.mtj.tmp/
-
-# Package Files #
 *.jar
 *.war
 *.nar
@@ -18,7 +7,51 @@
 *.zip
 *.tar.gz
 *.rar
-
-# virtual machine crash logs, see http://www.java.com/en/download/help/error_hotspot.xml
+target/
+!.mvn/wrapper/maven-wrapper.jar
+.mvn/wrapper/maven-wrapper.properties.bak
 hs_err_pid*
 replay_pid*
+
+# Node
+node_modules/
+dist/
+*.local
+.npm
+frontend/dist/
+
+# IDE
+.idea/
+*.iml
+.vscode/
+*.swp
+.DS_Store
+
+# Env / secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Runtime data
+data/
+*.db
+*.mv.db
+*.trace.db
+backups/
+
+# Logs
+*.log
+logs/
+
+# OS
+Thumbs.db
+
+# Test / coverage
+coverage/
+.nyc_output/
+
+# AbhiOS runtime
+backend/data/
+frontend/dist/

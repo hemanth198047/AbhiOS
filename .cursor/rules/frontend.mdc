@@ -1,0 +1,14 @@
+---
+description: Frontend React/UI conventions
+globs: frontend/**/*
+alwaysApply: false
+---
+
+# Frontend
+
+- React + TypeScript + Vite.
+- Calm professional UI — no generic purple AI look, no cluttered dashboards in hero surfaces.
+- Expressive fonts via CSS variables; avoid Inter/Roboto/Arial defaults.
+- Keyboard-first where practical (command palette later).
+- Accessible forms; clear empty/error states; light and dark tokens.
+- One primary job per screen.
