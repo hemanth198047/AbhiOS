@@ -1,0 +1,384 @@
+/* Companion Pomodoro window — classic tomato, popup-friendly */
+
+.pomodoro-stage {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.1rem;
+  padding: 1.35rem 1.25rem 2rem;
+  color: var(--ink, #1f2d28);
+  font-family: var(--sans, "DM Sans", sans-serif);
+  background:
+    radial-gradient(520px 320px at 50% 18%, rgba(214, 72, 58, 0.16), transparent 60%),
+    radial-gradient(640px 420px at 80% 100%, rgba(49, 94, 80, 0.12), transparent 55%),
+    linear-gradient(165deg, #f7f3ea 0%, #efe8dc 48%, #e7efe8 100%);
+}
+
+.pomodoro-stage.phase-shortBreak,
+.pomodoro-stage.phase-longBreak {
+  background:
+    radial-gradient(520px 320px at 50% 18%, rgba(76, 140, 104, 0.18), transparent 60%),
+    radial-gradient(640px 420px at 20% 100%, rgba(214, 72, 58, 0.08), transparent 55%),
+    linear-gradient(165deg, #f4f7f2 0%, #eaf1ea 50%, #f3efe6 100%);
+}
+
+.pomodoro-top {
+  width: min(360px, 100%);
+  text-align: center;
+}
+
+.pomodoro-kicker {
+  margin: 0;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #6a3a32;
+}
+
+.pomodoro-top h1 {
+  margin: 0.35rem 0 0.45rem;
+  font-family: var(--serif, "DM Serif Display", Georgia, serif);
+  font-size: 2rem;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+}
+
+.pomodoro-hint {
+  margin: 0;
+  color: #4f5f58;
+  font-size: 0.9375rem;
+  line-height: 1.45;
+}
+
+.tomato-stage {
+  display: grid;
+  place-items: center;
+  padding: 0.5rem 0 0.25rem;
+}
+
+.tomato {
+  position: relative;
+  width: 260px;
+  height: 280px;
+  filter: drop-shadow(0 18px 28px rgba(120, 36, 28, 0.28));
+}
+
+.tomato.is-ticking .tomato-body {
+  animation: tomato-pulse 1.2s ease-in-out infinite;
+}
+
+.tomato.is-ticking .dial-hand {
+  animation: dial-tick 1s steps(1, end) infinite;
+}
+
+.tomato-stem {
+  position: absolute;
+  left: 50%;
+  top: 8px;
+  width: 70px;
+  height: 48px;
+  transform: translateX(-50%);
+  z-index: 2;
+}
+
+.tomato-stem .stalk {
+  position: absolute;
+  left: 50%;
+  top: 18px;
+  width: 10px;
+  height: 28px;
+  margin-left: -5px;
+  border-radius: 6px;
+  background: linear-gradient(180deg, #3f7a48, #2f5e38);
+}
+
+.tomato-stem .leaf {
+  position: absolute;
+  top: 8px;
+  width: 34px;
+  height: 20px;
+  background: linear-gradient(135deg, #5fa86a, #347544);
+  border-radius: 2px 70% 2px 70%;
+}
+
+.tomato-stem .leaf.left {
+  left: 2px;
+  transform: rotate(-28deg);
+}
+
+.tomato-stem .leaf.right {
+  right: 2px;
+  transform: rotate(28deg) scaleX(-1);
+}
+
+.tomato-body {
+  position: absolute;
+  left: 50%;
+  top: 42px;
+  width: 230px;
+  height: 220px;
+  margin-left: -115px;
+  border-radius: 50% 50% 48% 48% / 42% 42% 58% 58%;
+  background:
+    radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.28), transparent 28%),
+    radial-gradient(circle at 50% 60%, #c93a2c 0%, #a82218 55%, #7f160f 100%);
+  box-shadow:
+    inset 0 -18px 30px rgba(70, 10, 6, 0.35),
+    inset 12px 10px 24px rgba(255, 180, 150, 0.18);
+}
+
+.pomodoro-stage.phase-shortBreak .tomato-body,
+.pomodoro-stage.phase-longBreak .tomato-body {
+  background:
+    radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.25), transparent 28%),
+    radial-gradient(circle at 50% 60%, #3f8f5c 0%, #2d6b44 55%, #1f4d31 100%);
+  box-shadow:
+    inset 0 -18px 30px rgba(12, 40, 24, 0.35),
+    inset 12px 10px 24px rgba(180, 230, 190, 0.16);
+  filter: none;
+}
+
+.tomato-shine {
+  position: absolute;
+  left: 28px;
+  top: 36px;
+  width: 46px;
+  height: 70px;
+  border-radius: 50%;
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.45), transparent 70%);
+  transform: rotate(-18deg);
+  pointer-events: none;
+}
+
+.tomato-dial {
+  position: absolute;
+  inset: 42px 38px 48px;
+  display: grid;
+  place-items: center;
+}
+
+.dial-face {
+  position: relative;
+  width: 148px;
+  height: 148px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 50% 45%, #fffdf8 0%, #f3ebe0 70%, #e4d8c8 100%);
+  border: 4px solid rgba(255, 245, 235, 0.55);
+  box-shadow:
+    0 4px 0 rgba(90, 18, 12, 0.25),
+    inset 0 2px 6px rgba(255, 255, 255, 0.8),
+    inset 0 -6px 12px rgba(80, 50, 30, 0.12);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.15rem;
+}
+
+.dial-hand {
+  position: absolute;
+  left: 50%;
+  top: 14px;
+  width: 3px;
+  height: 54px;
+  margin-left: -1.5px;
+  transform-origin: 50% 60px;
+  background: linear-gradient(180deg, #8b1f14, #5c120c);
+  border-radius: 2px;
+  z-index: 1;
+}
+
+.pomodoro-stage.phase-shortBreak .dial-hand,
+.pomodoro-stage.phase-longBreak .dial-hand {
+  background: linear-gradient(180deg, #2f6b45, #1d4530);
+}
+
+.dial-hub {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 12px;
+  height: 12px;
+  margin: -6px 0 0 -6px;
+  border-radius: 50%;
+  background: #5c120c;
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.55);
+  z-index: 2;
+}
+
+.dial-time {
+  position: relative;
+  z-index: 3;
+  margin-top: 1.4rem;
+  font-family: var(--font-mono, "IBM Plex Mono", ui-monospace, monospace);
+  font-size: 1.85rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: #1f2d28;
+  font-variant-numeric: tabular-nums;
+}
+
+.dial-phase {
+  position: relative;
+  z-index: 3;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #6a5148;
+}
+
+.tomato-marks {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-height: 1.5rem;
+}
+
+.tomato-marks .mark {
+  color: #c9b8a8;
+  font-size: 1rem;
+  line-height: 1;
+}
+
+.tomato-marks .mark.filled {
+  color: #c93a2c;
+}
+
+.tomato-marks .mark-total {
+  margin-left: 0.35rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #4f5f58;
+}
+
+.pomodoro-phases {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.45rem;
+  width: min(360px, 100%);
+}
+
+.pomodoro-phases button {
+  min-height: 44px;
+  border: 1px solid #d5dbd4;
+  background: rgba(255, 254, 251, 0.8);
+  border-radius: 11px;
+  color: #4a5a53;
+  font-size: 0.875rem;
+  font-weight: 700;
+  padding: 0 0.5rem;
+}
+
+.pomodoro-phases button.active {
+  background: #2a5346;
+  border-color: #2a5346;
+  color: #fff;
+}
+
+.pomodoro-phases button:focus-visible {
+  outline: 2px solid #2a5346;
+  outline-offset: 2px;
+}
+
+.pomodoro-actions {
+  display: flex;
+  gap: 0.65rem;
+  width: min(360px, 100%);
+}
+
+.pomodoro-primary,
+.pomodoro-secondary {
+  flex: 1;
+  min-height: 48px;
+  border-radius: 12px;
+  font-size: 1rem;
+  font-weight: 700;
+  border: 0;
+}
+
+.pomodoro-primary {
+  background: #c93a2c;
+  color: #fff;
+  box-shadow: 0 8px 18px rgba(160, 40, 28, 0.28);
+}
+
+.pomodoro-stage.phase-shortBreak .pomodoro-primary,
+.pomodoro-stage.phase-longBreak .pomodoro-primary {
+  background: #2a5346;
+  box-shadow: 0 8px 18px rgba(42, 83, 70, 0.28);
+}
+
+.pomodoro-primary:hover {
+  filter: brightness(0.95);
+}
+
+.pomodoro-secondary {
+  background: transparent;
+  border: 1px solid #d5dbd4;
+  color: #1f2d28;
+}
+
+.pomodoro-ritual {
+  width: min(360px, 100%);
+  margin: 0.35rem 0 0;
+  padding: 0 0 0 1.2rem;
+  color: #4f5f58;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+.pomodoro-ritual li + li {
+  margin-top: 0.25rem;
+}
+
+@keyframes tomato-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.015);
+  }
+}
+
+@keyframes dial-tick {
+  0%,
+  49% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0.82;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tomato.is-ticking .tomato-body,
+  .tomato.is-ticking .dial-hand {
+    animation: none;
+  }
+}
+
+@media (max-width: 420px) {
+  .tomato {
+    width: 230px;
+    height: 250px;
+  }
+  .tomato-body {
+    width: 200px;
+    height: 192px;
+    margin-left: -100px;
+  }
+  .dial-face {
+    width: 128px;
+    height: 128px;
+  }
+  .dial-time {
+    font-size: 1.55rem;
+  }
+}

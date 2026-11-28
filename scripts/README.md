@@ -65,4 +65,9 @@ Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
 - App: http://localhost:5173  
 - API: http://localhost:8080  
 - Health: http://localhost:8080/actuator/health  
+- Pomodoro (companion window): http://localhost:5173/pomodoro  
 - Logs: `.abhios/logs/`
+
+### Pomodoro companion
+
+From Today or the top bar, click **Pomodoro** / the timer icon to open a separate tomato-timer window (25 / 5 / 15). Keep it beside AbhiOS while you work. State persists in the browser so the timer keeps counting even if you refresh that window.

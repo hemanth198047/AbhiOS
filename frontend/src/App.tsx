@@ -11,6 +11,7 @@ import { InboxPage } from "./pages/InboxPage";
 import { JournalPage } from "./pages/JournalPage";
 import { LearningPage } from "./pages/LearningPage";
 import { NotesPage } from "./pages/NotesPage";
+import { PomodoroPage } from "./pages/PomodoroPage";
 import { ProPage } from "./pages/ProPage";
 import { ProjectsPage } from "./pages/ProjectsPage";
 import { ReviewsPage } from "./pages/ReviewsPage";
@@ -62,6 +63,8 @@ export default function App() {
     <BrowserRouter>
       <Routes>
         <Route path="/auth" element={token ? <Navigate to="/" replace /> : <AuthPage />} />
+        {/* Standalone companion window — no app shell, so it can sit beside AbhiOS. */}
+        <Route path="/pomodoro" element={token ? <PomodoroPage /> : <Navigate to="/auth" replace />} />
         <Route element={<Protected />}>
           <Route index element={<TodayPage />} />
           <Route path="inbox" element={<InboxPage />} />

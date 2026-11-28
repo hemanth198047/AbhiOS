@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { api, type TodayResponse } from "../api/client";
 import { Icon } from "../components/Icon";
 import { PageHeader } from "../components/PageHeader";
+import { openPomodoroWindow } from "../lib/pomodoroWindow";
 import { useAuth } from "../store/auth";
 import { useWorkspaceStore } from "../store/workspace";
 
@@ -64,10 +65,16 @@ export function TodayPage() {
         title={`${greeting}, ${firstName}.`}
         subtitle="Here’s what deserves your attention today."
         actions={
-          <Link className="primary-button" to="/inbox">
-            <Icon name="plus" size={17} />
-            Add new
-          </Link>
+          <>
+            <button className="btn secondary" type="button" onClick={() => openPomodoroWindow()}>
+              <Icon name="timer" size={17} />
+              Pomodoro
+            </button>
+            <Link className="primary-button" to="/inbox">
+              <Icon name="plus" size={17} />
+              Add new
+            </Link>
+          </>
         }
       />
 

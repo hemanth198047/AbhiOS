@@ -1,5 +1,6 @@
 import { type FormEvent, useMemo, useState } from "react";
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
+import { openPomodoroWindow } from "../lib/pomodoroWindow";
 import { useAuth } from "../store/auth";
 import { useWorkspaceStore } from "../store/workspace";
 import { AbhiOSMark, Icon, type IconName } from "./Icon";
@@ -141,6 +142,10 @@ export function AppShell() {
         </div>
 
         <div className="sidebar-footer">
+          <button className="sign-out-link" type="button" onClick={() => openPomodoroWindow()}>
+            <Icon name="timer" size={16} />
+            Open Pomodoro window
+          </button>
           <button className="sign-out-link" type="button" onClick={clear}>
             Sign out · {greetingName}
           </button>
@@ -164,6 +169,15 @@ export function AppShell() {
             <kbd aria-hidden="true">⌘ K</kbd>
           </form>
           <div className="topbar-actions">
+            <button
+              className="icon-button"
+              type="button"
+              aria-label="Open Pomodoro timer in a separate window"
+              title="Pomodoro"
+              onClick={() => openPomodoroWindow()}
+            >
+              <Icon name="timer" size={20} />
+            </button>
             <button
               className="icon-button"
               type="button"
