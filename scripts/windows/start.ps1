@@ -19,16 +19,24 @@
 .PARAMETER WaitSeconds
   How long to wait for health checks (default 90).
 
+.PARAMETER NoWait
+  Launch backend/frontend in the background and return the prompt immediately
+  (skip the health-check wait). Use this if you want the terminal free right away.
+
 .EXAMPLE
   .\scripts\windows\start.ps1
 
 .EXAMPLE
   .\scripts\windows\start.ps1 -Postgres
+
+.EXAMPLE
+  .\scripts\windows\start.ps1 -NoWait
 #>
 [CmdletBinding()]
 param(
   [switch]$Postgres,
   [switch]$SkipInstall,
+  [switch]$NoWait,
   [int]$WaitSeconds = 90
 )
 
@@ -70,7 +78,9 @@ function Test-PidRunning([string]$PidFile) {
 }
 
 function Wait-Http([string]$Url, [string]$Label) {
+  Write-Abhios "Waiting for $Label (up to ${WaitSeconds}s). Ctrl+C only cancels this wait - apps keep running."
   $deadline = (Get-Date).AddSeconds($WaitSeconds)
+  $tick = 0
   while ((Get-Date) -lt $deadline) {
     try {
       $resp = Invoke-WebRequest -Uri $Url -UseBasicParsing -TimeoutSec 2
@@ -80,10 +90,27 @@ function Wait-Http([string]$Url, [string]$Label) {
       }
     }
     catch {
-      Start-Sleep -Seconds 1
+      # still starting
+    }
+    Start-Sleep -Seconds 1
+    $tick++
+    if (($tick % 10) -eq 0) {
+      Write-Abhios ("Still waiting for {0}... ({1}s)" -f $Label, $tick)
     }
   }
   throw ("{0} did not become ready within {1}s - see logs in {2}" -f $Label, $WaitSeconds, $LogDir)
+}
+
+function Write-StopHint {
+  Write-Host ""
+  Write-Host "  Apps run in the BACKGROUND - this window is free when start finishes."
+  Write-Host "  To stop AbhiOS, open a NEW PowerShell window and run:"
+  Write-Host "    cd `"$Root`""
+  Write-Host "    .\scripts\windows\stop.ps1"
+  if ($Postgres) {
+    Write-Host "    .\scripts\windows\stop.ps1 -Postgres"
+  }
+  Write-Host ""
 }
 
 function Start-LoggedProcess {
@@ -236,6 +263,15 @@ else {
   Set-Content -Path $FrontendPidFile -Value $frontendProc.Id -Encoding ascii
 }
 
+Write-Abhios "Backend and frontend launched in the background."
+Write-StopHint
+
+if ($NoWait) {
+  Write-Abhios "Skipping health wait (-NoWait). Check http://localhost:5173 in a few seconds."
+  Write-Abhios "Logs: $LogDir"
+  return
+}
+
 Wait-Http -Url "http://127.0.0.1:8080/actuator/health" -Label "Backend"
 Wait-Http -Url "http://127.0.0.1:5173" -Label "Frontend"
 
@@ -248,9 +284,4 @@ Write-Host "  Health    http://localhost:8080/actuator/health"
 Write-Host ""
 Write-Host "  Logs      $LogDir"
 Write-Host "  PIDs      $RunDir"
-Write-Host ""
-Write-Host "Stop with:  .\scripts\windows\stop.ps1"
-if ($Postgres) {
-  Write-Host "            .\scripts\windows\stop.ps1 -Postgres"
-}
-Write-Host ""
+Write-StopHint

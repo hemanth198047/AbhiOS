@@ -31,13 +31,18 @@ From the repo root:
 # Optional Postgres
 .\scripts\windows\start.ps1 -Postgres
 
-# Stop
+# Stop (use a NEW PowerShell window if start is still waiting)
 .\scripts\windows\stop.ps1
 .\scripts\windows\stop.ps1 -Postgres
+
+# Start without holding the terminal on health checks
+.\scripts\windows\start.ps1 -NoWait
 
 # Health
 .\scripts\windows\healthcheck.ps1
 ```
+
+**If the start window looks “stuck” / won’t take typing:** the script is only waiting for healthy ports (or Windows console Quick Edit paused it — click the window and press Escape). AbhiOS is already running in the background. Open a **new** PowerShell window and run `.\scripts\windows\stop.ps1` from the repo root. `Ctrl+C` in the start window only cancels the wait; it does not stop the app.
 
 If execution is blocked:
 

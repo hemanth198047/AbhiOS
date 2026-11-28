@@ -52,19 +52,11 @@ function Stop-TrackedProcess([string]$Label, [string]$PidFile) {
     return
   }
 
-  # Stop the process and its children (cmd -> gradle/npm -> java/node)
-  try {
-    $tree = Get-CimInstance Win32_Process -Filter "ProcessId=$procId" -ErrorAction SilentlyContinue
-    Get-CimInstance Win32_Process -ErrorAction SilentlyContinue |
-      Where-Object { $_.ParentProcessId -eq $procId -or $_.ProcessId -eq $procId } |
-      ForEach-Object {
-        Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue
-      }
-    if ($tree) {
-      Stop-Process -Id $procId -Force -ErrorAction SilentlyContinue
-    }
-  }
-  catch {
+  # Kill the whole process tree (gradle/npm wrappers spawn java/node children).
+  Write-Abhios "${Label}: stopping process tree (pid $procId)..."
+  $null = cmd /c "taskkill /PID $procId /T /F" 2>&1
+  Start-Sleep -Milliseconds 400
+  if (Get-Process -Id $procId -ErrorAction SilentlyContinue) {
     Stop-Process -Id $procId -Force -ErrorAction SilentlyContinue
   }
 
