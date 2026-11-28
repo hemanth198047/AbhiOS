@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.2.0 — 2026-11-28
+
+- Subtasks and recurring tasks (next occurrence on complete)
+- Recurring calendar series (materialized occurrences)
+- Notes edit/pin/delete; goals KR/milestone progress; Today inline complete
+- Life area reopen/delete; authenticated Playwright smoke
+
 ## 1.1.0 — 2026-11-28
 
 - Daily-use completion: task edit/due/project/delete; calendar month grid CRUD

@@ -12,6 +12,8 @@ export function NotesPage() {
   const [body, setBody] = useState("");
   const [noteType, setNoteType] = useState("FLEETING");
   const [tags, setTags] = useState("");
+  const [pinned, setPinned] = useState(false);
+  const [editing, setEditing] = useState<Note | null>(null);
   const [q, setQ] = useState("");
   const [linkSource, setLinkSource] = useState("");
   const [linkTarget, setLinkTarget] = useState("");
@@ -26,17 +28,46 @@ export function NotesPage() {
     refresh().catch((err) => setError(err instanceof Error ? err.message : "Failed to load notes"));
   }, [refresh]);
 
-  async function onCreate(e: FormEvent) {
+  function resetForm() {
+    setTitle("");
+    setBody("");
+    setTags("");
+    setNoteType("FLEETING");
+    setPinned(false);
+    setEditing(null);
+  }
+
+  function startEdit(n: Note) {
+    setEditing(n);
+    setTitle(n.title);
+    setBody(n.body);
+    setNoteType(n.noteType);
+    setTags(n.tags ?? "");
+    setPinned(n.pinned);
+  }
+
+  async function onSubmit(e: FormEvent) {
     e.preventDefault();
     if (!activeWorkspaceId) return;
     try {
-      await api.createNote(token, activeWorkspaceId, { title, body, noteType, tags: tags || undefined });
-      setTitle("");
-      setBody("");
-      setTags("");
+      const payload = {
+        title,
+        body,
+        noteType,
+        tags: tags || undefined,
+        pinned,
+        excludeFromAi: false,
+      };
+      if (editing) {
+        await api.updateNote(token, activeWorkspaceId, editing.id, payload);
+      } else {
+        await api.createNote(token, activeWorkspaceId, payload);
+      }
+      resetForm();
       await refresh();
+      setError(null);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Create failed");
+      setError(err instanceof Error ? err.message : "Save failed");
     }
   }
 
@@ -51,11 +82,32 @@ export function NotesPage() {
     }
   }
 
+  async function togglePin(n: Note) {
+    if (!activeWorkspaceId) return;
+    await api.updateNote(token, activeWorkspaceId, n.id, {
+      title: n.title,
+      body: n.body,
+      noteType: n.noteType,
+      tags: n.tags,
+      pinned: !n.pinned,
+      excludeFromAi: n.excludeFromAi,
+    });
+    await refresh();
+  }
+
+  async function remove(n: Note) {
+    if (!activeWorkspaceId) return;
+    if (!window.confirm(`Delete “${n.title}”?`)) return;
+    await api.deleteNote(token, activeWorkspaceId, n.id);
+    if (editing?.id === n.id) resetForm();
+    await refresh();
+  }
+
   if (!activeWorkspaceId) return <div className="empty">Select a workspace.</div>;
 
   return (
     <div className="stack">
-      <PageHeader kicker="SECOND BRAIN" title="Notes" subtitle="Second-brain notes — workspace-isolated, linkable, searchable." />
+      <PageHeader kicker="SECOND BRAIN" title="Notes" subtitle="Edit, pin, link, and delete — workspace-isolated." />
       {error && <p className="error">{error}</p>}
 
       <label className="field">
@@ -63,21 +115,30 @@ export function NotesPage() {
         <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Title, body, or tags" />
       </label>
 
-      <form className="panel stack" onSubmit={onCreate}>
+      <form className="panel stack" onSubmit={onSubmit}>
         <label className="field">
-          <span>Title</span>
+          <span>{editing ? "Edit note" : "Title"}</span>
           <input value={title} onChange={(e) => setTitle(e.target.value)} required />
         </label>
-        <label className="field">
-          <span>Type</span>
-          <select value={noteType} onChange={(e) => setNoteType(e.target.value)}>
-            {["FLEETING", "LITERATURE", "PERMANENT", "PROJECT", "MEETING", "REFERENCE"].map((t) => (
-              <option key={t} value={t}>
-                {t}
-              </option>
-            ))}
-          </select>
-        </label>
+        <div className="row" style={{ flexWrap: "wrap", gap: 12 }}>
+          <label className="field" style={{ flex: 1 }}>
+            <span>Type</span>
+            <select value={noteType} onChange={(e) => setNoteType(e.target.value)}>
+              {["FLEETING", "LITERATURE", "PERMANENT", "PROJECT", "MEETING", "REFERENCE"].map((t) => (
+                <option key={t} value={t}>
+                  {t}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="field" style={{ width: "8rem" }}>
+            <span>Pinned</span>
+            <select value={pinned ? "yes" : "no"} onChange={(e) => setPinned(e.target.value === "yes")}>
+              <option value="no">No</option>
+              <option value="yes">Yes</option>
+            </select>
+          </label>
+        </div>
         <label className="field">
           <span>Body</span>
           <textarea value={body} onChange={(e) => setBody(e.target.value)} required rows={5} />
@@ -86,9 +147,16 @@ export function NotesPage() {
           <span>Tags</span>
           <input value={tags} onChange={(e) => setTags(e.target.value)} placeholder="comma,separated" />
         </label>
-        <button className="btn" type="submit">
-          Save note
-        </button>
+        <div className="row">
+          <button className="btn" type="submit">
+            {editing ? "Save changes" : "Save note"}
+          </button>
+          {editing && (
+            <button className="btn ghost" type="button" onClick={resetForm}>
+              Cancel
+            </button>
+          )}
+        </div>
       </form>
 
       <form className="panel row" onSubmit={onLink}>
@@ -125,7 +193,7 @@ export function NotesPage() {
           <div className="list-item" key={n.id}>
             <div>
               <strong>
-                {n.pinned ? "[pinned] " : ""}
+                {n.pinned ? "★ " : ""}
                 {n.title}
               </strong>
               <p className="muted">
@@ -133,6 +201,25 @@ export function NotesPage() {
                 {n.tags ? ` · ${n.tags}` : ""} · {n.links.length} links
               </p>
               <p>{n.body.length > 180 ? `${n.body.slice(0, 180)}…` : n.body}</p>
+              {n.links.length > 0 && (
+                <p className="muted">
+                  Links →{" "}
+                  {n.links
+                    .map((l) => notes.find((x) => x.id === l.targetNoteId)?.title ?? l.targetNoteId.slice(0, 8))
+                    .join(", ")}
+                </p>
+              )}
+            </div>
+            <div className="row" style={{ flexWrap: "wrap", gap: 6 }}>
+              <button className="btn ghost" type="button" onClick={() => startEdit(n)}>
+                Edit
+              </button>
+              <button className="btn ghost" type="button" onClick={() => togglePin(n)}>
+                {n.pinned ? "Unpin" : "Pin"}
+              </button>
+              <button className="btn ghost" type="button" onClick={() => remove(n)}>
+                Delete
+              </button>
             </div>
           </div>
         ))}

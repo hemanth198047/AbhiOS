@@ -22,6 +22,9 @@ public class Task {
     @Column(name = "project_id")
     private UUID projectId;
 
+    @Column(name = "parent_task_id")
+    private UUID parentTaskId;
+
     @Column(nullable = false, length = 500)
     private String title;
 
@@ -36,6 +39,10 @@ public class Task {
     @Column(nullable = false, length = 16)
     private TaskPriority priority;
 
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 16)
+    private Recurrence recurrence;
+
     @Column(name = "due_at")
     private Instant dueAt;
 
@@ -48,25 +55,28 @@ public class Task {
     @Column(name = "updated_at", nullable = false)
     private Instant updatedAt;
 
-    protected Task() {
-    }
+    protected Task() {}
 
     public Task(
             UUID id,
             UUID workspaceId,
             UUID projectId,
+            UUID parentTaskId,
             String title,
             String notes,
             TaskPriority priority,
             Instant dueAt,
+            Recurrence recurrence,
             Instant now) {
         this.id = id;
         this.workspaceId = workspaceId;
         this.projectId = projectId;
+        this.parentTaskId = parentTaskId;
         this.title = title;
         this.notes = notes;
         this.status = TaskStatus.TODO;
         this.priority = priority == null ? TaskPriority.NONE : priority;
+        this.recurrence = recurrence == null ? Recurrence.NONE : recurrence;
         this.dueAt = dueAt;
         this.createdAt = now;
         this.updatedAt = now;
@@ -84,6 +94,10 @@ public class Task {
         return projectId;
     }
 
+    public UUID getParentTaskId() {
+        return parentTaskId;
+    }
+
     public String getTitle() {
         return title;
     }
@@ -98,6 +112,10 @@ public class Task {
 
     public TaskPriority getPriority() {
         return priority;
+    }
+
+    public Recurrence getRecurrence() {
+        return recurrence;
     }
 
     public Instant getDueAt() {
@@ -123,12 +141,16 @@ public class Task {
             TaskPriority priority,
             UUID projectId,
             Instant dueAt,
+            Recurrence recurrence,
             Instant now) {
         this.title = title;
         this.notes = notes;
         this.priority = priority == null ? TaskPriority.NONE : priority;
         this.projectId = projectId;
         this.dueAt = dueAt;
+        if (recurrence != null) {
+            this.recurrence = recurrence;
+        }
         if (status != null && status != this.status) {
             this.status = status;
             if (status == TaskStatus.DONE) {

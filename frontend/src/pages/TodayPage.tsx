@@ -65,6 +65,29 @@ export function TodayPage() {
     return { done, total: Math.max(total, 1), pct };
   }, [data]);
 
+  async function refreshToday() {
+    const res = await api.today(token, activeWorkspaceId ? [activeWorkspaceId] : undefined);
+    setData(res);
+  }
+
+  async function completeTask(task: TodayResponse["overdue"][number]) {
+    try {
+      await api.updateTask(token, task.workspaceId, task.id, {
+        title: task.title,
+        notes: task.notes,
+        status: "DONE",
+        priority: task.priority,
+        dueAt: task.dueAt,
+        projectId: task.projectId,
+        recurrence: task.recurrence ?? "NONE",
+      });
+      await refreshToday();
+      setError(null);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not complete task");
+    }
+  }
+
   return (
     <div className="stack">
       <PageHeader
@@ -165,7 +188,12 @@ export function TodayPage() {
                         <strong>{item.task.title}</strong>
                         <p className="muted">{item.reasons.slice(0, 2).join(" · ")}</p>
                       </div>
-                      <span className="pill">{Math.round(item.score)}</span>
+                      <div className="row" style={{ gap: 6 }}>
+                        <span className="pill">{Math.round(item.score)}</span>
+                        <button className="btn ghost" type="button" onClick={() => void completeTask(item.task)}>
+                          Done
+                        </button>
+                      </div>
                     </div>
                   ))}
                 </div>
@@ -289,7 +317,12 @@ export function TodayPage() {
                     <strong>{t.title}</strong>
                     <p className="muted">Task · {t.priority}</p>
                   </div>
-                  <span className="pill danger">Overdue</span>
+                  <div className="row" style={{ gap: 6 }}>
+                    <span className="pill danger">Overdue</span>
+                    <button className="btn ghost" type="button" onClick={() => void completeTask(t)}>
+                      Done
+                    </button>
+                  </div>
                 </div>
               ))}
               {data.dueToday.map((t) => (
@@ -298,7 +331,12 @@ export function TodayPage() {
                     <strong>{t.title}</strong>
                     <p className="muted">Task · {t.priority}</p>
                   </div>
-                  <span className="pill warn">Today</span>
+                  <div className="row" style={{ gap: 6 }}>
+                    <span className="pill warn">Today</span>
+                    <button className="btn ghost" type="button" onClick={() => void completeTask(t)}>
+                      Done
+                    </button>
+                  </div>
                 </div>
               ))}
               {data.overdue.length === 0 &&

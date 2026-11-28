@@ -204,13 +204,46 @@ export function LifeAreasPage() {
               </p>
               {item.notes && <p className="muted">{item.notes}</p>}
             </div>
-            <div className="row">
+            <div className="row" style={{ flexWrap: "wrap", gap: 6 }}>
               <span className="pill">{item.status}</span>
               {item.status !== "DONE" && (
                 <button className="btn ghost" type="button" onClick={() => void markDone(item)}>
                   Done
                 </button>
               )}
+              {item.status === "DONE" && (
+                <button
+                  className="btn ghost"
+                  type="button"
+                  onClick={async () => {
+                    if (!activeWorkspaceId) return;
+                    await api.updateLifeItem(token, activeWorkspaceId, area, item.id, {
+                      title: item.title,
+                      notes: item.notes ?? undefined,
+                      status: "OPEN",
+                      excludeFromAi: item.excludeFromAi,
+                      category: item.category,
+                      amount: item.amount,
+                      unit: item.unit,
+                    });
+                    await refresh();
+                  }}
+                >
+                  Reopen
+                </button>
+              )}
+              <button
+                className="btn ghost"
+                type="button"
+                onClick={async () => {
+                  if (!activeWorkspaceId) return;
+                  if (!window.confirm(`Delete “${item.title}”?`)) return;
+                  await api.deleteLifeItem(token, activeWorkspaceId, area, item.id);
+                  await refresh();
+                }}
+              >
+                Delete
+              </button>
             </div>
           </div>
         ))}

@@ -1,5 +1,6 @@
 package com.abhios.api.dto;
 
+import com.abhios.domain.task.Recurrence;
 import com.abhios.domain.task.TaskPriority;
 import com.abhios.domain.task.TaskStatus;
 import jakarta.validation.constraints.NotBlank;
@@ -15,7 +16,9 @@ public final class TaskDtos {
             @Size(max = 4000) String notes,
             TaskPriority priority,
             Instant dueAt,
-            UUID projectId) {}
+            UUID projectId,
+            UUID parentTaskId,
+            Recurrence recurrence) {}
 
     public record UpdateTaskRequest(
             @NotBlank @Size(max = 500) String title,
@@ -23,16 +26,19 @@ public final class TaskDtos {
             TaskStatus status,
             TaskPriority priority,
             Instant dueAt,
-            UUID projectId) {}
+            UUID projectId,
+            Recurrence recurrence) {}
 
     public record TaskResponse(
             UUID id,
             UUID workspaceId,
             UUID projectId,
+            UUID parentTaskId,
             String title,
             String notes,
             TaskStatus status,
             TaskPriority priority,
+            Recurrence recurrence,
             Instant dueAt,
             Instant completedAt,
             Instant createdAt,

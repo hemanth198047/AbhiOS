@@ -4,6 +4,7 @@ import com.abhios.api.dto.CalendarDtos;
 import com.abhios.domain.calendar.CalendarEvent;
 import com.abhios.domain.calendar.CalendarEventRepository;
 import com.abhios.domain.calendar.CalendarEventType;
+import com.abhios.domain.calendar.Recurrence;
 import com.abhios.domain.task.TaskRepository;
 import com.abhios.domain.task.TaskStatus;
 import com.abhios.exception.ApiException;
@@ -11,6 +12,8 @@ import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
+import java.time.ZoneOffset;
+import java.time.ZonedDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -23,6 +26,7 @@ public class CalendarService {
 
     private static final ZoneId ZONE = ZoneId.of("Asia/Kolkata");
     private static final long DEFAULT_CAPACITY_MINUTES = 8 * 60;
+    private static final int SERIES_OCCURRENCES = 12;
 
     private final CalendarEventRepository calendarEventRepository;
     private final TaskRepository taskRepository;
@@ -43,7 +47,9 @@ public class CalendarService {
         validateRange(request.startsAt(), request.endsAt());
         validateTask(workspaceId, request.linkedTaskId());
         Instant now = Instant.now();
-        CalendarEvent event = new CalendarEvent(
+        Recurrence recurrence = request.recurrence() == null ? Recurrence.NONE : request.recurrence();
+        UUID seriesId = recurrence == Recurrence.NONE ? null : UUID.randomUUID();
+        CalendarEvent first = new CalendarEvent(
                 UUID.randomUUID(),
                 workspaceId,
                 request.title().trim(),
@@ -53,9 +59,33 @@ public class CalendarService {
                 Boolean.TRUE.equals(request.allDay()),
                 request.eventType() == null ? CalendarEventType.EVENT : request.eventType(),
                 request.linkedTaskId(),
+                recurrence,
+                seriesId,
                 now);
-        calendarEventRepository.save(event);
-        return toResponse(event);
+        calendarEventRepository.save(first);
+
+        if (recurrence != Recurrence.NONE) {
+            Duration length = Duration.between(request.startsAt(), request.endsAt());
+            Instant cursorStart = request.startsAt();
+            for (int i = 1; i < SERIES_OCCURRENCES; i++) {
+                cursorStart = advance(cursorStart, recurrence);
+                Instant cursorEnd = cursorStart.plus(length);
+                calendarEventRepository.save(new CalendarEvent(
+                        UUID.randomUUID(),
+                        workspaceId,
+                        request.title().trim(),
+                        request.notes(),
+                        cursorStart,
+                        cursorEnd,
+                        Boolean.TRUE.equals(request.allDay()),
+                        request.eventType() == null ? CalendarEventType.EVENT : request.eventType(),
+                        request.linkedTaskId(),
+                        recurrence,
+                        seriesId,
+                        now));
+            }
+        }
+        return toResponse(first);
     }
 
     @Transactional(readOnly = true)
@@ -88,6 +118,7 @@ public class CalendarService {
                 Boolean.TRUE.equals(request.allDay()),
                 request.eventType(),
                 request.linkedTaskId(),
+                request.recurrence(),
                 Instant.now());
         return toResponse(event);
     }
@@ -164,7 +195,19 @@ public class CalendarService {
                 e.getEndsAt(),
                 e.isAllDay(),
                 e.getEventType(),
-                e.getLinkedTaskId());
+                e.getLinkedTaskId(),
+                e.getRecurrence(),
+                e.getSeriesId());
+    }
+
+    static Instant advance(Instant from, Recurrence recurrence) {
+        ZonedDateTime zdt = from.atZone(ZoneOffset.UTC);
+        return switch (recurrence) {
+            case DAILY -> zdt.plusDays(1).toInstant();
+            case WEEKLY -> zdt.plusWeeks(1).toInstant();
+            case MONTHLY -> zdt.plusMonths(1).toInstant();
+            default -> from;
+        };
     }
 
     private void validateRange(Instant startsAt, Instant endsAt) {

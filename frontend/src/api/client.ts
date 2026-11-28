@@ -25,10 +25,12 @@ export type Task = {
   id: string;
   workspaceId: string;
   projectId?: string | null;
+  parentTaskId?: string | null;
   title: string;
   notes?: string | null;
   status: string;
   priority: string;
+  recurrence?: string;
   dueAt?: string | null;
   completedAt?: string | null;
   createdAt: string;
@@ -128,6 +130,8 @@ export type CalendarEvent = {
   allDay: boolean;
   eventType: string;
   linkedTaskId?: string | null;
+  recurrence?: string;
+  seriesId?: string | null;
 };
 
 export type CapacitySnapshot = {
@@ -455,7 +459,15 @@ export const api = {
   createTask: (
     token: string,
     workspaceId: string,
-    body: { title: string; notes?: string; priority?: string; dueAt?: string | null; projectId?: string | null },
+    body: {
+      title: string;
+      notes?: string;
+      priority?: string;
+      dueAt?: string | null;
+      projectId?: string | null;
+      parentTaskId?: string | null;
+      recurrence?: string;
+    },
   ) => request<Task>(`/workspaces/${workspaceId}/tasks`, { method: "POST", body: JSON.stringify(body) }, token),
   updateTask: (
     token: string,
@@ -468,6 +480,7 @@ export const api = {
       priority: string;
       dueAt?: string | null;
       projectId?: string | null;
+      recurrence?: string;
     },
   ) =>
     request<Task>(
@@ -533,6 +546,31 @@ export const api = {
       motivation?: string;
     },
   ) => request<Goal>(`/workspaces/${workspaceId}/goals`, { method: "POST", body: JSON.stringify(body) }, token),
+  updateGoal: (
+    token: string,
+    workspaceId: string,
+    goalId: string,
+    body: {
+      title: string;
+      statement?: string | null;
+      motivation?: string | null;
+      category?: string;
+      lifeDomainId?: string | null;
+      status?: string;
+      measurementType?: string;
+      baselineValue?: number | null;
+      targetValue?: number | null;
+      currentValue?: number | null;
+      unit?: string | null;
+      startAt?: string | null;
+      targetAt?: string | null;
+    },
+  ) =>
+    request<Goal>(
+      `/workspaces/${workspaceId}/goals/${goalId}`,
+      { method: "PUT", body: JSON.stringify(body) },
+      token,
+    ),
   listKeyResults: (token: string, workspaceId: string, goalId: string) =>
     request<KeyResult[]>(`/workspaces/${workspaceId}/goals/${goalId}/key-results`, {}, token),
   createKeyResult: (
@@ -546,12 +584,40 @@ export const api = {
       { method: "POST", body: JSON.stringify(body) },
       token,
     ),
+  updateKeyResult: (
+    token: string,
+    workspaceId: string,
+    keyResultId: string,
+    body: {
+      title: string;
+      targetValue?: number | null;
+      currentValue?: number | null;
+      unit?: string | null;
+      status?: string;
+    },
+  ) =>
+    request<KeyResult>(
+      `/workspaces/${workspaceId}/key-results/${keyResultId}`,
+      { method: "PUT", body: JSON.stringify(body) },
+      token,
+    ),
   listMilestones: (token: string, workspaceId: string, goalId: string) =>
     request<Milestone[]>(`/workspaces/${workspaceId}/goals/${goalId}/milestones`, {}, token),
   createMilestone: (token: string, workspaceId: string, goalId: string, body: { title: string; dueAt?: string }) =>
     request<Milestone>(
       `/workspaces/${workspaceId}/goals/${goalId}/milestones`,
       { method: "POST", body: JSON.stringify(body) },
+      token,
+    ),
+  updateMilestone: (
+    token: string,
+    workspaceId: string,
+    milestoneId: string,
+    body: { title: string; dueAt?: string | null; status?: string },
+  ) =>
+    request<Milestone>(
+      `/workspaces/${workspaceId}/milestones/${milestoneId}`,
+      { method: "PUT", body: JSON.stringify(body) },
       token,
     ),
   linkGoalTask: (token: string, workspaceId: string, goalId: string, taskId: string) =>
@@ -589,6 +655,7 @@ export const api = {
       notes?: string;
       allDay?: boolean;
       linkedTaskId?: string | null;
+      recurrence?: string;
     },
   ) =>
     request<CalendarEvent>(`/workspaces/${workspaceId}/calendar`, { method: "POST", body: JSON.stringify(body) }, token),
@@ -604,6 +671,7 @@ export const api = {
       notes?: string | null;
       allDay?: boolean;
       linkedTaskId?: string | null;
+      recurrence?: string;
     },
   ) =>
     request<CalendarEvent>(
@@ -906,6 +974,24 @@ export const api = {
       excludeFromAi?: boolean;
     },
   ) => request<Note>(`/workspaces/${workspaceId}/notes`, { method: "POST", body: JSON.stringify(body) }, token),
+  updateNote: (
+    token: string,
+    workspaceId: string,
+    noteId: string,
+    body: {
+      title: string;
+      body: string;
+      noteType?: string;
+      tags?: string | null;
+      pinned?: boolean;
+      excludeFromAi?: boolean;
+    },
+  ) =>
+    request<Note>(
+      `/workspaces/${workspaceId}/notes/${noteId}`,
+      { method: "PUT", body: JSON.stringify(body) },
+      token,
+    ),
   linkNotes: (
     token: string,
     workspaceId: string,
@@ -1158,6 +1244,12 @@ export const api = {
     }>(
       `/workspaces/${workspaceId}/life/${encodeURIComponent(area)}/${itemId}`,
       { method: "PUT", body: JSON.stringify(body) },
+      token,
+    ),
+  deleteLifeItem: (token: string, workspaceId: string, area: string, itemId: string) =>
+    request<void>(
+      `/workspaces/${workspaceId}/life/${encodeURIComponent(area)}/${itemId}`,
+      { method: "DELETE" },
       token,
     ),
   listMemory: (token: string, workspaceId: string) =>

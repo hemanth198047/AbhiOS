@@ -2,12 +2,15 @@ package com.abhios.service;
 
 import com.abhios.api.dto.TaskDtos;
 import com.abhios.domain.project.ProjectRepository;
+import com.abhios.domain.task.Recurrence;
 import com.abhios.domain.task.Task;
 import com.abhios.domain.task.TaskPriority;
 import com.abhios.domain.task.TaskRepository;
 import com.abhios.domain.task.TaskStatus;
 import com.abhios.exception.ApiException;
 import java.time.Instant;
+import java.time.ZoneOffset;
+import java.time.ZonedDateTime;
 import java.util.List;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
@@ -34,15 +37,18 @@ public class TaskService {
     public TaskDtos.TaskResponse create(UUID userId, UUID workspaceId, TaskDtos.CreateTaskRequest request) {
         workspaceAccessService.requireMembership(workspaceId, userId);
         validateProject(workspaceId, request.projectId());
+        validateParent(workspaceId, request.parentTaskId());
         Instant now = Instant.now();
         Task task = new Task(
                 UUID.randomUUID(),
                 workspaceId,
                 request.projectId(),
+                request.parentTaskId(),
                 request.title().trim(),
                 request.notes(),
                 request.priority() == null ? TaskPriority.NONE : request.priority(),
                 request.dueAt(),
+                request.recurrence() == null ? Recurrence.NONE : request.recurrence(),
                 now);
         taskRepository.save(task);
         return toResponse(task);
@@ -64,6 +70,8 @@ public class TaskService {
                 .findByIdAndWorkspaceId(taskId, workspaceId)
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Task not found"));
         validateProject(workspaceId, request.projectId());
+        TaskStatus previous = task.getStatus();
+        Instant now = Instant.now();
         task.update(
                 request.title().trim(),
                 request.notes(),
@@ -71,7 +79,14 @@ public class TaskService {
                 request.priority() == null ? TaskPriority.NONE : request.priority(),
                 request.projectId(),
                 request.dueAt(),
-                Instant.now());
+                request.recurrence(),
+                now);
+        if (previous != TaskStatus.DONE
+                && task.getStatus() == TaskStatus.DONE
+                && task.getRecurrence() != null
+                && task.getRecurrence() != Recurrence.NONE) {
+            spawnNextOccurrence(task, now);
+        }
         return toResponse(task);
     }
 
@@ -81,6 +96,9 @@ public class TaskService {
         Task task = taskRepository
                 .findByIdAndWorkspaceId(taskId, workspaceId)
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Task not found"));
+        taskRepository.findByWorkspaceIdOrderByDueAtAscCreatedAtDesc(workspaceId).stream()
+                .filter(t -> taskId.equals(t.getParentTaskId()))
+                .forEach(taskRepository::delete);
         taskRepository.delete(task);
     }
 
@@ -98,14 +116,43 @@ public class TaskService {
                 t.getId(),
                 t.getWorkspaceId(),
                 t.getProjectId(),
+                t.getParentTaskId(),
                 t.getTitle(),
                 t.getNotes(),
                 t.getStatus(),
                 t.getPriority(),
+                t.getRecurrence(),
                 t.getDueAt(),
                 t.getCompletedAt(),
                 t.getCreatedAt(),
                 t.getUpdatedAt());
+    }
+
+    private void spawnNextOccurrence(Task completed, Instant now) {
+        Instant base = completed.getDueAt() != null ? completed.getDueAt() : now;
+        Instant nextDue = advance(base, completed.getRecurrence());
+        Task next = new Task(
+                UUID.randomUUID(),
+                completed.getWorkspaceId(),
+                completed.getProjectId(),
+                completed.getParentTaskId(),
+                completed.getTitle(),
+                completed.getNotes(),
+                completed.getPriority(),
+                nextDue,
+                completed.getRecurrence(),
+                now);
+        taskRepository.save(next);
+    }
+
+    static Instant advance(Instant from, Recurrence recurrence) {
+        ZonedDateTime zdt = from.atZone(ZoneOffset.UTC);
+        return switch (recurrence) {
+            case DAILY -> zdt.plusDays(1).toInstant();
+            case WEEKLY -> zdt.plusWeeks(1).toInstant();
+            case MONTHLY -> zdt.plusMonths(1).toInstant();
+            default -> from;
+        };
     }
 
     private void validateProject(UUID workspaceId, UUID projectId) {
@@ -115,5 +162,17 @@ public class TaskService {
         projectRepository
                 .findByIdAndWorkspaceId(projectId, workspaceId)
                 .orElseThrow(() -> new ApiException(HttpStatus.BAD_REQUEST, "Project not in workspace"));
+    }
+
+    private void validateParent(UUID workspaceId, UUID parentTaskId) {
+        if (parentTaskId == null) {
+            return;
+        }
+        Task parent = taskRepository
+                .findByIdAndWorkspaceId(parentTaskId, workspaceId)
+                .orElseThrow(() -> new ApiException(HttpStatus.BAD_REQUEST, "Parent task not in workspace"));
+        if (parent.getParentTaskId() != null) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "Subtasks cannot nest further");
+        }
     }
 }

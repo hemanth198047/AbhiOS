@@ -99,6 +99,15 @@ public class LifeAreaService {
         return toResponse(repository.save(item));
     }
 
+    @Transactional
+    public void delete(UUID userId, UUID workspaceId, UUID itemId) {
+        workspaceAccessService.requireMembership(workspaceId, userId);
+        LifeAreaItem item = repository
+                .findByIdAndWorkspaceId(itemId, workspaceId)
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Life item not found"));
+        repository.delete(item);
+    }
+
     private LifeArea parseArea(String area) {
         try {
             return LifeArea.valueOf(area.trim().toUpperCase(Locale.ROOT));

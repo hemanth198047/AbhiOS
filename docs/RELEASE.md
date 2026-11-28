@@ -2,7 +2,7 @@
 
 ## Version
 
-Current product version: **1.1.0** (Phases 0–10 + daily-use depth complete).
+Current product version: **1.2.0** (product complete for personal + self-host use).
 
 Reported at `GET /actuator/info` under `abhios.version`.
 

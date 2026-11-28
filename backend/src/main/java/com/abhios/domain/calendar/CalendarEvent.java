@@ -41,6 +41,13 @@ public class CalendarEvent {
     @Column(name = "linked_task_id")
     private UUID linkedTaskId;
 
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 16)
+    private Recurrence recurrence;
+
+    @Column(name = "series_id")
+    private UUID seriesId;
+
     @Column(name = "created_at", nullable = false)
     private Instant createdAt;
 
@@ -60,6 +67,22 @@ public class CalendarEvent {
             CalendarEventType eventType,
             UUID linkedTaskId,
             Instant now) {
+        this(id, workspaceId, title, notes, startsAt, endsAt, allDay, eventType, linkedTaskId, Recurrence.NONE, null, now);
+    }
+
+    public CalendarEvent(
+            UUID id,
+            UUID workspaceId,
+            String title,
+            String notes,
+            Instant startsAt,
+            Instant endsAt,
+            boolean allDay,
+            CalendarEventType eventType,
+            UUID linkedTaskId,
+            Recurrence recurrence,
+            UUID seriesId,
+            Instant now) {
         this.id = id;
         this.workspaceId = workspaceId;
         this.title = title;
@@ -69,6 +92,8 @@ public class CalendarEvent {
         this.allDay = allDay;
         this.eventType = eventType == null ? CalendarEventType.EVENT : eventType;
         this.linkedTaskId = linkedTaskId;
+        this.recurrence = recurrence == null ? Recurrence.NONE : recurrence;
+        this.seriesId = seriesId;
         this.createdAt = now;
         this.updatedAt = now;
     }
@@ -109,6 +134,14 @@ public class CalendarEvent {
         return linkedTaskId;
     }
 
+    public Recurrence getRecurrence() {
+        return recurrence;
+    }
+
+    public UUID getSeriesId() {
+        return seriesId;
+    }
+
     public Instant getCreatedAt() {
         return createdAt;
     }
@@ -125,6 +158,7 @@ public class CalendarEvent {
             boolean allDay,
             CalendarEventType eventType,
             UUID linkedTaskId,
+            Recurrence recurrence,
             Instant now) {
         this.title = title;
         this.notes = notes;
@@ -135,6 +169,9 @@ public class CalendarEvent {
             this.eventType = eventType;
         }
         this.linkedTaskId = linkedTaskId;
+        if (recurrence != null) {
+            this.recurrence = recurrence;
+        }
         this.updatedAt = now;
     }
 }

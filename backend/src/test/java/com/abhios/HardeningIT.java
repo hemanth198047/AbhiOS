@@ -40,7 +40,7 @@ class HardeningIT {
 
         mockMvc.perform(get("/actuator/info"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.abhios.version").value("1.1.0"))
+                .andExpect(jsonPath("$.abhios.version").value("1.2.0"))
                 .andExpect(jsonPath("$.abhios.paidAiRequired").value(false));
     }
 

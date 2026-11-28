@@ -216,6 +216,51 @@ export function GoalsPage() {
         <section className="panel stack">
           <h2>{selected.title}</h2>
           <p className="muted">{selected.statement || "No statement yet."}</p>
+          <div className="row" style={{ flexWrap: "wrap", gap: 8 }}>
+            <span className="pill">{selected.status}</span>
+            {selected.status === "ACTIVE" && (
+              <button
+                className="btn secondary"
+                type="button"
+                onClick={async () => {
+                  if (!activeWorkspaceId) return;
+                  await api.updateGoal(token, activeWorkspaceId, selected.id, {
+                    title: selected.title,
+                    statement: selected.statement,
+                    motivation: selected.motivation,
+                    category: selected.category,
+                    lifeDomainId: selected.lifeDomainId,
+                    status: "COMPLETED",
+                    measurementType: selected.measurementType,
+                  });
+                  await refresh();
+                }}
+              >
+                Mark goal complete
+              </button>
+            )}
+            {selected.status !== "ACTIVE" && (
+              <button
+                className="btn secondary"
+                type="button"
+                onClick={async () => {
+                  if (!activeWorkspaceId) return;
+                  await api.updateGoal(token, activeWorkspaceId, selected.id, {
+                    title: selected.title,
+                    statement: selected.statement,
+                    motivation: selected.motivation,
+                    category: selected.category,
+                    lifeDomainId: selected.lifeDomainId,
+                    status: "ACTIVE",
+                    measurementType: selected.measurementType,
+                  });
+                  await refresh();
+                }}
+              >
+                Reopen goal
+              </button>
+            )}
+          </div>
 
           <form className="row" onSubmit={addKr}>
             <label className="field" style={{ flex: 1 }}>
@@ -234,6 +279,46 @@ export function GoalsPage() {
                   <p className="muted">
                     {kr.currentValue ?? 0}/{kr.targetValue ?? "—"} {kr.unit ?? ""} · {kr.status}
                   </p>
+                </div>
+                <div className="row" style={{ gap: 6 }}>
+                  <button
+                    className="btn ghost"
+                    type="button"
+                    onClick={async () => {
+                      if (!activeWorkspaceId) return;
+                      const next = (kr.currentValue ?? 0) + 1;
+                      await api.updateKeyResult(token, activeWorkspaceId, kr.id, {
+                        title: kr.title,
+                        targetValue: kr.targetValue,
+                        currentValue: next,
+                        unit: kr.unit,
+                        status:
+                          kr.targetValue != null && next >= kr.targetValue ? "COMPLETED" : kr.status,
+                      });
+                      setKeyResults(await api.listKeyResults(token, activeWorkspaceId, selected.id));
+                    }}
+                  >
+                    +1
+                  </button>
+                  {kr.status !== "COMPLETED" && (
+                    <button
+                      className="btn ghost"
+                      type="button"
+                      onClick={async () => {
+                        if (!activeWorkspaceId) return;
+                        await api.updateKeyResult(token, activeWorkspaceId, kr.id, {
+                          title: kr.title,
+                          targetValue: kr.targetValue,
+                          currentValue: kr.targetValue ?? kr.currentValue,
+                          unit: kr.unit,
+                          status: "COMPLETED",
+                        });
+                        setKeyResults(await api.listKeyResults(token, activeWorkspaceId, selected.id));
+                      }}
+                    >
+                      Complete
+                    </button>
+                  )}
                 </div>
               </div>
             ))}
@@ -255,6 +340,23 @@ export function GoalsPage() {
                   <strong>{ms.title}</strong>
                   <p className="muted">{ms.status}</p>
                 </div>
+                {ms.status !== "COMPLETED" && (
+                  <button
+                    className="btn ghost"
+                    type="button"
+                    onClick={async () => {
+                      if (!activeWorkspaceId) return;
+                      await api.updateMilestone(token, activeWorkspaceId, ms.id, {
+                        title: ms.title,
+                        dueAt: ms.dueAt,
+                        status: "COMPLETED",
+                      });
+                      setMilestones(await api.listMilestones(token, activeWorkspaceId, selected.id));
+                    }}
+                  >
+                    Complete
+                  </button>
+                )}
               </div>
             ))}
           </div>

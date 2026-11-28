@@ -1,34 +1,30 @@
-# AbhiOS 1.1 — Complete
+# AbhiOS 1.2 — Complete
 
-AbhiOS phases **0–10** plus daily-use depth are implemented for personal use and commercial self-host readiness.
+AbhiOS phases **0–10** plus daily-use depth and remaining product polish are implemented.
 
 ## Product surface
 
-- Auth, workspaces (rename/archive), isolation, Today, inbox triage, tasks, projects, goals
-- Calendar **month grid** with create/edit/delete
-- Habits (pause/resume), journal edit, growth, professional, notes, learning, life areas
+- Auth, workspaces (rename/archive), isolation, Today (inline complete), inbox triage
+- Tasks with due/project/status, **subtasks**, **recurrence** (spawn next on complete)
+- Calendar **month grid** + CRUD + **recurring series** (materialized occurrences)
+- Habits, journal, goals (KR/milestone progress), projects, notes (edit/pin/delete/link)
+- Life areas with reopen/delete; growth, professional, learning, memory
 - Free AI + scoped workspace memory
-- Search across tasks/notes/goals/calendar/habits/journal/commitments with navigation
-- Notifications + automation cues (overdue, habits, inbox backlog, goals without tasks)
-- Writable daily/weekly reviews (saved to journal)
-- Integrations: ICS file, remote feed, Google/Outlook OAuth (PREMIUM + credentials)
-- Hardening, backups, actuator, Playwright/axe smoke
-- Commercial: plans/entitlements, invites, tenants, onboarding, account export/delete
-- Packaging: H2 local, Postgres profile, Docker Compose multi-user stack
+- Search with navigation; notifications + automation cues; writable reviews
+- Integrations: ICS, feeds, Google/Outlook OAuth (PREMIUM + credentials)
+- Commercial: plans, invites, tenants, onboarding, account export/delete
+- Hardening, backups, Docker Compose, Playwright auth + a11y smoke
 
-## What is intentionally adapter-based
+## Intentionally adapter-based / out of band
 
-- **Billing:** `LocalBillingProvider` — no Stripe/card charges unless you add a PSP adapter later
-- **OAuth calendars:** require your own Google/Azure client credentials
-- **Legal compliance:** DPDP/GDPR tools (export/delete) are present; formal certification is out of band
+- **Billing:** local adapter only (no Stripe until requested)
+- **OAuth calendars:** your own client credentials
+- **Attachments / full knowledge graph UI:** link graph is sufficient for 1.2; file attachments deferred
 
 ## Run
 
 ```bash
 ./scripts/start.sh --wait
-# Multi-user Postgres:
-docker compose up -d db
-./scripts/start.sh --postgres --wait
 ```
 
-Version: **1.1.0** (`GET /actuator/info`).
+Version: **1.2.0** (`GET /actuator/info`).

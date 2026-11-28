@@ -1,6 +1,7 @@
 package com.abhios.api.dto;
 
 import com.abhios.domain.calendar.CalendarEventType;
+import com.abhios.domain.calendar.Recurrence;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
@@ -18,7 +19,8 @@ public final class CalendarDtos {
             @NotNull Instant endsAt,
             Boolean allDay,
             CalendarEventType eventType,
-            UUID linkedTaskId) {}
+            UUID linkedTaskId,
+            Recurrence recurrence) {}
 
     public record UpdateEventRequest(
             @NotBlank @Size(max = 300) String title,
@@ -27,7 +29,8 @@ public final class CalendarDtos {
             @NotNull Instant endsAt,
             Boolean allDay,
             CalendarEventType eventType,
-            UUID linkedTaskId) {}
+            UUID linkedTaskId,
+            Recurrence recurrence) {}
 
     public record EventResponse(
             UUID id,
@@ -38,7 +41,9 @@ public final class CalendarDtos {
             Instant endsAt,
             boolean allDay,
             CalendarEventType eventType,
-            UUID linkedTaskId) {}
+            UUID linkedTaskId,
+            Recurrence recurrence,
+            UUID seriesId) {}
 
     public record ConflictInfo(UUID eventId, String title, Instant startsAt, Instant endsAt) {}
 

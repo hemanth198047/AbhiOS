@@ -21,6 +21,8 @@ export function TasksPage() {
   const [priority, setPriority] = useState("MEDIUM");
   const [dueAt, setDueAt] = useState("");
   const [projectId, setProjectId] = useState("");
+  const [recurrence, setRecurrence] = useState("NONE");
+  const [parentTaskId, setParentTaskId] = useState("");
   const [editing, setEditing] = useState<Task | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -44,6 +46,8 @@ export function TasksPage() {
     setPriority("MEDIUM");
     setDueAt("");
     setProjectId("");
+    setRecurrence("NONE");
+    setParentTaskId("");
     setEditing(null);
   }
 
@@ -54,6 +58,8 @@ export function TasksPage() {
     setPriority(task.priority);
     setDueAt(toLocalInput(task.dueAt));
     setProjectId(task.projectId ?? "");
+    setRecurrence(task.recurrence ?? "NONE");
+    setParentTaskId("");
   }
 
   async function onSubmit(e: FormEvent) {
@@ -69,6 +75,7 @@ export function TasksPage() {
           priority,
           dueAt: due,
           projectId: project,
+          recurrence,
           status: editing.status === "DONE" ? "DONE" : editing.status,
         });
       } else {
@@ -78,6 +85,8 @@ export function TasksPage() {
           priority,
           dueAt: due,
           projectId: project,
+          recurrence,
+          parentTaskId: parentTaskId || null,
         });
       }
       resetForm();
@@ -97,6 +106,7 @@ export function TasksPage() {
       priority: task.priority,
       dueAt: task.dueAt,
       projectId: task.projectId,
+      recurrence: task.recurrence ?? "NONE",
     });
     await refresh();
   }
@@ -150,6 +160,31 @@ export function TasksPage() {
               ))}
             </select>
           </label>
+          <label className="field" style={{ width: "9rem" }}>
+            <span>Repeat</span>
+            <select value={recurrence} onChange={(e) => setRecurrence(e.target.value)}>
+              {["NONE", "DAILY", "WEEKLY", "MONTHLY"].map((r) => (
+                <option key={r} value={r}>
+                  {r}
+                </option>
+              ))}
+            </select>
+          </label>
+          {!editing && (
+            <label className="field" style={{ width: "12rem" }}>
+              <span>Subtask of</span>
+              <select value={parentTaskId} onChange={(e) => setParentTaskId(e.target.value)}>
+                <option value="">Top-level</option>
+                {tasks
+                  .filter((t) => !t.parentTaskId && t.status !== "DONE" && t.status !== "CANCELLED")
+                  .map((t) => (
+                    <option key={t.id} value={t.id}>
+                      {t.title}
+                    </option>
+                  ))}
+              </select>
+            </label>
+          )}
         </div>
         <label className="field">
           <span>Notes</span>
@@ -176,7 +211,9 @@ export function TasksPage() {
             <div>
               <strong>{task.title}</strong>
               <p className="muted">
+                {task.parentTaskId ? "Subtask · " : ""}
                 {task.status} · {task.priority}
+                {task.recurrence && task.recurrence !== "NONE" ? ` · ${task.recurrence}` : ""}
                 {task.dueAt ? ` · due ${new Date(task.dueAt).toLocaleString()}` : ""}
                 {projectName(task.projectId) ? ` · ${projectName(task.projectId)}` : ""}
               </p>

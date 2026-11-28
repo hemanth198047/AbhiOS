@@ -1,23 +1,22 @@
 # SESSION HANDOFF
 
-**Updated:** 2026-11-28 20:05 IST (Asia/Kolkata)  
-**Phase:** **Complete — AbhiOS 1.1 (Phases 0–10 + daily-use depth)**  
+**Updated:** 2026-11-28 20:50 IST (Asia/Kolkata)  
+**Phase:** **Complete — AbhiOS 1.2**  
 **Branch:** `main` (push directly; no PRs)
 
 ## Exact next action
 
-Application is complete for personal daily use + commercial self-host. Optional only when requested:
+No required product work remaining for personal + self-host use. Optional only if requested:
 
-1. Stripe (or other) `BillingProvider` adapter
-2. Recurring tasks/events, subtasks, richer knowledge graph
-3. Broader authenticated Playwright coverage
+1. Stripe / PSP `BillingProvider`
+2. File attachments
+3. Richer visual note graph
 
 ## Done this run
 
-- Task/project/habit/journal edit surfaces; task delete; calendar month grid CRUD
-- Inbox triage (task/goal/note/reminder); search depth + links
-- Notifications + automation cues; writable reviews; workspace rename/archive
-- OAuth return feedback; ⌘K search focus; bell → notifications
+- Subtasks + task/calendar recurrence
+- Notes edit/pin/delete; goals KR/milestone progress; Today complete actions
+- Life area delete/reopen; authenticated Playwright smoke
 
 ## Tests
 

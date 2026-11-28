@@ -41,6 +41,7 @@ export function CalendarPage() {
   const [eventType, setEventType] = useState("FOCUS");
   const [startsAt, setStartsAt] = useState(defaultStart);
   const [endsAt, setEndsAt] = useState(defaultEnd);
+  const [recurrence, setRecurrence] = useState("NONE");
   const [editing, setEditing] = useState<CalendarEvent | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -64,6 +65,7 @@ export function CalendarPage() {
     setEventType("FOCUS");
     setStartsAt(defaultStart());
     setEndsAt(defaultEnd());
+    setRecurrence("NONE");
     setEditing(null);
   }
 
@@ -73,6 +75,7 @@ export function CalendarPage() {
     setEventType(ev.eventType);
     setStartsAt(toLocalInput(ev.startsAt));
     setEndsAt(toLocalInput(ev.endsAt));
+    setRecurrence(ev.recurrence ?? "NONE");
   }
 
   async function onSubmit(e: FormEvent) {
@@ -84,6 +87,7 @@ export function CalendarPage() {
         startsAt: new Date(startsAt).toISOString(),
         endsAt: new Date(endsAt).toISOString(),
         eventType,
+        recurrence,
       };
       if (editing) {
         await api.updateCalendarEvent(token, activeWorkspaceId, editing.id, body);
@@ -213,6 +217,16 @@ export function CalendarPage() {
             <span>Ends</span>
             <input type="datetime-local" value={endsAt} onChange={(e) => setEndsAt(e.target.value)} required />
           </label>
+          <label className="field" style={{ flex: 1 }}>
+            <span>Repeat</span>
+            <select value={recurrence} onChange={(e) => setRecurrence(e.target.value)} disabled={!!editing}>
+              {["NONE", "DAILY", "WEEKLY", "MONTHLY"].map((r) => (
+                <option key={r} value={r}>
+                  {r}
+                </option>
+              ))}
+            </select>
+          </label>
         </div>
         <div className="row">
           <button className="btn" type="submit">
@@ -233,7 +247,9 @@ export function CalendarPage() {
             <div>
               <strong>{ev.title}</strong>
               <p className="muted">
-                {ev.eventType} · {new Date(ev.startsAt).toLocaleString()} → {new Date(ev.endsAt).toLocaleString()}
+                {ev.eventType}
+                {ev.recurrence && ev.recurrence !== "NONE" ? ` · ${ev.recurrence}` : ""} ·{" "}
+                {new Date(ev.startsAt).toLocaleString()} → {new Date(ev.endsAt).toLocaleString()}
               </p>
             </div>
             <div className="row">

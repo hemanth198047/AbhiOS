@@ -112,7 +112,8 @@ public class InboxService {
                 TaskDtos.TaskResponse task = taskService.create(
                         userId,
                         workspaceId,
-                        new TaskDtos.CreateTaskRequest(title, item.getRawText(), priority, dueAt, null));
+                        new TaskDtos.CreateTaskRequest(
+                                title, item.getRawText(), priority, dueAt, null, null, null));
                 item.markProcessed("TASK", task.id(), now);
                 yield toResponse(item);
             }
@@ -163,6 +164,7 @@ public class InboxService {
                                 end,
                                 false,
                                 CalendarEventType.PERSONAL,
+                                null,
                                 null));
                 item.markProcessed("REMINDER", event.id(), now);
                 yield toResponse(item);

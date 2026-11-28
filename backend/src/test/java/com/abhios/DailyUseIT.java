@@ -124,6 +124,29 @@ class DailyUseIT {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.name").value("Daily Ops"));
 
+        mockMvc.perform(post("/api/v1/workspaces/" + ws + "/tasks")
+                        .header("Authorization", "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of(
+                                "title",
+                                "Recurring standup prep",
+                                "priority",
+                                "MEDIUM",
+                                "recurrence",
+                                "WEEKLY",
+                                "dueAt",
+                                Instant.now().plus(1, ChronoUnit.DAYS).toString()))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.recurrence").value("WEEKLY"));
+
+        mockMvc.perform(post("/api/v1/workspaces/" + ws + "/tasks")
+                        .header("Authorization", "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(
+                                Map.of("title", "Subtask detail", "parentTaskId", taskId, "priority", "LOW"))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.parentTaskId").value(taskId));
+
         mockMvc.perform(delete("/api/v1/workspaces/" + ws + "/tasks/" + taskId)
                         .header("Authorization", "Bearer " + token))
                 .andExpect(status().isNoContent());
