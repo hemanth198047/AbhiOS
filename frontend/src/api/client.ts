@@ -1138,4 +1138,75 @@ export const api = {
       {},
       token,
     ),
+  syncOAuthCalendar: (token: string, workspaceId: string, providerKey: string) =>
+    request<{ imported: number; message: string }>(
+      `/workspaces/${workspaceId}/integrations/${encodeURIComponent(providerKey)}/oauth/sync`,
+      { method: "POST" },
+      token,
+    ),
+  accountMe: (token: string) =>
+    request<{
+      userId: string;
+      email: string;
+      displayName: string;
+      createdAt: string;
+      subscription: {
+        plan: string;
+        status: string;
+        features: string[];
+        maxWorkspaceMembers: number;
+        maxAiMemoryEntries: number;
+      };
+    }>("/account/me", {}, token),
+  exportAccount: (token: string) => request<Record<string, unknown>>("/account/export", {}, token),
+  deleteAccount: (token: string) => request<void>("/account/delete", { method: "POST" }, token),
+  subscription: (token: string) =>
+    request<{
+      plan: string;
+      status: string;
+      billingProvider: string;
+      features: string[];
+      maxWorkspaceMembers: number;
+      maxAiMemoryEntries: number;
+    }>("/billing/subscription", {}, token),
+  changePlan: (token: string, plan: string) =>
+    request<{ plan: string; status: string; features: string[] }>(
+      "/billing/plan",
+      { method: "POST", body: JSON.stringify({ plan }) },
+      token,
+    ),
+  listTenants: (token: string) =>
+    request<{ id: string; name: string; slug: string; role: string }[]>("/tenants", {}, token),
+  createTenant: (token: string, name: string) =>
+    request<{ id: string; name: string; slug: string; role: string }>(
+      "/tenants",
+      { method: "POST", body: JSON.stringify({ name }) },
+      token,
+    ),
+  inviteToWorkspace: (token: string, workspaceId: string, email: string, role?: string) =>
+    request<{ id: string; token: string; email: string; expiresAt: string }>(
+      `/workspaces/${workspaceId}/invites`,
+      { method: "POST", body: JSON.stringify({ email, role: role ?? "MEMBER" }) },
+      token,
+    ),
+  listInvites: (token: string, workspaceId: string) =>
+    request<{ id: string; email: string; role: string; token: string; acceptedAt?: string | null }[]>(
+      `/workspaces/${workspaceId}/invites`,
+      {},
+      token,
+    ),
+  acceptInvite: (token: string, inviteToken: string) =>
+    request<{ id: string; acceptedAt?: string | null }>(
+      "/invites/accept",
+      { method: "POST", body: JSON.stringify({ token: inviteToken }) },
+      token,
+    ),
+  onboarding: (token: string) =>
+    request<{ completed: boolean; steps: { key: string; label: string; done: boolean }[] }>(
+      "/onboarding",
+      {},
+      token,
+    ),
+  dismissOnboarding: (token: string) =>
+    request<{ completed: boolean }>("/onboarding/dismiss", { method: "POST" }, token),
 };

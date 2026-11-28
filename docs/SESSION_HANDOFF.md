@@ -1,22 +1,23 @@
 # SESSION HANDOFF
 
-**Updated:** 2026-11-28 16:30 IST (Asia/Kolkata)  
-**Phase:** Phase 6–9 depth complete (v0.10.0); Phase 10 commercial still gated  
+**Updated:** 2026-11-28 17:00 IST (Asia/Kolkata)  
+**Phase:** **Complete — AbhiOS 1.0 (Phases 0–10)**  
 **Branch:** `main` (push directly; no PRs)
 
 ## Exact next action
 
-1. Phase 10 commercial expansion **only when explicitly authorized**.
-2. Live Google/Outlook sync verification when OAuth client secrets are provided.
-3. Expand Playwright coverage beyond auth smoke when requested.
+Product is complete for personal + commercial self-host. Optional follow-ups only when requested:
+
+1. Stripe (or other) `BillingProvider` adapter
+2. Broader e2e coverage
+3. Richer calendar grid UI
 
 ## Done this run
 
-- Scoped AI memory API + Memory UI (workspace-isolated retrieval into assist)
-- Life-area depth (amount/category/unit + summary)
-- ICS feed sync + Google/Outlook OAuth start/callback (credential-gated)
-- Playwright + axe auth smoke tests
+- Phase 10: plans/entitlements, invites, tenants, onboarding, account export/delete
+- OAuth calendar sync endpoints; dark theme; Docker packaging
+- Marked complete in `docs/COMPLETE.md`
 
 ## Tests
 
-`./gradlew test` · `npm run build` · `npm run test:e2e` (needs `test:e2e:install` + running UI)
+`./gradlew test` · `npm run build` · `npm run test:e2e`

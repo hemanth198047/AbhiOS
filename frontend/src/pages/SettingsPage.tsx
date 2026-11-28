@@ -60,6 +60,13 @@ export function SettingsPage() {
   const [icsMsg, setIcsMsg] = useState<string | null>(null);
   const [icsBusy, setIcsBusy] = useState(false);
   const [feedUrl, setFeedUrl] = useState("");
+  const [plan, setPlan] = useState<string>("FREE");
+  const [planFeatures, setPlanFeatures] = useState<string[]>([]);
+  const [inviteEmail, setInviteEmail] = useState("");
+  const [inviteToken, setInviteToken] = useState("");
+  const [inviteMsg, setInviteMsg] = useState<string | null>(null);
+  const [orgName, setOrgName] = useState("");
+  const clear = useAuth((s) => s.clear);
 
   useEffect(() => {
     api
@@ -69,6 +76,13 @@ export function SettingsPage() {
     api
       .listWorkspaceTemplates(token)
       .then(setTemplates)
+      .catch(() => undefined);
+    api
+      .subscription(token)
+      .then((s) => {
+        setPlan(s.plan);
+        setPlanFeatures(s.features);
+      })
       .catch(() => undefined);
     void loadAi();
   }, [token, setWorkspaces]);
@@ -347,28 +361,50 @@ export function SettingsPage() {
               </div>
               <div className="row" style={{ gap: 8 }}>
                 {!i.localOnly && (
-                  <button
-                    className="btn secondary"
-                    type="button"
-                    disabled={!activeWorkspaceId || icsBusy}
-                    onClick={async () => {
-                      if (!activeWorkspaceId) return;
-                      try {
-                        const start = await api.startOAuth(token, activeWorkspaceId, i.key);
-                        if (!start.credentialsConfigured || !start.authorizationUrl) {
-                          setIcsMsg(
-                            `${i.displayName} needs credentials in the environment before Connect works.`,
-                          );
-                          return;
+                  <>
+                    <button
+                      className="btn secondary"
+                      type="button"
+                      disabled={!activeWorkspaceId || icsBusy}
+                      onClick={async () => {
+                        if (!activeWorkspaceId) return;
+                        try {
+                          const start = await api.startOAuth(token, activeWorkspaceId, i.key);
+                          if (!start.credentialsConfigured || !start.authorizationUrl) {
+                            setIcsMsg(
+                              `${i.displayName} needs PREMIUM + OAuth client credentials before Connect works.`,
+                            );
+                            return;
+                          }
+                          window.location.href = start.authorizationUrl;
+                        } catch (err) {
+                          setError(err instanceof Error ? err.message : "OAuth start failed");
                         }
-                        window.location.href = start.authorizationUrl;
-                      } catch (err) {
-                        setError(err instanceof Error ? err.message : "OAuth start failed");
-                      }
-                    }}
-                  >
-                    Connect
-                  </button>
+                      }}
+                    >
+                      Connect
+                    </button>
+                    <button
+                      className="btn ghost"
+                      type="button"
+                      disabled={!activeWorkspaceId || icsBusy}
+                      onClick={async () => {
+                        if (!activeWorkspaceId) return;
+                        setIcsBusy(true);
+                        try {
+                          const result = await api.syncOAuthCalendar(token, activeWorkspaceId, i.key);
+                          setIcsMsg(result.message);
+                          setError(null);
+                        } catch (err) {
+                          setError(err instanceof Error ? err.message : "OAuth sync failed");
+                        } finally {
+                          setIcsBusy(false);
+                        }
+                      }}
+                    >
+                      Sync
+                    </button>
+                  </>
                 )}
                 <button
                   className="btn ghost"
@@ -485,6 +521,158 @@ export function SettingsPage() {
           </label>
         </div>
         {icsMsg && <p className="muted">{icsMsg}</p>}
+      </section>
+
+      <section className="panel stack">
+        <div className="panel-header">
+          <div>
+            <span className="section-kicker">PLAN</span>
+            <h2>Subscription &amp; entitlements</h2>
+          </div>
+          <span className="pill">{plan}</span>
+        </div>
+        <p className="muted">
+          Local billing adapter — no payment processor required for self-host. Upgrade plans to unlock org
+          tenants and OAuth calendar sync.
+        </p>
+        <p className="muted">Features: {planFeatures.length ? planFeatures.join(", ") : "core"}</p>
+        <div className="row" style={{ flexWrap: "wrap", gap: 8 }}>
+          {["FREE", "PRO", "PREMIUM"].map((p) => (
+            <button
+              key={p}
+              className={`btn${plan === p ? "" : " secondary"}`}
+              type="button"
+              onClick={async () => {
+                try {
+                  const s = await api.changePlan(token, p);
+                  setPlan(s.plan);
+                  setPlanFeatures(s.features);
+                  setError(null);
+                } catch (err) {
+                  setError(err instanceof Error ? err.message : "Plan change failed");
+                }
+              }}
+            >
+              {p}
+            </button>
+          ))}
+        </div>
+        <label className="field">
+          <span>Create organization (PRO+)</span>
+          <input value={orgName} onChange={(e) => setOrgName(e.target.value)} placeholder="Acme Ops" />
+        </label>
+        <button
+          className="btn secondary"
+          type="button"
+          disabled={!orgName.trim()}
+          onClick={async () => {
+            try {
+              await api.createTenant(token, orgName.trim());
+              setOrgName("");
+              setInviteMsg("Organization created");
+              setError(null);
+            } catch (err) {
+              setError(err instanceof Error ? err.message : "Org create failed");
+            }
+          }}
+        >
+          Create org
+        </button>
+      </section>
+
+      <section className="panel stack">
+        <h2>Invite collaborators</h2>
+        <p className="muted">Share the active workspace (FREE allows up to 3 members).</p>
+        <label className="field">
+          <span>Email</span>
+          <input
+            type="email"
+            value={inviteEmail}
+            onChange={(e) => setInviteEmail(e.target.value)}
+            placeholder="teammate@example.com"
+          />
+        </label>
+        <button
+          className="btn"
+          type="button"
+          disabled={!activeWorkspaceId || !inviteEmail.trim()}
+          onClick={async () => {
+            if (!activeWorkspaceId) return;
+            try {
+              const inv = await api.inviteToWorkspace(token, activeWorkspaceId, inviteEmail.trim());
+              setInviteMsg(`Invite token (share securely): ${inv.token}`);
+              setInviteEmail("");
+              setError(null);
+            } catch (err) {
+              setError(err instanceof Error ? err.message : "Invite failed");
+            }
+          }}
+        >
+          Send invite
+        </button>
+        <label className="field">
+          <span>Accept invite token</span>
+          <input
+            value={inviteToken}
+            onChange={(e) => setInviteToken(e.target.value)}
+            placeholder="Paste invite token"
+          />
+        </label>
+        <button
+          className="btn secondary"
+          type="button"
+          disabled={!inviteToken.trim()}
+          onClick={async () => {
+            try {
+              await api.acceptInvite(token, inviteToken.trim());
+              const list = await api.listWorkspaces(token);
+              setWorkspaces(list);
+              setInviteToken("");
+              setInviteMsg("Invite accepted — workspace available in the switcher");
+              setError(null);
+            } catch (err) {
+              setError(err instanceof Error ? err.message : "Accept invite failed");
+            }
+          }}
+        >
+          Accept invite
+        </button>
+        {inviteMsg && <p className="muted">{inviteMsg}</p>}
+      </section>
+
+      <section className="panel stack">
+        <h2>Account</h2>
+        <div className="row" style={{ flexWrap: "wrap", gap: 8 }}>
+          <button
+            className="btn secondary"
+            type="button"
+            onClick={async () => {
+              try {
+                const payload = await api.exportAccount(token);
+                setExportPreview(JSON.stringify(payload, null, 2));
+              } catch (err) {
+                setError(err instanceof Error ? err.message : "Account export failed");
+              }
+            }}
+          >
+            Export all my data
+          </button>
+          <button
+            className="btn ghost"
+            type="button"
+            onClick={async () => {
+              if (!window.confirm("Delete your AbhiOS account and anonymize it? This cannot be undone.")) return;
+              try {
+                await api.deleteAccount(token);
+                clear();
+              } catch (err) {
+                setError(err instanceof Error ? err.message : "Delete failed");
+              }
+            }}
+          >
+            Delete account
+          </button>
+        </div>
       </section>
 
       <section className="panel stack">

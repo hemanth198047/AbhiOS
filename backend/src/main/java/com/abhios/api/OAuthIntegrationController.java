@@ -10,6 +10,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -39,5 +40,14 @@ public class OAuthIntegrationController {
             throws Exception {
         String redirect = oauthCalendarService.handleCallback(providerKey, code, state);
         return ResponseEntity.status(HttpStatus.FOUND).header(HttpHeaders.LOCATION, redirect).build();
+    }
+
+    @PostMapping("/workspaces/{workspaceId}/integrations/{providerKey}/oauth/sync")
+    public IntegrationDtos.SyncResult sync(
+            @AuthenticationPrincipal UserPrincipal principal,
+            @PathVariable UUID workspaceId,
+            @PathVariable String providerKey)
+            throws Exception {
+        return oauthCalendarService.sync(principal.getId(), workspaceId, providerKey);
     }
 }

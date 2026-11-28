@@ -1,28 +1,53 @@
+# AbhiOS multi-user / commercial self-host stack
+# Usage:
+#   docker compose up -d db
+#   ./scripts/start.sh --postgres
+# Or full stack (build images first):
+#   docker compose --profile full up --build
+
 services:
   db:
     image: postgres:16-alpine
     environment:
       POSTGRES_DB: abhios
       POSTGRES_USER: abhios
-      POSTGRES_PASSWORD: abhios
+      POSTGRES_PASSWORD: ${ABHIOS_DB_PASSWORD:-abhios}
     ports:
       - "5432:5432"
     volumes:
       - abhios_pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U abhios -d abhios"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
 
-  # Optional: run backend against Postgres
-  # backend:
-  #   build: ./backend
-  #   environment:
-  #     SPRING_PROFILES_ACTIVE: postgres
-  #     ABHIOS_DB_URL: jdbc:postgresql://db:5432/abhios
-  #     ABHIOS_DB_USER: abhios
-  #     ABHIOS_DB_PASSWORD: abhios
-  #     ABHIOS_JWT_SECRET: change-me-in-production-to-a-long-random-value
-  #   ports:
-  #     - "8080:8080"
-  #   depends_on:
-  #     - db
+  backend:
+    profiles: ["full"]
+    build: ./backend
+    environment:
+      SPRING_PROFILES_ACTIVE: postgres
+      ABHIOS_DB_URL: jdbc:postgresql://db:5432/abhios
+      ABHIOS_DB_USER: abhios
+      ABHIOS_DB_PASSWORD: ${ABHIOS_DB_PASSWORD:-abhios}
+      ABHIOS_JWT_SECRET: ${ABHIOS_JWT_SECRET:-change-me-in-production-to-a-long-random-value-32b+}
+      ABHIOS_CORS_ORIGINS: ${ABHIOS_CORS_ORIGINS:-http://localhost:5173,http://127.0.0.1:5173}
+      ABHIOS_PUBLIC_APP_BASE: ${ABHIOS_PUBLIC_APP_BASE:-http://127.0.0.1:5173}
+    ports:
+      - "8080:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  frontend:
+    profiles: ["full"]
+    build: ./frontend
+    environment:
+      VITE_API_BASE: /api/v1
+    ports:
+      - "5173:80"
+    depends_on:
+      - backend
 
 volumes:
   abhios_pg:

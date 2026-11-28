@@ -59,3 +59,30 @@
   --focus-ring: 0 0 0 3px rgba(42, 83, 70, 0.35);
   --motion: 180ms ease;
 }
+
+html[data-theme="dark"] {
+  --ink: #e8efe9;
+  --ink-soft: #b7c4bc;
+  --muted: #9aaba2;
+  --green: #7fbfa3;
+  --green-dark: #a5d4c0;
+  --ivory: #121916;
+  --paper: #1a221e;
+  --line: #2f3d36;
+  --coral: #e08a78;
+  --yellow: #d4b45a;
+  --mint: #244036;
+  --blue: #243842;
+  --lavender: #32283c;
+  --bg: var(--ivory);
+  --bg-elevated: var(--paper);
+  --bg-muted: #16201b;
+  --accent: var(--green);
+  --accent-strong: var(--green-dark);
+  --accent-soft: #24352d;
+  --warn: #e0c56a;
+  --danger: #e08a8a;
+  --ok: var(--green);
+  --shadow: 0 8px 18px rgba(0, 0, 0, 0.35);
+  --focus-ring: 0 0 0 3px rgba(127, 191, 163, 0.4);
+}

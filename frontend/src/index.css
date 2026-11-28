@@ -403,7 +403,7 @@ p {
   align-items: center;
   justify-content: center;
   padding: 0 36px;
-  background: rgba(255, 254, 251, 0.94);
+  background: color-mix(in srgb, var(--paper) 94%, transparent);
   backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--line);
 }
@@ -418,7 +418,7 @@ p {
   border: 1px solid var(--line);
   border-radius: 12px;
   color: var(--ink-soft);
-  background: #faf9f5;
+  background: var(--bg-muted);
 }
 .search input {
   border: 0;
@@ -461,7 +461,7 @@ p {
   padding: 8px;
   border-radius: 12px;
   border: 1px solid var(--line);
-  background: #fffefb;
+  background: var(--paper);
   box-shadow: 0 12px 32px rgba(28, 45, 38, 0.12);
   display: flex;
   flex-direction: column;

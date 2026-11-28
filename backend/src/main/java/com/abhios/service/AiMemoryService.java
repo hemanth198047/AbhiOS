@@ -1,6 +1,7 @@
 package com.abhios.service;
 
 import com.abhios.api.dto.MemoryDtos;
+import com.abhios.commercial.FeatureGate;
 import com.abhios.domain.ai.AiMemoryEntry;
 import com.abhios.domain.ai.AiMemoryEntryRepository;
 import com.abhios.exception.ApiException;
@@ -18,10 +19,15 @@ public class AiMemoryService {
 
     private final AiMemoryEntryRepository repository;
     private final WorkspaceAccessService workspaceAccessService;
+    private final EntitlementService entitlementService;
 
-    public AiMemoryService(AiMemoryEntryRepository repository, WorkspaceAccessService workspaceAccessService) {
+    public AiMemoryService(
+            AiMemoryEntryRepository repository,
+            WorkspaceAccessService workspaceAccessService,
+            EntitlementService entitlementService) {
         this.repository = repository;
         this.workspaceAccessService = workspaceAccessService;
+        this.entitlementService = entitlementService;
     }
 
     @Transactional(readOnly = true)
@@ -35,6 +41,11 @@ public class AiMemoryService {
     @Transactional
     public MemoryDtos.MemoryResponse create(UUID userId, UUID workspaceId, MemoryDtos.CreateMemoryRequest req) {
         workspaceAccessService.requireMembership(workspaceId, userId);
+        int max = FeatureGate.maxAiMemoryEntries(entitlementService.planOf(userId));
+        long existing = repository.findByWorkspaceIdAndUserIdOrderByUpdatedAtDesc(workspaceId, userId).size();
+        if (existing >= max) {
+            throw new ApiException(HttpStatus.PAYMENT_REQUIRED, "AI memory limit reached for your plan (" + max + ")");
+        }
         Instant now = Instant.now();
         AiMemoryEntry entry = new AiMemoryEntry(
                 UUID.randomUUID(),

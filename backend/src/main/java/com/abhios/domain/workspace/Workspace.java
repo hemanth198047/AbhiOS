@@ -17,6 +17,9 @@ public class Workspace {
     @Column(name = "owner_user_id", nullable = false)
     private UUID ownerUserId;
 
+    @Column(name = "tenant_id")
+    private UUID tenantId;
+
     @Column(nullable = false, length = 120)
     private String name;
 
@@ -59,6 +62,15 @@ public class Workspace {
 
     public UUID getOwnerUserId() {
         return ownerUserId;
+    }
+
+    public UUID getTenantId() {
+        return tenantId;
+    }
+
+    public void assignTenant(UUID tenantId, Instant now) {
+        this.tenantId = tenantId;
+        this.updatedAt = now;
     }
 
     public String getName() {

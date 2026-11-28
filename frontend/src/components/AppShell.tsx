@@ -1,9 +1,11 @@
 import { type FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
 import { openPomodoroWindow } from "../lib/pomodoroWindow";
+import { getStoredTheme, toggleTheme } from "../lib/theme";
 import { useAuth } from "../store/auth";
 import { useWorkspaceStore } from "../store/workspace";
 import { AbhiOSMark, Icon, type IconName } from "./Icon";
+import { api } from "../api/client";
 
 const primaryNav: { to: string; label: string; icon: IconName; end?: boolean }[] = [
   { to: "/", label: "Today", icon: "home", end: true },
@@ -46,11 +48,25 @@ export function AppShell() {
   const navigate = useNavigate();
   const { displayName, email, clear } = useAuth();
   const { workspaces, activeWorkspaceId, setActiveWorkspaceId } = useWorkspaceStore();
+  const token = useAuth((s) => s.token);
   const [query, setQuery] = useState("");
   const [profileOpen, setProfileOpen] = useState(false);
+  const [theme, setTheme] = useState(getStoredTheme);
+  const [onboarding, setOnboarding] = useState<{
+    completed: boolean;
+    steps: { key: string; label: string; done: boolean }[];
+  } | null>(null);
   const profileRef = useRef<HTMLDivElement>(null);
 
   const greetingName = useMemo(() => displayName?.split(/\s+/)[0] ?? "there", [displayName]);
+
+  useEffect(() => {
+    if (!token) return;
+    api
+      .onboarding(token)
+      .then(setOnboarding)
+      .catch(() => undefined);
+  }, [token]);
 
   useEffect(() => {
     if (!profileOpen) return;
@@ -233,6 +249,16 @@ export function AppShell() {
                     type="button"
                     role="menuitem"
                     onClick={() => {
+                      setTheme(toggleTheme());
+                      setProfileOpen(false);
+                    }}
+                  >
+                    Theme: {theme === "dark" ? "Dark" : "Light"}
+                  </button>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => {
                       setProfileOpen(false);
                       navigate("/settings");
                     }}
@@ -268,6 +294,31 @@ export function AppShell() {
         </header>
 
         <main id="main-content" className="main page-enter" tabIndex={-1}>
+          {onboarding && !onboarding.completed && (
+            <div className="panel stack" style={{ marginBottom: 20 }}>
+              <span className="section-kicker">WELCOME</span>
+              <h2 style={{ fontSize: "var(--text-xl)" }}>Getting started</h2>
+              <ul className="stack" style={{ margin: 0, paddingLeft: 18 }}>
+                {onboarding.steps.map((s) => (
+                  <li key={s.key} className={s.done ? "muted" : undefined}>
+                    {s.done ? "✓ " : "○ "}
+                    {s.label}
+                  </li>
+                ))}
+              </ul>
+              <button
+                className="btn ghost"
+                type="button"
+                onClick={async () => {
+                  if (!token) return;
+                  await api.dismissOnboarding(token);
+                  setOnboarding((o) => (o ? { ...o, completed: true } : o));
+                }}
+              >
+                Dismiss
+              </button>
+            </div>
+          )}
           {workspaces.length === 0 ? (
             <div className="panel stack">
               <span className="section-kicker">GETTING STARTED</span>

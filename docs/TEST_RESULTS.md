@@ -1,18 +1,16 @@
 # Test Results
 
-## 2026-11-28 — Phase 2 + calendar
+## 2026-11-28 — AbhiOS 1.0 (Phases 0–10)
 
 ### Backend (`./gradlew test`)
 
 | Suite | Result |
 |-------|--------|
-| `AbhiosBackendApplicationTests` | Pass |
-| `WorkspaceIsolationIT` (2) | Pass |
-| `GoalosIT` | Pass |
-| `CalendarIT` | Pass — isolation + overlap capacity |
+| Full Gradle test suite (incl. `CommercialIT`, isolation, hardening) | Pass |
 
 ### Frontend
 
 | Check | Result |
 |-------|--------|
 | `npm run build` | Pass |
+| `npm run test:e2e` (Playwright + axe auth smoke, 3 tests) | Pass |

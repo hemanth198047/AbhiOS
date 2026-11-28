@@ -18,4 +18,12 @@ test.describe("AbhiOS UI QA smoke", () => {
     await page.goto("/auth");
     await expect(page.getByRole("button", { name: "Sign in" })).toBeVisible();
   });
+
+  test("auth create-account mode is available for first visit", async ({ page }) => {
+    await page.addInitScript(() => {
+      localStorage.clear();
+    });
+    await page.goto("/auth");
+    await expect(page.getByRole("button", { name: "Create account" })).toBeVisible();
+  });
 });

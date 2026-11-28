@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.0.0 — 2026-11-28
+
+- Phase 10 commercial foundations: FREE/PRO/PREMIUM entitlements (local billing adapter)
+- Workspace invites, organization tenants, onboarding checklist
+- Account-wide export and account deletion/anonymization
+- Google/Outlook OAuth calendar sync; dark theme toggle
+- Docker Compose multi-user packaging; product marked complete
+
 ## 0.10.0 — 2026-11-28
 
 - Scoped workspace AI memory (CRUD + assist retrieval; exclude/expire supported)

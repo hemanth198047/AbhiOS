@@ -1,32 +1,37 @@
 # Development Status
 
-Updated: 2026-11-28 14:20 IST (Asia/Kolkata)
+Updated: 2026-11-28 16:45 IST (Asia/Kolkata)
 
 ## Phase
 
-**Phase 0–6 foundation complete** (deterministic local AI default)
+**AbhiOS 1.0 complete** (Phases 0–10)
 
 ## Completed
 
-- Phases 1–5 vertical slices
-- Search + export v2
-- AI provider abstraction with unpaid deterministic insights
+- Phases 0–5 vertical product surface
+- Phase 6 AI + scoped memory
+- Phase 7 life areas depth
+- Phase 8 ICS / feed / OAuth connectors
+- Phase 9 hardening + Playwright/axe
+- Phase 10 commercial foundations (plans, invites, tenants, onboarding, account lifecycle, Docker packaging)
 
-## Next
+## Next (optional, not blocking)
 
-- Phase 7 life stubs or optional LLM providers on request
+- Real PSP `BillingProvider` when payment is requested
+- Broader authenticated e2e coverage
+- Richer calendar grid UI
 
 ## Feature status
 
 | Feature | Status |
 |---------|--------|
 | Core + GoalOS + calendar + growth + pro + knowledge | Tested |
-| Unified search + export v2 | Tested |
-| Deterministic local AI insights | Tested |
-| Paid / remote LLM providers | Not started (by design) |
+| Free AI + scoped memory | Tested |
+| Life areas + integrations | Tested |
+| Plans / invites / tenants / export-delete | Tested (`CommercialIT`) |
+| Paid remote LLM providers | Not started (by design) |
+| Card payments | Local billing adapter only |
 
 ## Known issues
 
-- Cloud agent VM has no Docker — Postgres path untested here
-- Windows scripts marked for host verification
-- Default JWT secret is for local/dev only
+See `docs/KNOWN_ISSUES.md`.
