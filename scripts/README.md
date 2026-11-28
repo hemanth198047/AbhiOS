@@ -61,13 +61,35 @@ Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
 ./scripts/start.sh --wait       # wait for health before returning
 ```
 
+## Backup / restore (local H2)
+
+Stop AbhiOS first for a consistent snapshot:
+
+```bash
+./scripts/stop.sh
+./scripts/backup.sh
+./scripts/restore.sh .abhios/backups/abhios-<timestamp>
+./scripts/start.sh --wait
+```
+
+Windows:
+
+```powershell
+.\scripts\windows\stop.ps1
+.\scripts\windows\backup.ps1
+.\scripts\windows\restore.ps1 .abhios\backups\abhios-<timestamp>
+.\scripts\windows\start.ps1 -Wait
+```
+
 ## URLs
 
 - App: http://localhost:5173  
 - API: http://localhost:8080  
 - Health: http://localhost:8080/actuator/health  
+- Info: http://localhost:8080/actuator/info  
 - Pomodoro (companion window): http://localhost:5173/pomodoro  
-- Logs: `.abhios/logs/`
+- Logs: `.abhios/logs/`  
+- Backups: `.abhios/backups/`
 
 ### Pomodoro companion
 

@@ -37,15 +37,14 @@ Requirements: **Java 21**, **Node.js 22+**. PostgreSQL/Docker optional.
 
 Default DB is **H2** under `backend/data` (no Docker).
 
-## What works now (Phase 1 vertical slice)
+## What works now (through Phase 9)
 
-- Register / login (JWT)
-- Configurable workspaces with membership isolation
-- Inbox capture with deterministic NLP (no paid AI)
-- Projects & tasks
-- Today view (due / overdue / inbox count)
-- Workspace-scoped search
-- JSON workspace export
+- Register / login (JWT) with auth rate limiting
+- Workspaces with membership isolation
+- Inbox, projects, tasks, Today, goals, calendar, habits, journal, growth, pro, notes, learning, life areas
+- Free AI (deterministic + optional Ollama); ICS calendar import/export
+- JSON workspace export; local H2 backup/restore scripts
+- Security headers + actuator health/info
 
 ## Documentation
 
@@ -54,6 +53,8 @@ Default DB is **H2** under `backend/data` (no Docker).
 | `AGENTS.md` | Canonical agent/dev rules |
 | `CLAUDE.md` | Claude pointer |
 | `docs/SESSION_HANDOFF.md` | Resume here |
+| `docs/HARDENING.md` | Phase 9 hardening checklist |
+| `docs/RELEASE.md` | Build / backup / env packaging |
 | `docs/ARCHITECTURE.md` | System design |
 | `MASTER_PRODUCT_PROMPT.md` | Full product authority |
 

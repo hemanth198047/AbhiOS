@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.9.0 — 2026-11-28
+
+- Phase 9 hardening: security headers, auth rate limiting, request size bounds
+- Actuator health probes + `/actuator/info` product metadata
+- Local backup/restore scripts for H2 data (bash + Windows)
+- Accessibility: prefers-reduced-motion; auth errors announced to assistive tech
+- Docs: HARDENING.md, RELEASE.md
+
 ## 0.8.1 — 2026-11-28
 
 - Fix Settings/AI “Unexpected server error” when Flyway V11/V12 pending (restart applies migrations)

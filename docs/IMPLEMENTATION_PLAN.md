@@ -29,6 +29,15 @@
 - [x] Settings → Integrations enable/disable; disable does not break core calendar
 - [ ] OAuth calendar providers (Google/Outlook) when requested
 
+## Phase 9 — Product hardening
+
+- [x] Security response headers + auth rate limiting
+- [x] Request size bounds; actuator health/info
+- [x] Backup / restore scripts (H2 local data)
+- [x] Accessibility polish (reduced-motion, auth alerts)
+- [x] HardeningIT + RELEASE / HARDENING docs
+- [ ] Broader UI QA automation (axe/Playwright) when requested
+
 ## Immediate next
 
-- Phase 9 hardening, Phase 7 depth, scoped AI memory, or OAuth calendars when requested
+- Phase 7 depth, scoped AI memory, OAuth calendars, or Phase 10 **only when authorized**

@@ -1,10 +1,28 @@
-# Backup H2 file database directory
+# Backup AbhiOS local H2 data (stop AbhiOS first for a consistent snapshot).
 $ErrorActionPreference = "Stop"
-$root = Resolve-Path "$PSScriptRoot\..\.."
-$src = Join-Path $root "backend\data"
-$destRoot = Join-Path $root "backups"
-New-Item -ItemType Directory -Force -Path $destRoot | Out-Null
-$stamp = Get-Date -Format "yyyyMMdd-HHmmss"
-$dest = Join-Path $destRoot "abhios-$stamp"
-Copy-Item -Recurse -Force $src $dest
-Write-Host "Backup written to $dest"
+$Root = (Resolve-Path (Join-Path $PSScriptRoot "..\..")).Path
+$DataDir = Join-Path $Root "backend\data"
+$BackupRoot = if ($env:ABHIOS_BACKUP_DIR) { $env:ABHIOS_BACKUP_DIR } else { Join-Path $Root ".abhios\backups" }
+$Stamp = (Get-Date).ToUniversalTime().ToString("yyyyMMddTHHmmssZ")
+$Dest = Join-Path $BackupRoot "abhios-$Stamp"
+$DestData = Join-Path $Dest "data"
+
+New-Item -ItemType Directory -Force -Path $DestData | Out-Null
+if (-not (Test-Path $DataDir)) {
+  Write-Host "[abhios] No data directory at $DataDir — nothing to back up."
+  exit 0
+}
+
+$PidFile = Join-Path $Root ".abhios\run\backend.pid"
+if (Test-Path $PidFile) {
+  Write-Host "[abhios] WARNING: backend pid file present. Prefer stop.ps1 before backup."
+}
+
+Copy-Item -Path (Join-Path $DataDir "*") -Destination $DestData -Recurse -Force
+@"
+createdAt=$Stamp
+source=$DataDir
+"@ | Set-Content -Path (Join-Path $Dest "MANIFEST.txt") -Encoding UTF8
+
+Write-Host "[abhios] Backup written to $Dest"
+Write-Output $Dest

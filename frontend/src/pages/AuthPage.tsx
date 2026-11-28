@@ -82,7 +82,11 @@ export function AuthPage() {
             minLength={8}
           />
         </label>
-        {error && <p className="error">{error}</p>}
+        {error && (
+          <p className="error" role="alert" aria-live="assertive">
+            {error}
+          </p>
+        )}
         <div className="row">
           <button className="btn" type="submit" disabled={busy}>
             {busy ? "Working…" : mode === "register" ? "Create account" : "Sign in"}

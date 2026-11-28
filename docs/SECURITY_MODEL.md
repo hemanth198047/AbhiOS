@@ -13,12 +13,21 @@
 - Passwords hashed with BCrypt.
 - Stateless JWT (Bearer) for API access.
 - JWT secret from env `ABHIOS_JWT_SECRET` (dev default documented, not for production).
+- Per-IP rate limit on `/api/v1/auth/**` (`ABHIOS_AUTH_RATE_LIMIT_*`).
 
 ## Authorization
 
 - Authenticated user required for all `/api/v1/**` except `/api/v1/auth/**` and health.
 - Workspace operations require membership (`OWNER` or `MEMBER`).
 - Cross-workspace queries forbidden unless explicitly allowed unified endpoints with membership intersection.
+
+## Transport / browser hardening (API)
+
+- `X-Content-Type-Options: nosniff`
+- `X-Frame-Options: DENY`
+- `Referrer-Policy: no-referrer`
+- Restrictive API `Content-Security-Policy`
+- Multipart/request body size caps (2MB)
 
 ## Data classification (initial)
 
