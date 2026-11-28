@@ -38,7 +38,45 @@ export function TodayPage() {
             <span className="pill">Inbox {data.openInboxCount}</span>
             <span className="pill warn">Due today {data.dueToday.length}</span>
             <span className="pill danger">Overdue {data.overdue.length}</span>
+            <span className="pill">Goals needing attention {data.goalsNeedingAttention.length}</span>
           </div>
+
+          <section className="panel stack">
+            <h2>Top priorities</h2>
+            {data.topPriorities.length === 0 ? (
+              <div className="empty">No open tasks to score yet.</div>
+            ) : (
+              <div className="list">
+                {data.topPriorities.map((item) => (
+                  <div className="list-item" key={item.task.id}>
+                    <div>
+                      <strong>{item.task.title}</strong>
+                      <p className="muted">{item.reasons.slice(0, 2).join(" · ")}</p>
+                    </div>
+                    <span className="pill">{Math.round(item.score)}</span>
+                  </div>
+                ))}
+              </div>
+            )}
+          </section>
+
+          <section className="panel stack">
+            <h2>Goals needing attention</h2>
+            {data.goalsNeedingAttention.length === 0 ? (
+              <div className="empty">Active goals look supported.</div>
+            ) : (
+              <div className="list">
+                {data.goalsNeedingAttention.map((item) => (
+                  <div className="list-item" key={item.goal.id}>
+                    <div>
+                      <strong>{item.goal.title}</strong>
+                      <p className="muted">{item.reason}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </section>
 
           <section className="panel stack">
             <h2>Overdue</h2>

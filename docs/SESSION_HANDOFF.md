@@ -1,44 +1,38 @@
 # SESSION HANDOFF
 
-**Updated:** 2026-11-28 12:50 IST (Asia/Kolkata)  
-**Phase:** 0 done → 1 vertical slice smoke-verified; Phase 2 not started  
-**Branch:** `main` (owner preference: push directly to `main`; no PRs)
+**Updated:** 2026-11-28 13:00 IST (Asia/Kolkata)  
+**Phase:** Phase 2 GoalOS foundation implemented  
+**Branch:** `main` (push directly; no PRs)
 
 ## Exact next action
 
-1. Resume **Phase 2 GoalOS**: life domains, goals, KRs, milestones, goal–task links, prioritization.
-2. (Optional) calendar basics for daily usability.
+1. Calendar / time-blocking basics (Phase 2 remainder / Phase 1 gap).
+2. Capacity warning on Today when overcommitted.
+3. Then Phase 3 habits/journaling OR deepen goal progress charts.
 
-## Done this session
+## Done
 
-- Agent docs + Cursor rules + Phase 0 research/architecture/security docs
-- Spring Boot modular monolith + Flyway + JWT + H2/Postgres profiles
-- Migrated backend build Maven → Gradle, then **Kotlin DSL → Groovy DSL**
-- React SPA: Auth, Today, Inbox, Tasks, Projects, Search, Settings/Export
-- Isolation + inbox classification tests
-- Windows scripts, docker-compose, README
+- Phase 0 docs + agent rules
+- Phase 1 vertical slice (auth, workspaces, inbox, tasks, projects, today, search, export)
+- Maven → Gradle Groovy
+- **Phase 2:** life domains, goals, KRs, milestones, goal–task links, explainable prioritization, Today attention, daily/weekly reviews UI
+- Tests: WorkspaceIsolationIT + GoalosIT green
 
 ## Key paths
 
-- Backend: `backend/src/main/java/com/abhios/`
-- Frontend: `frontend/src/`
-- Migrations: `backend/src/main/resources/db/migration/`
-- Rules: `AGENTS.md`, `.cursor/rules/`
-
-## Decisions
-
-- Stack: Java 21 / Spring Boot 4 / React+Vite / H2 default / Postgres optional (ADR 0001/0002)
-- AI deferred; deterministic inbox classifier only
-- AGPL OSS = inspiration only
+- Goals backend: `backend/src/main/java/com/abhios/domain/goal/`, `.../lifedomain/`, `api/goal/`
+- Goals UI: `frontend/src/pages/GoalsPage.tsx`, `ReviewsPage.tsx`
+- Migration: `V2__goals_and_alignment.sql`
 
 ## Tests
 
-`cd backend && ./gradlew test` — isolation + context load  
-`cd frontend && npm run build` — typecheck/bundle
+```bash
+cd backend && ./gradlew test
+cd frontend && npm run build
+```
 
 ## Do not
 
-- Hardcode Wissen/Morgan/Personal as product identity
+- Hardcode Personal/Wissen/Morgan
 - Couple to other owner apps
 - Add paid AI by default
-- Rewrite the monolith into microservices

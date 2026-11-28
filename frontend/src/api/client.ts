@@ -52,9 +52,73 @@ export type InboxItem = {
   createdAt: string;
 };
 
+export type LifeDomain = {
+  id: string;
+  workspaceId: string;
+  name: string;
+  description?: string | null;
+  importanceWeight: number;
+  sortOrder: number;
+};
+
+export type Goal = {
+  id: string;
+  workspaceId: string;
+  lifeDomainId?: string | null;
+  title: string;
+  statement?: string | null;
+  motivation?: string | null;
+  category: string;
+  status: string;
+  measurementType: string;
+  baselineValue?: number | null;
+  targetValue?: number | null;
+  currentValue?: number | null;
+  unit?: string | null;
+  startAt?: string | null;
+  targetAt?: string | null;
+  linkedTaskCount: number;
+  updatedAt: string;
+};
+
+export type KeyResult = {
+  id: string;
+  workspaceId: string;
+  goalId: string;
+  title: string;
+  targetValue?: number | null;
+  currentValue?: number | null;
+  unit?: string | null;
+  status: string;
+};
+
+export type Milestone = {
+  id: string;
+  workspaceId: string;
+  goalId: string;
+  title: string;
+  dueAt?: string | null;
+  completedAt?: string | null;
+  status: string;
+};
+
+export type PriorityItem = {
+  task: Task;
+  score: number;
+  reasons: string[];
+  linkedGoalIds: string[];
+};
+
+export type GoalAttentionItem = {
+  goal: Goal;
+  reason: string;
+};
+
 export type TodayResponse = {
   dueToday: Task[];
   overdue: Task[];
+  topPriorities: PriorityItem[];
+  goalsNeedingAttention: GoalAttentionItem[];
   openInboxCount: number;
 };
 
@@ -139,4 +203,60 @@ export const api = {
     request<Task[]>(`/search?workspaceId=${encodeURIComponent(workspaceId)}&q=${encodeURIComponent(q)}`, {}, token),
   exportWorkspace: (token: string, workspaceId: string) =>
     request<Record<string, unknown>>(`/workspaces/${workspaceId}/export`, {}, token),
+  listLifeDomains: (token: string, workspaceId: string) =>
+    request<LifeDomain[]>(`/workspaces/${workspaceId}/life-domains`, {}, token),
+  seedLifeDomains: (token: string, workspaceId: string) =>
+    request<LifeDomain[]>(`/workspaces/${workspaceId}/life-domains/seed-defaults`, { method: "POST" }, token),
+  listGoals: (token: string, workspaceId: string) =>
+    request<Goal[]>(`/workspaces/${workspaceId}/goals`, {}, token),
+  createGoal: (
+    token: string,
+    workspaceId: string,
+    body: {
+      title: string;
+      category?: string;
+      lifeDomainId?: string | null;
+      measurementType?: string;
+      statement?: string;
+      motivation?: string;
+    },
+  ) => request<Goal>(`/workspaces/${workspaceId}/goals`, { method: "POST", body: JSON.stringify(body) }, token),
+  listKeyResults: (token: string, workspaceId: string, goalId: string) =>
+    request<KeyResult[]>(`/workspaces/${workspaceId}/goals/${goalId}/key-results`, {}, token),
+  createKeyResult: (
+    token: string,
+    workspaceId: string,
+    goalId: string,
+    body: { title: string; targetValue?: number; currentValue?: number; unit?: string },
+  ) =>
+    request<KeyResult>(
+      `/workspaces/${workspaceId}/goals/${goalId}/key-results`,
+      { method: "POST", body: JSON.stringify(body) },
+      token,
+    ),
+  listMilestones: (token: string, workspaceId: string, goalId: string) =>
+    request<Milestone[]>(`/workspaces/${workspaceId}/goals/${goalId}/milestones`, {}, token),
+  createMilestone: (token: string, workspaceId: string, goalId: string, body: { title: string; dueAt?: string }) =>
+    request<Milestone>(
+      `/workspaces/${workspaceId}/goals/${goalId}/milestones`,
+      { method: "POST", body: JSON.stringify(body) },
+      token,
+    ),
+  linkGoalTask: (token: string, workspaceId: string, goalId: string, taskId: string) =>
+    request<{ id: string; goalId: string; taskId: string }>(
+      `/workspaces/${workspaceId}/goals/${goalId}/tasks`,
+      { method: "POST", body: JSON.stringify({ taskId }) },
+      token,
+    ),
+  priorities: (token: string, workspaceId: string) =>
+    request<PriorityItem[]>(`/workspaces/${workspaceId}/priorities`, {}, token),
+  dailyReview: (token: string, workspaceIds?: string[]) => {
+    const q =
+      workspaceIds && workspaceIds.length
+        ? `?${workspaceIds.map((id) => `workspaceIds=${encodeURIComponent(id)}`).join("&")}`
+        : "";
+    return request<Record<string, unknown>>(`/reviews/daily${q}`, {}, token);
+  },
+  weeklyReview: (token: string, workspaceId: string) =>
+    request<Record<string, unknown>>(`/reviews/weekly?workspaceId=${encodeURIComponent(workspaceId)}`, {}, token),
 };

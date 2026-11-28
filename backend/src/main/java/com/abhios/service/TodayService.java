@@ -1,5 +1,6 @@
 package com.abhios.service;
 
+import com.abhios.api.dto.GoalDtos;
 import com.abhios.api.dto.TodayDtos;
 import com.abhios.domain.inbox.InboxItemRepository;
 import com.abhios.domain.inbox.InboxStatus;
@@ -7,6 +8,7 @@ import com.abhios.domain.task.TaskRepository;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
@@ -21,16 +23,19 @@ public class TodayService {
     private final InboxItemRepository inboxItemRepository;
     private final WorkspaceAccessService workspaceAccessService;
     private final TaskService taskService;
+    private final PrioritizationService prioritizationService;
 
     public TodayService(
             TaskRepository taskRepository,
             InboxItemRepository inboxItemRepository,
             WorkspaceAccessService workspaceAccessService,
-            TaskService taskService) {
+            TaskService taskService,
+            PrioritizationService prioritizationService) {
         this.taskRepository = taskRepository;
         this.inboxItemRepository = inboxItemRepository;
         this.workspaceAccessService = workspaceAccessService;
         this.taskService = taskService;
+        this.prioritizationService = prioritizationService;
     }
 
     @Transactional(readOnly = true)
@@ -42,8 +47,9 @@ public class TodayService {
         } else {
             selected = workspaceIds.stream().filter(allowed::contains).toList();
         }
+        long inbox = inboxItemRepository.countByUserIdAndStatus(userId, InboxStatus.OPEN);
         if (selected.isEmpty()) {
-            return new TodayDtos.TodayResponse(List.of(), List.of(), inboxItemRepository.countByUserIdAndStatus(userId, InboxStatus.OPEN));
+            return new TodayDtos.TodayResponse(List.of(), List.of(), List.of(), List.of(), inbox);
         }
 
         LocalDate today = LocalDate.now(ZONE);
@@ -57,7 +63,17 @@ public class TodayService {
         var overdue = taskRepository.findOverdue(selected, now).stream()
                 .map(taskService::toResponse)
                 .toList();
-        long inbox = inboxItemRepository.countByUserIdAndStatus(userId, InboxStatus.OPEN);
-        return new TodayDtos.TodayResponse(dueToday, overdue, inbox);
+
+        List<GoalDtos.PriorityItem> top = new ArrayList<>();
+        for (UUID workspaceId : selected) {
+            top.addAll(prioritizationService.prioritize(userId, workspaceId));
+        }
+        top.sort((a, b) -> Double.compare(b.score(), a.score()));
+        if (top.size() > 5) {
+            top = top.subList(0, 5);
+        }
+
+        var goalsAttention = prioritizationService.goalsNeedingAttention(userId, selected);
+        return new TodayDtos.TodayResponse(dueToday, overdue, top, goalsAttention, inbox);
     }
 }

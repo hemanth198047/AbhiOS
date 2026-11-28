@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.0 — 2026-11-28
+
+- Phase 2 GoalOS: life domains, goals, KRs, milestones, goal–task links
+- Deterministic prioritization engine with explainable scores
+- Today priorities + goals needing attention; daily/weekly reviews UI
+
 ## 0.1.2 — 2026-11-28
 
 - Gradle build switched from Kotlin DSL to Groovy (`build.gradle`)

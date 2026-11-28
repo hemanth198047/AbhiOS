@@ -9,26 +9,26 @@
 - [x] ADR stack selection
 - [ ] First vertical slice runnable
 
-## Phase 1 vertical slice (current)
+## Phase 1 vertical slice
 
-Usable local personal OS:
+- [x] Auth, workspaces, inbox, tasks, projects, today, search, export, isolation tests
 
-1. Register / login
-2. Create workspaces (examples only — not hardcoded product identity)
-3. Capture inbox items
-4. Create projects & tasks with workspace isolation
-5. Today view (due/overdue/inbox count)
-6. Basic keyword search (workspace-scoped)
-7. JSON export of workspace data
-8. Isolation tests
+## Phase 2 — Goals & intelligent execution
 
-## Immediate next after slice
+- [x] Life domains (seedable defaults)
+- [x] Goals / key results / milestones
+- [x] Goal–task links
+- [x] Explainable prioritization
+- [x] Today: top priorities + goals needing attention
+- [x] Daily / weekly review endpoints + UI
+- [ ] Calendar / time blocking
+- [ ] Capacity warnings
 
-- Projects UI polish + kanban later
-- Calendar basics
-- Backup/restore scripts verification on Windows
-- GoalOS foundation (Phase 2)
+## Immediate next
+
+- Calendar basics + capacity warning
+- Then Phase 3 habits/journaling
 
 ## Deferred
 
-Phases 2–10 per `MASTER_PRODUCT_PROMPT.md` §66. AI Phase 6 after core usability.
+Phases 3–10 per `MASTER_PRODUCT_PROMPT.md` §66. AI Phase 6 after core usability.

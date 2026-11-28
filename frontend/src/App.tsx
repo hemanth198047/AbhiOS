@@ -3,8 +3,10 @@ import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { api } from "./api/client";
 import { AppShell } from "./components/AppShell";
 import { AuthPage } from "./pages/AuthPage";
+import { GoalsPage } from "./pages/GoalsPage";
 import { InboxPage } from "./pages/InboxPage";
 import { ProjectsPage } from "./pages/ProjectsPage";
+import { ReviewsPage } from "./pages/ReviewsPage";
 import { SearchPage } from "./pages/SearchPage";
 import { SettingsPage } from "./pages/SettingsPage";
 import { TasksPage } from "./pages/TasksPage";
@@ -37,6 +39,8 @@ export default function App() {
           <Route path="inbox" element={<InboxPage />} />
           <Route path="tasks" element={<TasksPage />} />
           <Route path="projects" element={<ProjectsPage />} />
+          <Route path="goals" element={<GoalsPage />} />
+          <Route path="reviews" element={<ReviewsPage />} />
           <Route path="search" element={<SearchPage />} />
           <Route path="settings" element={<SettingsPage />} />
         </Route>

@@ -4,37 +4,30 @@ Updated: 2026-11-28 (Asia/Kolkata)
 
 ## Phase
 
-Phase 0 complete → Phase 1 vertical slice **smoke-verified locally**
+Phase 0–1 complete; **Phase 2 GoalOS foundation tested**
 
 ## Completed
 
-- Greenfield inspection
-- AGENTS.md, CLAUDE.md, `.cursor/rules/*`
-- Architecture, security, research, OSS inventory, ADRs
-- Spring Boot 4 backend (auth, workspaces, projects, tasks, inbox, today, search, export)
-- React/Vite UI for the same slice
-- Workspace isolation API tests
-- Windows scripts + docker-compose (Postgres optional)
+- Greenfield inspection, agent docs, architecture/research
+- Phase 1 vertical slice + Gradle Groovy
+- Phase 2: life domains, goals, KRs, milestones, links, prioritization, reviews
 
 ## In progress / next
 
-- Visual QA / accessibility polish
-- Calendar basics
-- Backup/restore end-to-end verification on Windows host
-- GoalOS foundation (Phase 2)
+- Calendar / time blocking
+- Capacity warnings
+- Phase 3 habits/journaling
 
-## Feature status (Phase 1)
+## Feature status
 
 | Feature | Status |
 |---------|--------|
-| Auth | Tested (API) |
-| Workspaces + isolation | Tested |
-| Inbox capture/classify | Tested |
-| Tasks/Projects | Implemented; API covered via isolation flow |
-| Today | Implemented |
-| Search | Implemented |
-| Export JSON | Implemented |
-| UI | Implemented; browser QA pending |
+| Auth / workspaces / isolation | Tested |
+| Inbox / tasks / projects | Tested |
+| Goals / KRs / milestones / links | Tested |
+| Prioritization + Today attention | Tested |
+| Daily/weekly reviews | Tested |
+| Calendar | Not started |
 
 ## Known issues
 
