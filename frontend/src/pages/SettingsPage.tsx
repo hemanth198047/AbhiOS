@@ -12,12 +12,18 @@ export function SettingsPage() {
   const [color, setColor] = useState(EXAMPLE_COLORS[0]);
   const [error, setError] = useState<string | null>(null);
   const [exportPreview, setExportPreview] = useState<string | null>(null);
+  const [templates, setTemplates] = useState<{ key: string; name: string; description: string }[]>([]);
+  const [templateMsg, setTemplateMsg] = useState<string | null>(null);
 
   useEffect(() => {
     api
       .listWorkspaces(token)
       .then(setWorkspaces)
       .catch((err) => setError(err instanceof Error ? err.message : "Failed to load workspaces"));
+    api
+      .listWorkspaceTemplates(token)
+      .then(setTemplates)
+      .catch(() => undefined);
   }, [token, setWorkspaces]);
 
   async function onCreate(e: FormEvent) {
@@ -72,6 +78,39 @@ export function SettingsPage() {
           Create workspace
         </button>
       </form>
+
+      <section className="panel stack">
+        <h2>Professional templates</h2>
+        <p className="muted">Apply a configurable profile to the active workspace (idempotent seed).</p>
+        <div className="list">
+          {templates.map((t) => (
+            <div className="list-item" key={t.key}>
+              <div>
+                <strong>{t.name}</strong>
+                <p className="muted">{t.description}</p>
+              </div>
+              <button
+                className="btn ghost"
+                type="button"
+                disabled={!activeWorkspaceId}
+                onClick={async () => {
+                  if (!activeWorkspaceId) return;
+                  try {
+                    await api.applyWorkspaceTemplate(token, activeWorkspaceId, t.key);
+                    setTemplateMsg(`Applied ${t.name}`);
+                    setError(null);
+                  } catch (err) {
+                    setError(err instanceof Error ? err.message : "Template apply failed");
+                  }
+                }}
+              >
+                Apply
+              </button>
+            </div>
+          ))}
+        </div>
+        {templateMsg && <p className="muted">{templateMsg}</p>}
+      </section>
 
       <section className="panel stack">
         <h2>Your workspaces</h2>

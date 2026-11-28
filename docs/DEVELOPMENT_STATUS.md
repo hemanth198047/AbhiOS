@@ -1,34 +1,29 @@
 # Development Status
 
-Updated: 2026-11-28 13:25 IST (Asia/Kolkata)
+Updated: 2026-11-28 13:35 IST (Asia/Kolkata)
 
 ## Phase
 
-Phase 0–3 complete; **Phase 4 professional slice tested** (meetings + architect template remain)
+Phase 0–4 complete vertical slices; **Phase 5 knowledge next**
 
 ## Completed
 
-- Phase 1–2 core OS + GoalOS + calendar/capacity
-- Phase 3 growth: habits, journal, values, reflections, Wheel of Life
-- Phase 4: stakeholders, commitments, decisions, risks, achievements; overdue commitments on Today
+- Phase 1–3 core + GoalOS + growth
+- Phase 4 professional: stakeholders, commitments, decisions, risks, achievements, meetings, workspace templates
 
 ## In progress / next
 
-- Meetings intelligence
-- Principal Architect configurable template
+- Phase 5 notes / second brain
 
 ## Feature status
 
 | Feature | Status |
 |---------|--------|
-| Auth / workspaces / isolation | Tested |
-| Inbox / tasks / projects | Tested |
-| Goals / prioritization / reviews | Tested |
-| Calendar + capacity | Tested |
-| Habits / journal / values / wheel | Tested |
-| Stakeholders / commitments / decisions | Tested |
-| Risks / achievements | Tested |
-| Meetings / architect template | Not started |
+| Core OS + GoalOS + calendar | Tested |
+| Growth (habits/journal/values/wheel) | Tested |
+| Professional (commitments/decisions/risks/meetings) | Tested |
+| Workspace templates | Tested |
+| Notes / knowledge | Not started |
 
 ## Known issues
 

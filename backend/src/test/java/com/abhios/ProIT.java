@@ -150,6 +150,46 @@ class ProIT {
         mockMvc.perform(get("/api/v1/today").header("Authorization", "Bearer " + tokenA))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.overdueCommitments[0].promiseText").value("Send weekly status"));
+
+        MvcResult meetingResult = mockMvc.perform(post("/api/v1/workspaces/" + wsA + "/meetings")
+                        .header("Authorization", "Bearer " + tokenA)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of(
+                                "title", "Architecture sync",
+                                "objectives", "Align on event bus rollout",
+                                "agenda", "1) Status 2) Risks 3) Next steps",
+                                "participants", java.util.List.of(
+                                        Map.of("displayName", "VP Engineering", "roleInMeeting", "Sponsor"))))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.participants.length()").value(1))
+                .andReturn();
+        String meetingId =
+                objectMapper.readTree(meetingResult.getResponse().getContentAsString()).get("id").asText();
+
+        mockMvc.perform(post("/api/v1/workspaces/" + wsA + "/meetings/" + meetingId + "/actions")
+                        .header("Authorization", "Bearer " + tokenA)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of(
+                                "description", "Publish rollout checklist",
+                                "ownerName", "Pro A",
+                                "dueAt", LocalDate.now().plusDays(3).toString(),
+                                "promoteToCommitment", true))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.linkedCommitmentId").isNotEmpty());
+
+        mockMvc.perform(get("/api/v1/workspaces/" + wsA + "/meetings").header("Authorization", "Bearer " + tokenB))
+                .andExpect(status().isForbidden());
+
+        mockMvc.perform(get("/api/v1/workspace-templates").header("Authorization", "Bearer " + tokenA))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].key").value("principal-architect"));
+
+        mockMvc.perform(post("/api/v1/workspaces/" + wsB + "/templates/principal-architect")
+                        .header("Authorization", "Bearer " + tokenB))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.templateKey").value("principal-architect"))
+                .andExpect(jsonPath("$.values.length()").value(3))
+                .andExpect(jsonPath("$.risks.length()").value(2));
     }
 
     private String register(String email, String name) throws Exception {

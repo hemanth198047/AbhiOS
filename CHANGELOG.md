@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.1 — 2026-11-28
+
+- Meetings with agenda, participants, and actions that can promote to commitments
+- Configurable workspace templates: Principal Architect and General professional
+
 ## 0.4.0 — 2026-11-28
 
 - Professional workspace slice: stakeholders, commitment register, ADR-style decisions

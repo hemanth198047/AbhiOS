@@ -95,6 +95,11 @@ public class Workspace {
         this.updatedAt = now;
     }
 
+    public void updateDescription(String description) {
+        this.description = description;
+        this.updatedAt = Instant.now();
+    }
+
     public void archive(Instant now) {
         this.archived = true;
         this.updatedAt = now;

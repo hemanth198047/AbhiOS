@@ -269,6 +269,39 @@ export type Achievement = {
   linkedGoalId?: string | null;
 };
 
+export type MeetingParticipant = {
+  id: string;
+  stakeholderId?: string | null;
+  displayName: string;
+  roleInMeeting?: string | null;
+};
+
+export type MeetingAction = {
+  id: string;
+  meetingId: string;
+  description: string;
+  ownerName?: string | null;
+  dueAt?: string | null;
+  status: string;
+  linkedCommitmentId?: string | null;
+  linkedTaskId?: string | null;
+};
+
+export type Meeting = {
+  id: string;
+  workspaceId: string;
+  title: string;
+  objectives?: string | null;
+  agenda?: string | null;
+  notes?: string | null;
+  locationOrLink?: string | null;
+  startsAt?: string | null;
+  endsAt?: string | null;
+  status: string;
+  participants: MeetingParticipant[];
+  actions: MeetingAction[];
+};
+
 export type TodayResponse = {
   dueToday: Task[];
   overdue: Task[];
@@ -611,6 +644,43 @@ export const api = {
     request<Achievement>(
       `/workspaces/${workspaceId}/achievements`,
       { method: "POST", body: JSON.stringify(body) },
+      token,
+    ),
+  listMeetings: (token: string, workspaceId: string) =>
+    request<Meeting[]>(`/workspaces/${workspaceId}/meetings`, {}, token),
+  createMeeting: (
+    token: string,
+    workspaceId: string,
+    body: {
+      title: string;
+      objectives?: string;
+      agenda?: string;
+      notes?: string;
+      locationOrLink?: string;
+      startsAt?: string;
+      endsAt?: string;
+      status?: string;
+      participants?: { displayName: string; roleInMeeting?: string; stakeholderId?: string }[];
+    },
+  ) =>
+    request<Meeting>(`/workspaces/${workspaceId}/meetings`, { method: "POST", body: JSON.stringify(body) }, token),
+  addMeetingAction: (
+    token: string,
+    workspaceId: string,
+    meetingId: string,
+    body: { description: string; ownerName?: string; dueAt?: string; promoteToCommitment?: boolean },
+  ) =>
+    request<MeetingAction>(
+      `/workspaces/${workspaceId}/meetings/${meetingId}/actions`,
+      { method: "POST", body: JSON.stringify(body) },
+      token,
+    ),
+  listWorkspaceTemplates: (token: string) =>
+    request<{ key: string; name: string; description: string }[]>("/workspace-templates", {}, token),
+  applyWorkspaceTemplate: (token: string, workspaceId: string, templateKey: string) =>
+    request<Record<string, unknown>>(
+      `/workspaces/${workspaceId}/templates/${encodeURIComponent(templateKey)}`,
+      { method: "POST" },
       token,
     ),
 };

@@ -2,12 +2,16 @@ package com.abhios.api.dto;
 
 import com.abhios.domain.pro.CommitmentStatus;
 import com.abhios.domain.pro.DecisionStatus;
+import com.abhios.domain.pro.MeetingActionStatus;
+import com.abhios.domain.pro.MeetingStatus;
 import com.abhios.domain.pro.RiskImpact;
 import com.abhios.domain.pro.RiskLikelihood;
 import com.abhios.domain.pro.RiskStatus;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
+import java.time.Instant;
 import java.time.LocalDate;
+import java.util.List;
 import java.util.UUID;
 
 public final class ProDtos {
@@ -163,4 +167,67 @@ public final class ProDtos {
             String category,
             UUID linkedProjectId,
             UUID linkedGoalId) {}
+
+    public record ParticipantInput(
+            UUID stakeholderId, @NotBlank @Size(max = 200) String displayName, @Size(max = 120) String roleInMeeting) {}
+
+    public record CreateMeetingRequest(
+            @NotBlank @Size(max = 300) String title,
+            @Size(max = 4000) String objectives,
+            @Size(max = 8000) String agenda,
+            @Size(max = 8000) String notes,
+            @Size(max = 500) String locationOrLink,
+            Instant startsAt,
+            Instant endsAt,
+            MeetingStatus status,
+            UUID linkedCalendarEventId,
+            UUID linkedProjectId,
+            List<ParticipantInput> participants) {}
+
+    public record UpdateMeetingRequest(
+            @NotBlank @Size(max = 300) String title,
+            @Size(max = 4000) String objectives,
+            @Size(max = 8000) String agenda,
+            @Size(max = 8000) String notes,
+            @Size(max = 500) String locationOrLink,
+            Instant startsAt,
+            Instant endsAt,
+            MeetingStatus status,
+            UUID linkedCalendarEventId,
+            UUID linkedProjectId) {}
+
+    public record ParticipantResponse(
+            UUID id, UUID stakeholderId, String displayName, String roleInMeeting) {}
+
+    public record MeetingActionResponse(
+            UUID id,
+            UUID meetingId,
+            String description,
+            String ownerName,
+            LocalDate dueAt,
+            MeetingActionStatus status,
+            UUID linkedCommitmentId,
+            UUID linkedTaskId) {}
+
+    public record MeetingResponse(
+            UUID id,
+            UUID workspaceId,
+            String title,
+            String objectives,
+            String agenda,
+            String notes,
+            String locationOrLink,
+            Instant startsAt,
+            Instant endsAt,
+            MeetingStatus status,
+            UUID linkedCalendarEventId,
+            UUID linkedProjectId,
+            List<ParticipantResponse> participants,
+            List<MeetingActionResponse> actions) {}
+
+    public record CreateMeetingActionRequest(
+            @NotBlank @Size(max = 2000) String description,
+            @Size(max = 200) String ownerName,
+            LocalDate dueAt,
+            Boolean promoteToCommitment) {}
 }

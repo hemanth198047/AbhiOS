@@ -4,6 +4,7 @@ import {
   type Achievement,
   type Commitment,
   type Decision,
+  type Meeting,
   type Risk,
   type Stakeholder,
 } from "../api/client";
@@ -18,7 +19,12 @@ export function ProPage() {
   const [decisions, setDecisions] = useState<Decision[]>([]);
   const [risks, setRisks] = useState<Risk[]>([]);
   const [achievements, setAchievements] = useState<Achievement[]>([]);
+  const [meetings, setMeetings] = useState<Meeting[]>([]);
   const [stakeholderName, setStakeholderName] = useState("");
+  const [meetingTitle, setMeetingTitle] = useState("");
+  const [meetingAgenda, setMeetingAgenda] = useState("");
+  const [actionText, setActionText] = useState("");
+  const [actionMeetingId, setActionMeetingId] = useState("");
   const [promiseText, setPromiseText] = useState("");
   const [counterparty, setCounterparty] = useState("");
   const [dueAt, setDueAt] = useState("");
@@ -35,19 +41,22 @@ export function ProPage() {
 
   const refresh = useCallback(async () => {
     if (!activeWorkspaceId) return;
-    const [s, c, d, r, a] = await Promise.all([
+    const [s, c, d, r, a, m] = await Promise.all([
       api.listStakeholders(token, activeWorkspaceId),
       api.listCommitments(token, activeWorkspaceId),
       api.listDecisions(token, activeWorkspaceId),
       api.listRisks(token, activeWorkspaceId),
       api.listAchievements(token, activeWorkspaceId),
+      api.listMeetings(token, activeWorkspaceId),
     ]);
     setStakeholders(s);
     setCommitments(c);
     setDecisions(d);
     setRisks(r);
     setAchievements(a);
-  }, [token, activeWorkspaceId]);
+    setMeetings(m);
+    if (!actionMeetingId && m[0]) setActionMeetingId(m[0].id);
+  }, [token, activeWorkspaceId, actionMeetingId]);
 
   useEffect(() => {
     refresh().catch((err) => setError(err instanceof Error ? err.message : "Failed to load"));
@@ -244,6 +253,92 @@ export function ProPage() {
                 <strong>{d.title}</strong>
                 <p className="muted">{d.status}{d.decidedAt ? ` · ${d.decidedAt}` : ""}</p>
                 {d.rationale && <p>{d.rationale}</p>}
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section className="stack">
+        <h2>Meetings</h2>
+        <form
+          className="panel stack"
+          onSubmit={async (e) => {
+            e.preventDefault();
+            if (!activeWorkspaceId) return;
+            try {
+              await api.createMeeting(token, activeWorkspaceId, {
+                title: meetingTitle,
+                agenda: meetingAgenda,
+                participants: counterparty
+                  ? [{ displayName: counterparty, roleInMeeting: "Participant" }]
+                  : undefined,
+              });
+              setMeetingTitle("");
+              setMeetingAgenda("");
+              await refresh();
+            } catch (err) {
+              setError(err instanceof Error ? err.message : "Meeting create failed");
+            }
+          }}
+        >
+          <label className="field">
+            <span>Title</span>
+            <input value={meetingTitle} onChange={(e) => setMeetingTitle(e.target.value)} required />
+          </label>
+          <label className="field">
+            <span>Agenda</span>
+            <textarea value={meetingAgenda} onChange={(e) => setMeetingAgenda(e.target.value)} />
+          </label>
+          <button className="btn" type="submit">
+            Plan meeting
+          </button>
+        </form>
+        <form
+          className="panel row"
+          onSubmit={async (e) => {
+            e.preventDefault();
+            if (!activeWorkspaceId || !actionMeetingId) return;
+            try {
+              await api.addMeetingAction(token, activeWorkspaceId, actionMeetingId, {
+                description: actionText,
+                promoteToCommitment: true,
+              });
+              setActionText("");
+              await refresh();
+            } catch (err) {
+              setError(err instanceof Error ? err.message : "Action create failed");
+            }
+          }}
+        >
+          <label className="field">
+            <span>Meeting</span>
+            <select value={actionMeetingId} onChange={(e) => setActionMeetingId(e.target.value)}>
+              {meetings.map((m) => (
+                <option key={m.id} value={m.id}>
+                  {m.title}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="field" style={{ flex: 1 }}>
+            <span>Action → commitment</span>
+            <input value={actionText} onChange={(e) => setActionText(e.target.value)} required />
+          </label>
+          <button className="btn" type="submit" disabled={!actionMeetingId}>
+            Capture
+          </button>
+        </form>
+        <div className="list">
+          {meetings.length === 0 && <div className="empty">No meetings yet.</div>}
+          {meetings.map((m) => (
+            <div className="list-item" key={m.id}>
+              <div>
+                <strong>{m.title}</strong>
+                <p className="muted">
+                  {m.status} · {m.participants.length} participants · {m.actions.length} actions
+                </p>
+                {m.agenda && <p>{m.agenda}</p>}
               </div>
             </div>
           ))}

@@ -1,29 +1,8 @@
 # Implementation Plan
 
-## Phase 0 — Discovery & architecture
+## Phase 0–3
 
-- [x] Inspect repo (greenfield)
-- [x] Agent docs + Cursor rules
-- [x] Architecture + security docs
-- [x] Research matrix + OSS inventory (initial)
-- [x] ADR stack selection
-- [x] First vertical slice runnable
-
-## Phase 1 vertical slice
-
-- [x] Auth, workspaces, inbox, tasks, projects, today, search, export, isolation tests
-
-## Phase 2 — Goals & intelligent execution
-
-- [x] Life domains, goals, KRs, milestones, links, prioritization, reviews, calendar, capacity
-
-## Phase 3 — Personality & personal development
-
-- [x] Habits + daily logs
-- [x] Private journaling (AI-excluded default)
-- [x] Values / personal constitution
-- [x] Behavioral reflections
-- [x] Wheel of Life assessments
+- [x] Discovery, vertical slice, GoalOS, calendar/capacity, growth (habits/journal/values/wheel)
 
 ## Phase 4 — Professional excellence
 
@@ -32,14 +11,20 @@
 - [x] Decision journal (ADR-style)
 - [x] Risks
 - [x] Achievement journal
-- [ ] Meetings intelligence
-- [ ] Principal Architect template (configurable)
+- [x] Meetings intelligence (agenda, participants, actions → commitments)
+- [x] Principal Architect + general professional templates (configurable)
+
+## Phase 5 — Knowledge and learning (next)
+
+- [ ] Notes / second brain
+- [ ] Linked notes
+- [ ] Learning roadmaps / skills (later)
 
 ## Immediate next
 
-- Meetings (agenda / notes / actions → commitments)
-- Then Principal Architect template
+- Notes with hard workspace isolation
+- Then Phase 5 learning features
 
 ## Deferred
 
-Phases 5–10 per `MASTER_PRODUCT_PROMPT.md` §66. AI Phase 6 after core usability.
+Phases 6–10 per `MASTER_PRODUCT_PROMPT.md`. AI Phase 6 after core usability.

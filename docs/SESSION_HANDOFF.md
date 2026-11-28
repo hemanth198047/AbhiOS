@@ -1,19 +1,19 @@
 # SESSION HANDOFF
 
-**Updated:** 2026-11-28 13:25 IST (Asia/Kolkata)  
-**Phase:** Phase 4 professional excellence vertical slice landed  
+**Updated:** 2026-11-28 13:35 IST (Asia/Kolkata)  
+**Phase:** Phase 4 largely complete → Phase 5 knowledge next  
 **Branch:** `main` (push directly; no PRs)
 
 ## Exact next action
 
-1. Meetings intelligence (agenda, notes, action capture) linked to commitments.
-2. Principal Architect workspace template (configurable profile, not hard-coded).
-3. Phase 5 knowledge/second-brain foundation when Phase 4 meetings done.
+1. Phase 5 second-brain foundation: notes with workspace isolation + basic links.
+2. Then learning roadmaps / skill tracking as capacity allows.
+3. Keep AI (Phase 6) deferred until core life OS is solid.
 
 ## Done this run
 
-- Phase 3 complete: values, behavioral reflections, Wheel of Life
-- Phase 4 slice: stakeholders, commitments (overdue on Today), ADR decisions, risks, achievements
+- Phase 3: values, reflections, Wheel of Life
+- Phase 4: stakeholders, commitments (+ Today overdue), decisions, risks, achievements, meetings (actions → commitments), Principal Architect / general professional templates
 
 ## Tests
 
