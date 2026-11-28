@@ -71,7 +71,18 @@ export function TodayPage() {
         }
       />
 
-      {error && <p className="error">{error}</p>}
+      {error && (
+        <div className="panel stack">
+          <p className="error">{error}</p>
+          <p className="muted">
+            If you just restarted AbhiOS, sign out and sign in again. Local sessions do not survive a wiped
+            database.
+          </p>
+          <button className="btn secondary" type="button" onClick={() => useAuth.getState().clear()}>
+            Sign out
+          </button>
+        </div>
+      )}
       {!data && !error && <p className="muted">Loading…</p>}
 
       {data && (

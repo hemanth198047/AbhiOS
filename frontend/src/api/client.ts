@@ -1,4 +1,8 @@
-const API_BASE = import.meta.env.VITE_API_BASE ?? "http://localhost:8080/api/v1";
+import { useAuth } from "../store/auth";
+import { useWorkspaceStore } from "../store/workspace";
+
+// Same-origin by default (Vite proxies /api → backend). Override with VITE_API_BASE if needed.
+const API_BASE = import.meta.env.VITE_API_BASE ?? "/api/v1";
 
 export type AuthResponse = {
   token: string;
@@ -399,12 +403,22 @@ function authHeaders(token?: string | null): HeadersInit {
   return headers;
 }
 
+function clearLocalSession() {
+  useAuth.getState().clear();
+  useWorkspaceStore.getState().setWorkspaces([]);
+  useWorkspaceStore.getState().setActiveWorkspaceId(null);
+}
+
 async function request<T>(path: string, options: RequestInit = {}, token?: string | null): Promise<T> {
   const res = await fetch(`${API_BASE}${path}`, {
     ...options,
     headers: { ...authHeaders(token), ...(options.headers ?? {}) },
   });
   if (!res.ok) {
+    // Stale JWT after DB reset/restart → clear local session so the auth screen shows.
+    if (res.status === 401 && !path.startsWith("/auth/")) {
+      clearLocalSession();
+    }
     let message = `Request failed (${res.status})`;
     try {
       const body = await res.json();

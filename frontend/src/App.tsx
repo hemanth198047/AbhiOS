@@ -27,7 +27,28 @@ function Protected() {
 
   useEffect(() => {
     if (!token) return;
-    api.listWorkspaces(token).then(setWorkspaces).catch(() => undefined);
+    let cancelled = false;
+    (async () => {
+      try {
+        let list = await api.listWorkspaces(token);
+        if (cancelled) return;
+        // Older accounts (or wiped DB with a leftover token already cleared) may have none.
+        if (list.length === 0) {
+          await api.createWorkspace(token, {
+            name: "Personal",
+            description: "Your default workspace",
+            color: "#315e50",
+          });
+          list = await api.listWorkspaces(token);
+        }
+        if (!cancelled) setWorkspaces(list);
+      } catch {
+        // 401 clears session via api client; Navigate below handles redirect.
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
   }, [token, setWorkspaces]);
 
   if (!token) return <Navigate to="/auth" replace />;

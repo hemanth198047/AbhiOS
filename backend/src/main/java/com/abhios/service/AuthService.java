@@ -1,6 +1,7 @@
 package com.abhios.service;
 
 import com.abhios.api.dto.AuthDtos;
+import com.abhios.api.dto.WorkspaceDtos;
 import com.abhios.domain.user.UserAccount;
 import com.abhios.domain.user.UserAccountRepository;
 import com.abhios.exception.ApiException;
@@ -18,12 +19,17 @@ public class AuthService {
     private final UserAccountRepository userAccountRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
+    private final WorkspaceService workspaceService;
 
     public AuthService(
-            UserAccountRepository userAccountRepository, PasswordEncoder passwordEncoder, JwtService jwtService) {
+            UserAccountRepository userAccountRepository,
+            PasswordEncoder passwordEncoder,
+            JwtService jwtService,
+            WorkspaceService workspaceService) {
         this.userAccountRepository = userAccountRepository;
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
+        this.workspaceService = workspaceService;
     }
 
     @Transactional
@@ -36,6 +42,10 @@ public class AuthService {
         UserAccount user = new UserAccount(
                 UUID.randomUUID(), email, request.displayName().trim(), passwordEncoder.encode(request.password()), now);
         userAccountRepository.save(user);
+        // Every new account gets a usable default workspace so the UI is not empty.
+        workspaceService.create(
+                user.getId(),
+                new WorkspaceDtos.CreateWorkspaceRequest("Personal", "Your default workspace", "#315e50"));
         String token = jwtService.createToken(user.getId(), user.getEmail());
         return new AuthDtos.AuthResponse(token, user.getId(), user.getEmail(), user.getDisplayName());
     }

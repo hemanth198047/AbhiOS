@@ -27,6 +27,14 @@ class WorkspaceIsolationIT {
     private final ObjectMapper objectMapper = new ObjectMapper();
 
     @Test
+    void registerCreatesDefaultPersonalWorkspace() throws Exception {
+        String token = register("default-ws-" + UUID.randomUUID() + "@example.com", "Default");
+        mockMvc.perform(get("/api/v1/workspaces").header("Authorization", "Bearer " + token))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].name").value("Personal"));
+    }
+
+    @Test
     void usersCannotReadTasksFromForeignWorkspaces() throws Exception {
         String tokenA = register("alice-" + UUID.randomUUID() + "@example.com", "Alice");
         String tokenB = register("bob-" + UUID.randomUUID() + "@example.com", "Bob");

@@ -167,7 +167,21 @@ export function AppShell() {
         </header>
 
         <main className="main page-enter">
-          <Outlet />
+          {workspaces.length === 0 ? (
+            <div className="panel stack">
+              <span className="section-kicker">GETTING STARTED</span>
+              <h1 style={{ fontSize: 28 }}>Create your first workspace</h1>
+              <p className="muted">
+                Workspaces keep Personal, client, and project contexts separate. Open Settings to add one, or wait a
+                moment while AbhiOS provisions your default space.
+              </p>
+              <button className="btn" type="button" onClick={() => navigate("/settings")}>
+                Open Settings
+              </button>
+            </div>
+          ) : (
+            <Outlet />
+          )}
         </main>
       </div>
 
