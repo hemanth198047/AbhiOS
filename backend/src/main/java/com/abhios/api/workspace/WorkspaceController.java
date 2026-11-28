@@ -10,6 +10,7 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -40,5 +41,13 @@ public class WorkspaceController {
     public WorkspaceDtos.WorkspaceResponse get(
             @AuthenticationPrincipal UserPrincipal principal, @PathVariable UUID workspaceId) {
         return workspaceService.get(principal.getId(), workspaceId);
+    }
+
+    @PutMapping("/{workspaceId}")
+    public WorkspaceDtos.WorkspaceResponse update(
+            @AuthenticationPrincipal UserPrincipal principal,
+            @PathVariable UUID workspaceId,
+            @Valid @RequestBody WorkspaceDtos.UpdateWorkspaceRequest request) {
+        return workspaceService.update(principal.getId(), workspaceId, request);
     }
 }

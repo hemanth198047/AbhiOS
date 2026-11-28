@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.1.0 — 2026-11-28
+
+- Daily-use completion: task edit/due/project/delete; calendar month grid CRUD
+- Inbox triage to task/goal/note/reminder; habits pause; journal edit; project archive
+- Workspace rename/archive; notifications + automation cues; writable reviews
+- Search covers goals/calendar/habits/journal with navigation; ⌘K focuses search
+- OAuth callback feedback on Settings
+
 ## 1.0.0 — 2026-11-28
 
 - Phase 10 commercial foundations: FREE/PRO/PREMIUM entitlements (local billing adapter)

@@ -1,16 +1,16 @@
 # Test Results
 
-## 2026-11-28 — AbhiOS 1.0 (Phases 0–10)
+## 2026-11-28 — AbhiOS 1.1 (daily-use completion)
 
 ### Backend (`./gradlew test`)
 
 | Suite | Result |
 |-------|--------|
-| Full Gradle test suite (incl. `CommercialIT`, isolation, hardening) | Pass |
+| Full Gradle suite incl. `DailyUseIT`, `CommercialIT`, hardening | Pass |
 
 ### Frontend
 
 | Check | Result |
 |-------|--------|
 | `npm run build` | Pass |
-| `npm run test:e2e` (Playwright + axe auth smoke, 3 tests) | Pass |
+| `npm run test:e2e` (3 auth/axe smokes) | Pass |

@@ -1,23 +1,18 @@
 # Implementation Plan
 
-## Phase 0–10 — Complete (AbhiOS 1.0)
+## Phase 0–10 + daily-use depth — Complete (AbhiOS 1.1)
 
 - [x] Phase 0–5 vertical + growth/pro/knowledge
-- [x] Phase 6 AI + scoped memory
-- [x] Phase 7 life areas + depth fields
+- [x] Phase 6 AI + scoped memory + notifications/automation cues
+- [x] Phase 7 life areas + amount fields
 - [x] Phase 8 ICS + feed + OAuth calendar connectors/sync
 - [x] Phase 9 hardening + Playwright/axe
-- [x] Phase 10 commercial foundations (authorized):
-  - [x] Multi-user workspace invites
-  - [x] Tenant/org model + isolation tests
-  - [x] Entitlements / plans (FREE/PRO/PREMIUM) via local billing adapter
-  - [x] Subscription lifecycle (local provider; PSP-pluggable)
-  - [x] Customer onboarding checklist
-  - [x] Account export + deletion
-  - [x] Docker Compose commercial self-host packaging
+- [x] Phase 10 commercial foundations
+- [x] Daily-use completion: task/calendar CRUD, month grid, inbox triage, search links,
+      reviews save, workspace rename, shell chrome (⌘K + notifications)
 
-## Optional later (not blocking 1.0)
+## Optional later (not blocking)
 
 - Real payment provider adapter (Stripe/etc.) when requested
-- Broader Playwright coverage beyond auth smoke
-- Richer calendar grid UI
+- Recurring events/tasks, subtasks, attachments
+- Broader authenticated Playwright coverage

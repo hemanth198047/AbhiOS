@@ -1,16 +1,21 @@
 package com.abhios.service;
 
+import com.abhios.api.dto.JournalDtos;
 import com.abhios.api.dto.TodayDtos;
 import com.abhios.domain.goal.Goal;
 import com.abhios.domain.goal.GoalRepository;
 import com.abhios.domain.goal.GoalStatus;
 import com.abhios.domain.goal.KeyResultRepository;
 import com.abhios.domain.goal.MilestoneRepository;
+import com.abhios.domain.journal.JournalEntryType;
+import com.abhios.exception.ApiException;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -24,6 +29,7 @@ public class ReviewService {
     private final MilestoneRepository milestoneRepository;
     private final GoalService goalService;
     private final PrioritizationService prioritizationService;
+    private final JournalService journalService;
 
     public ReviewService(
             TodayService todayService,
@@ -32,7 +38,8 @@ public class ReviewService {
             KeyResultRepository keyResultRepository,
             MilestoneRepository milestoneRepository,
             GoalService goalService,
-            PrioritizationService prioritizationService) {
+            PrioritizationService prioritizationService,
+            JournalService journalService) {
         this.todayService = todayService;
         this.workspaceAccessService = workspaceAccessService;
         this.goalRepository = goalRepository;
@@ -40,6 +47,7 @@ public class ReviewService {
         this.milestoneRepository = milestoneRepository;
         this.goalService = goalService;
         this.prioritizationService = prioritizationService;
+        this.journalService = journalService;
     }
 
     @Transactional(readOnly = true)
@@ -90,6 +98,25 @@ public class ReviewService {
                         "Note one improvement for next week."));
         payload.put("activeGoals", goalSummaries);
         payload.put("goalsNeedingAttention", prioritizationService.goalsNeedingAttention(userId, List.of(workspaceId)));
+        return payload;
+    }
+
+    @Transactional
+    public Map<String, Object> save(UUID userId, String type, UUID workspaceId, String answers) {
+        if (workspaceId == null) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "workspaceId required to save a review");
+        }
+        String kind = type == null ? "daily" : type.trim().toLowerCase(Locale.ROOT);
+        String title = "weekly".equals(kind) ? "Weekly review" : "Daily review";
+        JournalDtos.JournalResponse entry = journalService.create(
+                userId,
+                workspaceId,
+                new JournalDtos.CreateJournalRequest(
+                        JournalEntryType.REVIEW, title, answers.trim(), null, true));
+        Map<String, Object> payload = new LinkedHashMap<>();
+        payload.put("saved", true);
+        payload.put("type", kind);
+        payload.put("entryId", entry.id());
         return payload;
     }
 }

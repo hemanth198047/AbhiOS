@@ -4,6 +4,8 @@ import { useAuth } from "../store/auth";
 import { useWorkspaceStore } from "../store/workspace";
 import { PageHeader } from "../components/PageHeader";
 
+type Action = "CREATE_TASK" | "CREATE_GOAL" | "CREATE_NOTE" | "CREATE_REMINDER" | "TRASH";
+
 export function InboxPage() {
   const token = useAuth((s) => s.token)!;
   const activeWorkspaceId = useWorkspaceStore((s) => s.activeWorkspaceId);
@@ -37,7 +39,7 @@ export function InboxPage() {
     }
   }
 
-  async function processItem(item: InboxItem, action: "CREATE_TASK" | "TRASH") {
+  async function processItem(item: InboxItem, action: Action) {
     setBusy(true);
     setError(null);
     try {
@@ -99,12 +101,36 @@ export function InboxPage() {
                     )}
                   </div>
                 </div>
-                <div className="row">
+                <div className="row" style={{ flexWrap: "wrap", gap: 6 }}>
                   <button className="btn" type="button" disabled={busy} onClick={() => processItem(item, "CREATE_TASK")}>
-                    Make task
+                    Task
                   </button>
                   <button
                     className="btn secondary"
+                    type="button"
+                    disabled={busy}
+                    onClick={() => processItem(item, "CREATE_GOAL")}
+                  >
+                    Goal
+                  </button>
+                  <button
+                    className="btn secondary"
+                    type="button"
+                    disabled={busy}
+                    onClick={() => processItem(item, "CREATE_NOTE")}
+                  >
+                    Note
+                  </button>
+                  <button
+                    className="btn secondary"
+                    type="button"
+                    disabled={busy}
+                    onClick={() => processItem(item, "CREATE_REMINDER")}
+                  >
+                    Reminder
+                  </button>
+                  <button
+                    className="btn ghost"
                     type="button"
                     disabled={busy}
                     onClick={() => processItem(item, "TRASH")}

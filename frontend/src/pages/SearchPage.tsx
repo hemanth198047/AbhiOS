@@ -1,9 +1,30 @@
 import { type FormEvent, useEffect, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { api, type SearchHit } from "../api/client";
 import { PageHeader } from "../components/PageHeader";
 import { useAuth } from "../store/auth";
 import { useWorkspaceStore } from "../store/workspace";
+
+function hrefFor(type: string): string {
+  switch (type) {
+    case "task":
+      return "/tasks";
+    case "note":
+      return "/notes";
+    case "commitment":
+      return "/pro";
+    case "goal":
+      return "/goals";
+    case "calendar":
+      return "/calendar";
+    case "habit":
+      return "/habits";
+    case "journal":
+      return "/journal";
+    default:
+      return "/search";
+  }
+}
 
 export function SearchPage() {
   const token = useAuth((s) => s.token)!;
@@ -44,7 +65,7 @@ export function SearchPage() {
       <PageHeader
         kicker="FIND ANYTHING"
         title="Search"
-        subtitle="Tasks, notes, and commitments — inside the active workspace only."
+        subtitle="Tasks, notes, goals, calendar, habits, journal, and commitments in this workspace."
       />
       <form className="panel row" onSubmit={onSearch}>
         <label className="field" style={{ flex: 1 }}>
@@ -65,7 +86,9 @@ export function SearchPage() {
               <p className="muted">{h.type}</p>
               {h.snippet && <p>{h.snippet}</p>}
             </div>
-            <span className="pill">{h.type}</span>
+            <Link className="btn ghost" to={hrefFor(h.type)}>
+              Open {h.type}
+            </Link>
           </div>
         ))}
       </div>

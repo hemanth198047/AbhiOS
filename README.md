@@ -37,7 +37,7 @@ Requirements: **Java 21**, **Node.js 22+**. PostgreSQL/Docker optional.
 
 Default DB is **H2** under `backend/data` (no Docker).
 
-## Status: **1.0 complete** (Phases 0–10)
+## Status: **1.1 complete** (Phases 0–10 + daily-use depth)
 
 - Register / login (JWT) with auth rate limiting
 - Workspaces with membership isolation + invites; optional org tenants

@@ -52,11 +52,13 @@ export function AppShell() {
   const [query, setQuery] = useState("");
   const [profileOpen, setProfileOpen] = useState(false);
   const [theme, setTheme] = useState(getStoredTheme);
+  const [notifCount, setNotifCount] = useState(0);
   const [onboarding, setOnboarding] = useState<{
     completed: boolean;
     steps: { key: string; label: string; done: boolean }[];
   } | null>(null);
   const profileRef = useRef<HTMLDivElement>(null);
+  const searchInputRef = useRef<HTMLInputElement>(null);
 
   const greetingName = useMemo(() => displayName?.split(/\s+/)[0] ?? "there", [displayName]);
 
@@ -67,6 +69,28 @@ export function AppShell() {
       .then(setOnboarding)
       .catch(() => undefined);
   }, [token]);
+
+  useEffect(() => {
+    if (!token) return;
+    const ids = activeWorkspaceId ? [activeWorkspaceId] : undefined;
+    api
+      .notifications(token, ids)
+      .then((n) => setNotifCount(n.count))
+      .catch(() => undefined);
+  }, [token, activeWorkspaceId]);
+
+  useEffect(() => {
+    function onKey(e: KeyboardEvent) {
+      const meta = e.metaKey || e.ctrlKey;
+      if (meta && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        searchInputRef.current?.focus();
+        searchInputRef.current?.select();
+      }
+    }
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, []);
 
   useEffect(() => {
     if (!profileOpen) return;
@@ -199,6 +223,7 @@ export function AppShell() {
           <form className="search" role="search" onSubmit={onSearch}>
             <Icon name="search" size={20} />
             <input
+              ref={searchInputRef}
               aria-label="Search AbhiOS"
               placeholder="Search anything…"
               value={query}
@@ -219,10 +244,12 @@ export function AppShell() {
             <button
               className="icon-button"
               type="button"
-              aria-label="Open search page"
-              onClick={() => navigate("/search")}
+              aria-label={notifCount ? `${notifCount} notifications` : "Open notifications"}
+              title="Notifications"
+              onClick={() => navigate("/notifications")}
             >
               <Icon name="bell" size={20} />
+              {notifCount > 0 && <span className="notif-dot" aria-hidden="true" />}
             </button>
             <span className="topbar-divider" aria-hidden="true" />
             <div className="profile-menu" ref={profileRef}>

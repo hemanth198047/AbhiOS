@@ -9,6 +9,9 @@ export function ReviewsPage() {
   const activeWorkspaceId = useWorkspaceStore((s) => s.activeWorkspaceId);
   const [daily, setDaily] = useState<Record<string, unknown> | null>(null);
   const [weekly, setWeekly] = useState<Record<string, unknown> | null>(null);
+  const [dailyAnswers, setDailyAnswers] = useState("");
+  const [weeklyAnswers, setWeeklyAnswers] = useState("");
+  const [msg, setMsg] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -30,10 +33,24 @@ export function ReviewsPage() {
     };
   }, [token, activeWorkspaceId]);
 
+  async function save(type: "daily" | "weekly", answers: string) {
+    if (!activeWorkspaceId || !answers.trim()) return;
+    try {
+      await api.saveReview(token, { type, workspaceId: activeWorkspaceId, answers: answers.trim() });
+      setMsg(`${type === "daily" ? "Daily" : "Weekly"} review saved to journal`);
+      setError(null);
+      if (type === "daily") setDailyAnswers("");
+      else setWeeklyAnswers("");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Save failed");
+    }
+  }
+
   return (
     <div className="stack">
-      <PageHeader kicker="REVIEWS" title="Reviews" subtitle="Guided daily and weekly reflection from your actual records." />
+      <PageHeader kicker="REVIEWS" title="Reviews" subtitle="Guided daily and weekly reflection — write answers and close the loop." />
       {error && <p className="error">{error}</p>}
+      {msg && <p className="muted">{msg}</p>}
 
       <section className="panel stack">
         <h2>Daily</h2>
@@ -49,6 +66,23 @@ export function ReviewsPage() {
             <p className="muted">
               Suggested priorities: {((daily.suggestedPriorities as unknown[]) ?? []).length}
             </p>
+            <label className="field">
+              <span>Your answers</span>
+              <textarea
+                value={dailyAnswers}
+                onChange={(e) => setDailyAnswers(e.target.value)}
+                rows={4}
+                placeholder="What mattered today? What will you protect tomorrow?"
+              />
+            </label>
+            <button
+              className="btn"
+              type="button"
+              disabled={!activeWorkspaceId || !dailyAnswers.trim()}
+              onClick={() => save("daily", dailyAnswers)}
+            >
+              Save daily review
+            </button>
           </>
         )}
       </section>
@@ -69,6 +103,23 @@ export function ReviewsPage() {
             <p className="muted">
               Active goals summarized: {((weekly.activeGoals as unknown[]) ?? []).length}
             </p>
+            <label className="field">
+              <span>Your answers</span>
+              <textarea
+                value={weeklyAnswers}
+                onChange={(e) => setWeeklyAnswers(e.target.value)}
+                rows={4}
+                placeholder="Wins, friction, and one improvement for next week."
+              />
+            </label>
+            <button
+              className="btn"
+              type="button"
+              disabled={!weeklyAnswers.trim()}
+              onClick={() => save("weekly", weeklyAnswers)}
+            >
+              Save weekly review
+            </button>
           </>
         )}
       </section>

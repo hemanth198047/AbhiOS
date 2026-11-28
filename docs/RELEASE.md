@@ -2,7 +2,7 @@
 
 ## Version
 
-Current product version: **1.0.0** (Phases 0–10 complete).
+Current product version: **1.1.0** (Phases 0–10 + daily-use depth complete).
 
 Reported at `GET /actuator/info` under `abhios.version`.
 

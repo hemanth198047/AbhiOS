@@ -6,10 +6,12 @@ import com.abhios.domain.workspace.WorkspaceMember;
 import com.abhios.domain.workspace.WorkspaceMemberRepository;
 import com.abhios.domain.workspace.WorkspaceRepository;
 import com.abhios.domain.workspace.WorkspaceRole;
+import com.abhios.exception.ApiException;
 import java.time.Instant;
 import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -60,6 +62,24 @@ public class WorkspaceService {
     @Transactional(readOnly = true)
     public WorkspaceDtos.WorkspaceResponse get(UUID userId, UUID workspaceId) {
         return toResponse(workspaceAccessService.requireMembership(workspaceId, userId));
+    }
+
+    @Transactional
+    public WorkspaceDtos.WorkspaceResponse update(
+            UUID userId, UUID workspaceId, WorkspaceDtos.UpdateWorkspaceRequest request) {
+        Workspace workspace = workspaceAccessService.requireMembership(workspaceId, userId);
+        WorkspaceMember member = workspaceMemberRepository
+                .findByWorkspaceIdAndUserId(workspaceId, userId)
+                .orElseThrow(() -> new ApiException(HttpStatus.FORBIDDEN, "Not a member of this workspace"));
+        if (member.getRole() != WorkspaceRole.OWNER) {
+            throw new ApiException(HttpStatus.FORBIDDEN, "Only workspace owners can update the workspace");
+        }
+        Instant now = Instant.now();
+        workspace.updateDetails(request.name().trim(), request.description(), request.color(), now);
+        if (Boolean.TRUE.equals(request.archived())) {
+            workspace.archive(now);
+        }
+        return toResponse(workspace);
     }
 
     private WorkspaceDtos.WorkspaceResponse toResponse(Workspace w) {

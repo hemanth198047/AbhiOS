@@ -9,6 +9,8 @@ export function ProjectsPage() {
   const activeWorkspaceId = useWorkspaceStore((s) => s.activeWorkspaceId);
   const [projects, setProjects] = useState<Project[]>([]);
   const [name, setName] = useState("");
+  const [description, setDescription] = useState("");
+  const [editing, setEditing] = useState<Project | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const refresh = useCallback(async () => {
@@ -20,16 +22,40 @@ export function ProjectsPage() {
     refresh().catch((err) => setError(err instanceof Error ? err.message : "Failed to load projects"));
   }, [refresh]);
 
-  async function onCreate(e: FormEvent) {
+  async function onSubmit(e: FormEvent) {
     e.preventDefault();
-    if (!activeWorkspaceId) return;
+    if (!activeWorkspaceId || !name.trim()) return;
     try {
-      await api.createProject(token, activeWorkspaceId, { name });
+      if (editing) {
+        await api.updateProject(token, activeWorkspaceId, editing.id, {
+          name: name.trim(),
+          description: description.trim() || null,
+          status: editing.status,
+        });
+      } else {
+        await api.createProject(token, activeWorkspaceId, {
+          name: name.trim(),
+          description: description.trim() || undefined,
+        });
+      }
       setName("");
+      setDescription("");
+      setEditing(null);
       await refresh();
+      setError(null);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Create failed");
+      setError(err instanceof Error ? err.message : "Save failed");
     }
+  }
+
+  async function setStatus(project: Project, status: string) {
+    if (!activeWorkspaceId) return;
+    await api.updateProject(token, activeWorkspaceId, project.id, {
+      name: project.name,
+      description: project.description,
+      status,
+    });
+    await refresh();
   }
 
   if (!activeWorkspaceId) {
@@ -38,15 +64,34 @@ export function ProjectsPage() {
 
   return (
     <div className="stack">
-      <PageHeader kicker="PROJECTS" title="Projects" subtitle="Lightweight containers for related work." />
-      <form className="panel row" onSubmit={onCreate}>
-        <label className="field" style={{ flex: 1 }}>
-          <span>Project name</span>
+      <PageHeader kicker="PROJECTS" title="Projects" subtitle="Containers for related work — assign tasks from the Tasks page." />
+      <form className="panel stack" onSubmit={onSubmit}>
+        <label className="field">
+          <span>{editing ? "Edit project" : "Project name"}</span>
           <input value={name} onChange={(e) => setName(e.target.value)} required />
         </label>
-        <button className="btn" type="submit">
-          Create
-        </button>
+        <label className="field">
+          <span>Description</span>
+          <textarea value={description} onChange={(e) => setDescription(e.target.value)} rows={2} />
+        </label>
+        <div className="row">
+          <button className="btn" type="submit">
+            {editing ? "Save" : "Create"}
+          </button>
+          {editing && (
+            <button
+              className="btn ghost"
+              type="button"
+              onClick={() => {
+                setEditing(null);
+                setName("");
+                setDescription("");
+              }}
+            >
+              Cancel
+            </button>
+          )}
+        </div>
       </form>
       {error && <p className="error">{error}</p>}
       <div className="list">
@@ -56,6 +101,30 @@ export function ProjectsPage() {
             <div>
               <strong>{p.name}</strong>
               <p className="muted">{p.status}</p>
+              {p.description && <p className="muted">{p.description}</p>}
+            </div>
+            <div className="row" style={{ flexWrap: "wrap", gap: 6 }}>
+              <button
+                className="btn ghost"
+                type="button"
+                onClick={() => {
+                  setEditing(p);
+                  setName(p.name);
+                  setDescription(p.description ?? "");
+                }}
+              >
+                Edit
+              </button>
+              {p.status !== "ARCHIVED" && (
+                <button className="btn ghost" type="button" onClick={() => setStatus(p, "ARCHIVED")}>
+                  Archive
+                </button>
+              )}
+              {p.status === "ARCHIVED" && (
+                <button className="btn ghost" type="button" onClick={() => setStatus(p, "ACTIVE")}>
+                  Restore
+                </button>
+              )}
             </div>
           </div>
         ))}

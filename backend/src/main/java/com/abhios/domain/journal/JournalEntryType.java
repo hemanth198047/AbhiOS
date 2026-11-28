@@ -6,5 +6,6 @@ public enum JournalEntryType {
     LEARNING,
     DECISION,
     LEADERSHIP,
-    FREEFORM
+    FREEFORM,
+    REVIEW
 }

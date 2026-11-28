@@ -9,6 +9,7 @@ export function HabitsPage() {
   const activeWorkspaceId = useWorkspaceStore((s) => s.activeWorkspaceId);
   const [habits, setHabits] = useState<Habit[]>([]);
   const [title, setTitle] = useState("");
+  const [editing, setEditing] = useState<Habit | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const refresh = useCallback(async () => {
@@ -20,15 +21,27 @@ export function HabitsPage() {
     refresh().catch((err) => setError(err instanceof Error ? err.message : "Failed to load habits"));
   }, [refresh]);
 
-  async function onCreate(e: FormEvent) {
+  async function onSubmit(e: FormEvent) {
     e.preventDefault();
-    if (!activeWorkspaceId) return;
+    if (!activeWorkspaceId || !title.trim()) return;
     try {
-      await api.createHabit(token, activeWorkspaceId, { title, cadence: "DAILY", targetPerPeriod: 1 });
+      if (editing) {
+        await api.updateHabit(token, activeWorkspaceId, editing.id, {
+          title: title.trim(),
+          cadence: editing.cadence,
+          targetPerPeriod: editing.targetPerPeriod,
+          motivation: editing.motivation,
+          active: editing.active,
+        });
+      } else {
+        await api.createHabit(token, activeWorkspaceId, { title: title.trim(), cadence: "DAILY", targetPerPeriod: 1 });
+      }
       setTitle("");
+      setEditing(null);
       await refresh();
+      setError(null);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Create failed");
+      setError(err instanceof Error ? err.message : "Save failed");
     }
   }
 
@@ -38,20 +51,44 @@ export function HabitsPage() {
     await refresh();
   }
 
+  async function toggleActive(habit: Habit) {
+    if (!activeWorkspaceId) return;
+    await api.updateHabit(token, activeWorkspaceId, habit.id, {
+      title: habit.title,
+      motivation: habit.motivation,
+      cadence: habit.cadence,
+      targetPerPeriod: habit.targetPerPeriod,
+      active: !habit.active,
+    });
+    await refresh();
+  }
+
   if (!activeWorkspaceId) return <div className="empty">Select a workspace.</div>;
 
   return (
     <div className="stack">
-      <PageHeader kicker="DAILY RHYTHMS" title="Habits" subtitle="Sustainable routines — no punishment for missed days." />
+      <PageHeader kicker="DAILY RHYTHMS" title="Habits" subtitle="Sustainable routines — pause anytime, no punishment." />
       {error && <p className="error">{error}</p>}
-      <form className="panel row" onSubmit={onCreate}>
+      <form className="panel row" onSubmit={onSubmit}>
         <label className="field" style={{ flex: 1 }}>
-          <span>New habit</span>
+          <span>{editing ? "Rename habit" : "New habit"}</span>
           <input value={title} onChange={(e) => setTitle(e.target.value)} required />
         </label>
         <button className="btn" type="submit">
-          Add
+          {editing ? "Save" : "Add"}
         </button>
+        {editing && (
+          <button
+            className="btn ghost"
+            type="button"
+            onClick={() => {
+              setEditing(null);
+              setTitle("");
+            }}
+          >
+            Cancel
+          </button>
+        )}
       </form>
       <div className="list">
         {habits.length === 0 && <div className="empty">No habits yet.</div>}
@@ -60,14 +97,29 @@ export function HabitsPage() {
             <div>
               <strong>{h.title}</strong>
               <p className="muted">
-                {h.cadence} · {h.completionsLast7Days}/7 days completed recently
+                {h.active ? h.cadence : "Paused"} · {h.completionsLast7Days}/7 days completed recently
               </p>
             </div>
-            {h.active && (
-              <button className="btn ghost" type="button" onClick={() => complete(h.id)}>
-                Done today
+            <div className="row" style={{ flexWrap: "wrap", gap: 6 }}>
+              {h.active && (
+                <button className="btn ghost" type="button" onClick={() => complete(h.id)}>
+                  Done today
+                </button>
+              )}
+              <button
+                className="btn ghost"
+                type="button"
+                onClick={() => {
+                  setEditing(h);
+                  setTitle(h.title);
+                }}
+              >
+                Edit
               </button>
-            )}
+              <button className="btn ghost" type="button" onClick={() => toggleActive(h)}>
+                {h.active ? "Pause" : "Resume"}
+              </button>
+            </div>
           </div>
         ))}
       </div>

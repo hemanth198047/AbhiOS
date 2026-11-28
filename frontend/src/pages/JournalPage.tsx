@@ -10,6 +10,7 @@ export function JournalPage() {
   const [entries, setEntries] = useState<JournalEntry[]>([]);
   const [body, setBody] = useState("");
   const [entryType, setEntryType] = useState("DAILY");
+  const [editing, setEditing] = useState<JournalEntry | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const refresh = useCallback(async () => {
@@ -21,19 +22,31 @@ export function JournalPage() {
     refresh().catch((err) => setError(err instanceof Error ? err.message : "Failed to load journal"));
   }, [refresh]);
 
-  async function onCreate(e: FormEvent) {
+  async function onSubmit(e: FormEvent) {
     e.preventDefault();
     if (!activeWorkspaceId) return;
     try {
-      await api.createJournal(token, activeWorkspaceId, {
-        body,
-        entryType,
-        excludeFromAi: true,
-      });
+      if (editing) {
+        await api.updateJournal(token, activeWorkspaceId, editing.id, {
+          body,
+          entryType,
+          title: editing.title,
+          mood: editing.mood,
+          excludeFromAi: true,
+        });
+      } else {
+        await api.createJournal(token, activeWorkspaceId, {
+          body,
+          entryType,
+          excludeFromAi: true,
+        });
+      }
       setBody("");
+      setEditing(null);
       await refresh();
+      setError(null);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Create failed");
+      setError(err instanceof Error ? err.message : "Save failed");
     }
   }
 
@@ -43,11 +56,11 @@ export function JournalPage() {
     <div className="stack">
       <PageHeader kicker="REFLECTIONS" title="Journal" subtitle="Private by default and excluded from AI processing." />
       {error && <p className="error">{error}</p>}
-      <form className="panel stack" onSubmit={onCreate}>
+      <form className="panel stack" onSubmit={onSubmit}>
         <label className="field">
           <span>Type</span>
           <select value={entryType} onChange={(e) => setEntryType(e.target.value)}>
-            {["DAILY", "GRATITUDE", "LEARNING", "DECISION", "LEADERSHIP", "FREEFORM"].map((t) => (
+            {["DAILY", "GRATITUDE", "LEARNING", "DECISION", "LEADERSHIP", "FREEFORM", "REVIEW"].map((t) => (
               <option key={t} value={t}>
                 {t}
               </option>
@@ -55,23 +68,50 @@ export function JournalPage() {
           </select>
         </label>
         <label className="field">
-          <span>Reflection</span>
+          <span>{editing ? "Edit entry" : "Reflection"}</span>
           <textarea value={body} onChange={(e) => setBody(e.target.value)} required />
         </label>
-        <button className="btn" type="submit">
-          Save entry
-        </button>
+        <div className="row">
+          <button className="btn" type="submit">
+            {editing ? "Save changes" : "Save entry"}
+          </button>
+          {editing && (
+            <button
+              className="btn ghost"
+              type="button"
+              onClick={() => {
+                setEditing(null);
+                setBody("");
+              }}
+            >
+              Cancel
+            </button>
+          )}
+        </div>
       </form>
       <div className="list">
         {entries.length === 0 && <div className="empty">No entries yet.</div>}
         {entries.map((entry) => (
           <div className="list-item" key={entry.id}>
             <div>
-              <strong>{entry.entryType}</strong>
+              <strong>{entry.title || entry.entryType}</strong>
               <p className="muted">{new Date(entry.createdAt).toLocaleString()}</p>
               <p>{entry.body}</p>
             </div>
-            {entry.excludeFromAi && <span className="pill">AI excluded</span>}
+            <div className="row">
+              {entry.excludeFromAi && <span className="pill">AI excluded</span>}
+              <button
+                className="btn ghost"
+                type="button"
+                onClick={() => {
+                  setEditing(entry);
+                  setBody(entry.body);
+                  setEntryType(entry.entryType);
+                }}
+              >
+                Edit
+              </button>
+            </div>
           </div>
         ))}
       </div>

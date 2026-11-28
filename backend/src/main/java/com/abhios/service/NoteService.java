@@ -75,6 +75,15 @@ public class NoteService {
     }
 
     @Transactional
+    public void delete(UUID userId, UUID workspaceId, UUID noteId) {
+        workspaceAccessService.requireMembership(workspaceId, userId);
+        Note note = requireNote(workspaceId, noteId);
+        noteLinkRepository.findByWorkspaceIdAndSourceNoteId(workspaceId, noteId).forEach(noteLinkRepository::delete);
+        noteLinkRepository.findByWorkspaceIdAndTargetNoteId(workspaceId, noteId).forEach(noteLinkRepository::delete);
+        noteRepository.delete(note);
+    }
+
+    @Transactional
     public NoteDtos.NoteLinkResponse link(
             UUID userId, UUID workspaceId, UUID sourceNoteId, NoteDtos.CreateLinkRequest request) {
         workspaceAccessService.requireMembership(workspaceId, userId);

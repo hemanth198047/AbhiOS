@@ -1,22 +1,23 @@
 # SESSION HANDOFF
 
-**Updated:** 2026-11-28 17:00 IST (Asia/Kolkata)  
-**Phase:** **Complete — AbhiOS 1.0 (Phases 0–10)**  
+**Updated:** 2026-11-28 20:05 IST (Asia/Kolkata)  
+**Phase:** **Complete — AbhiOS 1.1 (Phases 0–10 + daily-use depth)**  
 **Branch:** `main` (push directly; no PRs)
 
 ## Exact next action
 
-Product is complete for personal + commercial self-host. Optional follow-ups only when requested:
+Application is complete for personal daily use + commercial self-host. Optional only when requested:
 
 1. Stripe (or other) `BillingProvider` adapter
-2. Broader e2e coverage
-3. Richer calendar grid UI
+2. Recurring tasks/events, subtasks, richer knowledge graph
+3. Broader authenticated Playwright coverage
 
 ## Done this run
 
-- Phase 10: plans/entitlements, invites, tenants, onboarding, account export/delete
-- OAuth calendar sync endpoints; dark theme; Docker packaging
-- Marked complete in `docs/COMPLETE.md`
+- Task/project/habit/journal edit surfaces; task delete; calendar month grid CRUD
+- Inbox triage (task/goal/note/reminder); search depth + links
+- Notifications + automation cues; writable reviews; workspace rename/archive
+- OAuth return feedback; ⌘K search focus; bell → notifications
 
 ## Tests
 

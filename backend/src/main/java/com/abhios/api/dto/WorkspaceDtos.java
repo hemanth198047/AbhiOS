@@ -13,6 +13,12 @@ public final class WorkspaceDtos {
             @Size(max = 1000) String description,
             @Size(max = 32) String color) {}
 
+    public record UpdateWorkspaceRequest(
+            @NotBlank @Size(max = 120) String name,
+            @Size(max = 1000) String description,
+            @Size(max = 32) String color,
+            Boolean archived) {}
+
     public record WorkspaceResponse(
             UUID id,
             String name,

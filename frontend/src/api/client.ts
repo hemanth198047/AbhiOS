@@ -440,6 +440,16 @@ export const api = {
   listWorkspaces: (token: string) => request<Workspace[]>("/workspaces", {}, token),
   createWorkspace: (token: string, body: { name: string; description?: string; color?: string }) =>
     request<Workspace>("/workspaces", { method: "POST", body: JSON.stringify(body) }, token),
+  updateWorkspace: (
+    token: string,
+    workspaceId: string,
+    body: { name: string; description?: string | null; color?: string | null; archived?: boolean },
+  ) =>
+    request<Workspace>(
+      `/workspaces/${workspaceId}`,
+      { method: "PUT", body: JSON.stringify(body) },
+      token,
+    ),
   listTasks: (token: string, workspaceId: string) =>
     request<Task[]>(`/workspaces/${workspaceId}/tasks`, {}, token),
   createTask: (
@@ -465,10 +475,23 @@ export const api = {
       { method: "PUT", body: JSON.stringify(body) },
       token,
     ),
+  deleteTask: (token: string, workspaceId: string, taskId: string) =>
+    request<void>(`/workspaces/${workspaceId}/tasks/${taskId}`, { method: "DELETE" }, token),
   listProjects: (token: string, workspaceId: string) =>
     request<Project[]>(`/workspaces/${workspaceId}/projects`, {}, token),
   createProject: (token: string, workspaceId: string, body: { name: string; description?: string }) =>
     request<Project>(`/workspaces/${workspaceId}/projects`, { method: "POST", body: JSON.stringify(body) }, token),
+  updateProject: (
+    token: string,
+    workspaceId: string,
+    projectId: string,
+    body: { name: string; description?: string | null; status: string },
+  ) =>
+    request<Project>(
+      `/workspaces/${workspaceId}/projects/${projectId}`,
+      { method: "PUT", body: JSON.stringify(body) },
+      token,
+    ),
   listInbox: (token: string) => request<InboxItem[]>("/inbox", {}, token),
   captureInbox: (token: string, body: { text: string; workspaceId?: string | null }) =>
     request<InboxItem>("/inbox", { method: "POST", body: JSON.stringify(body) }, token),
@@ -569,6 +592,27 @@ export const api = {
     },
   ) =>
     request<CalendarEvent>(`/workspaces/${workspaceId}/calendar`, { method: "POST", body: JSON.stringify(body) }, token),
+  updateCalendarEvent: (
+    token: string,
+    workspaceId: string,
+    eventId: string,
+    body: {
+      title: string;
+      startsAt: string;
+      endsAt: string;
+      eventType?: string;
+      notes?: string | null;
+      allDay?: boolean;
+      linkedTaskId?: string | null;
+    },
+  ) =>
+    request<CalendarEvent>(
+      `/workspaces/${workspaceId}/calendar/${eventId}`,
+      { method: "PUT", body: JSON.stringify(body) },
+      token,
+    ),
+  deleteCalendarEvent: (token: string, workspaceId: string, eventId: string) =>
+    request<void>(`/workspaces/${workspaceId}/calendar/${eventId}`, { method: "DELETE" }, token),
   capacity: (token: string, workspaceIds?: string[], day?: string) => {
     const params = new URLSearchParams();
     (workspaceIds ?? []).forEach((id) => params.append("workspaceIds", id));
@@ -583,6 +627,23 @@ export const api = {
     workspaceId: string,
     body: { title: string; cadence?: string; targetPerPeriod?: number; motivation?: string },
   ) => request<Habit>(`/workspaces/${workspaceId}/habits`, { method: "POST", body: JSON.stringify(body) }, token),
+  updateHabit: (
+    token: string,
+    workspaceId: string,
+    habitId: string,
+    body: {
+      title: string;
+      motivation?: string | null;
+      cadence?: string;
+      targetPerPeriod?: number;
+      active?: boolean;
+    },
+  ) =>
+    request<Habit>(
+      `/workspaces/${workspaceId}/habits/${habitId}`,
+      { method: "PUT", body: JSON.stringify(body) },
+      token,
+    ),
   logHabit: (
     token: string,
     workspaceId: string,
@@ -602,6 +663,54 @@ export const api = {
     body: { body: string; entryType?: string; title?: string; mood?: string; excludeFromAi?: boolean },
   ) =>
     request<JournalEntry>(`/workspaces/${workspaceId}/journal`, { method: "POST", body: JSON.stringify(body) }, token),
+  updateJournal: (
+    token: string,
+    workspaceId: string,
+    entryId: string,
+    body: { body: string; entryType?: string; title?: string | null; mood?: string | null; excludeFromAi?: boolean },
+  ) =>
+    request<JournalEntry>(
+      `/workspaces/${workspaceId}/journal/${entryId}`,
+      { method: "PUT", body: JSON.stringify(body) },
+      token,
+    ),
+  deleteNote: (token: string, workspaceId: string, noteId: string) =>
+    request<void>(`/workspaces/${workspaceId}/notes/${noteId}`, { method: "DELETE" }, token),
+  notifications: (token: string, workspaceIds?: string[]) => {
+    const q =
+      workspaceIds && workspaceIds.length
+        ? `?${workspaceIds.map((id) => `workspaceIds=${encodeURIComponent(id)}`).join("&")}`
+        : "";
+    return request<{
+      count: number;
+      items: {
+        id: string;
+        type: string;
+        title: string;
+        body: string;
+        href: string;
+        workspaceId: string;
+        entityId: string;
+      }[];
+    }>(`/notifications${q}`, {}, token);
+  },
+  automationInsights: (token: string, workspaceIds?: string[]) => {
+    const q =
+      workspaceIds && workspaceIds.length
+        ? `?${workspaceIds.map((id) => `workspaceIds=${encodeURIComponent(id)}`).join("&")}`
+        : "";
+    return request<{
+      rules: { key: string; title: string; detail: string; href: string }[];
+      openInboxCount: number;
+      habitsWaitingToday: number;
+    }>(`/automation/insights${q}`, {}, token);
+  },
+  saveReview: (token: string, body: { type: string; workspaceId: string; answers: string }) =>
+    request<{ saved: boolean; type: string; entryId: string }>(
+      "/reviews/save",
+      { method: "POST", body: JSON.stringify(body) },
+      token,
+    ),
   listValues: (token: string, workspaceId: string) =>
     request<PersonalValue[]>(`/workspaces/${workspaceId}/values`, {}, token),
   createValue: (

@@ -1,34 +1,31 @@
 # Development Status
 
-Updated: 2026-11-28 16:45 IST (Asia/Kolkata)
+Updated: 2026-11-28 20:05 IST (Asia/Kolkata)
 
 ## Phase
 
-**AbhiOS 1.0 complete** (Phases 0–10)
+**AbhiOS 1.1 complete** (Phases 0–10 + daily-use depth)
 
 ## Completed
 
-- Phases 0–5 vertical product surface
-- Phase 6 AI + scoped memory
-- Phase 7 life areas depth
-- Phase 8 ICS / feed / OAuth connectors
-- Phase 9 hardening + Playwright/axe
-- Phase 10 commercial foundations (plans, invites, tenants, onboarding, account lifecycle, Docker packaging)
+- Phases 0–10 product + commercial foundations
+- Daily-use depth: editable tasks/calendar/habits/journal/projects, month grid,
+  inbox triage, search navigation, notifications/automation, writable reviews
 
 ## Next (optional, not blocking)
 
 - Real PSP `BillingProvider` when payment is requested
-- Broader authenticated e2e coverage
-- Richer calendar grid UI
+- Recurring events/tasks; broader authenticated e2e
 
 ## Feature status
 
 | Feature | Status |
 |---------|--------|
-| Core + GoalOS + calendar + growth + pro + knowledge | Tested |
+| Core + GoalOS + calendar month grid + growth + pro + knowledge | Tested |
 | Free AI + scoped memory | Tested |
 | Life areas + integrations | Tested |
 | Plans / invites / tenants / export-delete | Tested (`CommercialIT`) |
+| Daily-use CRUD + notifications + reviews | Tested (`DailyUseIT`) |
 | Paid remote LLM providers | Not started (by design) |
 | Card payments | Local billing adapter only |
 

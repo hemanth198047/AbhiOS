@@ -1,14 +1,18 @@
-# AbhiOS 1.0 — Complete
+# AbhiOS 1.1 — Complete
 
-AbhiOS phases **0–10** are implemented for personal use and commercial self-host readiness.
+AbhiOS phases **0–10** plus daily-use depth are implemented for personal use and commercial self-host readiness.
 
 ## Product surface
 
-- Auth, workspaces, isolation, Today, inbox, tasks, projects, goals, calendar, habits, journal
-- Growth, professional, notes, learning, life areas (with finance/health depth)
-- Free AI (deterministic + optional Ollama) + scoped workspace memory
+- Auth, workspaces (rename/archive), isolation, Today, inbox triage, tasks, projects, goals
+- Calendar **month grid** with create/edit/delete
+- Habits (pause/resume), journal edit, growth, professional, notes, learning, life areas
+- Free AI + scoped workspace memory
+- Search across tasks/notes/goals/calendar/habits/journal/commitments with navigation
+- Notifications + automation cues (overdue, habits, inbox backlog, goals without tasks)
+- Writable daily/weekly reviews (saved to journal)
 - Integrations: ICS file, remote feed, Google/Outlook OAuth (PREMIUM + credentials)
-- Hardening: headers, auth rate limits, backups, actuator, Playwright/axe smoke
+- Hardening, backups, actuator, Playwright/axe smoke
 - Commercial: plans/entitlements, invites, tenants, onboarding, account export/delete
 - Packaging: H2 local, Postgres profile, Docker Compose multi-user stack
 
@@ -27,4 +31,4 @@ docker compose up -d db
 ./scripts/start.sh --postgres --wait
 ```
 
-Version: **1.0.0** (`GET /actuator/info`).
+Version: **1.1.0** (`GET /actuator/info`).

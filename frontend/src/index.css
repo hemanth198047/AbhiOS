@@ -520,6 +520,81 @@ p {
   position: relative;
   color: var(--ink-soft);
 }
+.notif-dot {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--terracotta, #c45c48);
+  box-shadow: 0 0 0 2px var(--paper);
+}
+
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 1px;
+  background: var(--line);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+.calendar-dow {
+  background: var(--bg-muted);
+  padding: 0.55rem 0.4rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--ink-soft);
+  text-align: center;
+}
+.calendar-cell {
+  min-height: 6.5rem;
+  background: var(--paper);
+  padding: 0.4rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+.calendar-cell.empty-cell {
+  background: color-mix(in srgb, var(--bg-muted) 70%, var(--paper));
+}
+.calendar-daynum {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+.calendar-events {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-height: 0;
+}
+.calendar-chip {
+  border: 0;
+  background: color-mix(in srgb, var(--green) 16%, var(--paper));
+  color: var(--ink);
+  font-size: 0.72rem;
+  text-align: left;
+  padding: 0.2rem 0.35rem;
+  border-radius: 4px;
+  cursor: pointer;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.calendar-chip:hover {
+  background: color-mix(in srgb, var(--green) 28%, var(--paper));
+}
+
+@media (max-width: 720px) {
+  .calendar-cell {
+    min-height: 4.5rem;
+  }
+  .calendar-chip {
+    font-size: 0.65rem;
+  }
+}
 .icon-button:hover,
 .user-button:hover {
   background: rgba(42, 83, 70, 0.06);

@@ -1,4 +1,5 @@
 import { type FormEvent, useEffect, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { api } from "../api/client";
 import { useAuth } from "../store/auth";
 import { useWorkspaceStore } from "../store/workspace";
@@ -34,9 +35,11 @@ type AiSettings = {
 
 export function SettingsPage() {
   const token = useAuth((s) => s.token)!;
+  const [searchParams, setSearchParams] = useSearchParams();
   const { workspaces, setWorkspaces, activeWorkspaceId } = useWorkspaceStore();
   const [name, setName] = useState("");
   const [color, setColor] = useState(EXAMPLE_COLORS[0]);
+  const [renameDrafts, setRenameDrafts] = useState<Record<string, string>>({});
   const [error, setError] = useState<string | null>(null);
   const [exportPreview, setExportPreview] = useState<string | null>(null);
   const [templates, setTemplates] = useState<{ key: string; name: string; description: string }[]>([]);
@@ -97,6 +100,21 @@ export function SettingsPage() {
       .then(setIntegrations)
       .catch((err) => setError(err instanceof Error ? err.message : "Failed to load integrations"));
   }, [token, activeWorkspaceId]);
+
+  useEffect(() => {
+    const oauth = searchParams.get("oauth");
+    const status = searchParams.get("status");
+    if (!oauth && !status) return;
+    if (status === "connected") {
+      setIcsMsg(`${oauth ?? "Calendar"} connected. Use Sync to pull events (PREMIUM + credentials required).`);
+    } else if (status) {
+      setIcsMsg(`OAuth status: ${status}`);
+    }
+    const next = new URLSearchParams(searchParams);
+    next.delete("oauth");
+    next.delete("status");
+    setSearchParams(next, { replace: true });
+  }, [searchParams, setSearchParams]);
 
   async function loadAi() {
     try {
@@ -680,11 +698,63 @@ export function SettingsPage() {
         <div className="list">
           {workspaces.map((w) => (
             <div className="list-item" key={w.id}>
-              <div className="row">
-                <span className="workspace-dot" style={{ background: w.color || "#2F6F68" }} />
-                <strong>{w.name}</strong>
+              <div className="stack" style={{ flex: 1, gap: 8 }}>
+                <div className="row">
+                  <span className="workspace-dot" style={{ background: w.color || "#2F6F68" }} />
+                  <strong>{w.name}</strong>
+                  <span className="muted">{w.slug}</span>
+                </div>
+                <div className="row" style={{ flexWrap: "wrap", gap: 8 }}>
+                  <input
+                    value={renameDrafts[w.id] ?? w.name}
+                    onChange={(e) => setRenameDrafts((prev) => ({ ...prev, [w.id]: e.target.value }))}
+                    aria-label={`Rename ${w.name}`}
+                  />
+                  <button
+                    className="btn secondary"
+                    type="button"
+                    onClick={async () => {
+                      const nextName = (renameDrafts[w.id] ?? w.name).trim();
+                      if (!nextName) return;
+                      try {
+                        await api.updateWorkspace(token, w.id, {
+                          name: nextName,
+                          description: w.description,
+                          color: w.color,
+                        });
+                        const list = await api.listWorkspaces(token);
+                        setWorkspaces(list);
+                        setError(null);
+                      } catch (err) {
+                        setError(err instanceof Error ? err.message : "Rename failed");
+                      }
+                    }}
+                  >
+                    Rename
+                  </button>
+                  <button
+                    className="btn ghost"
+                    type="button"
+                    onClick={async () => {
+                      if (!window.confirm(`Archive workspace “${w.name}”?`)) return;
+                      try {
+                        await api.updateWorkspace(token, w.id, {
+                          name: w.name,
+                          description: w.description,
+                          color: w.color,
+                          archived: true,
+                        });
+                        const list = await api.listWorkspaces(token);
+                        setWorkspaces(list);
+                      } catch (err) {
+                        setError(err instanceof Error ? err.message : "Archive failed");
+                      }
+                    }}
+                  >
+                    Archive
+                  </button>
+                </div>
               </div>
-              <span className="muted">{w.slug}</span>
             </div>
           ))}
         </div>

@@ -75,6 +75,15 @@ public class TaskService {
         return toResponse(task);
     }
 
+    @Transactional
+    public void delete(UUID userId, UUID workspaceId, UUID taskId) {
+        workspaceAccessService.requireMembership(workspaceId, userId);
+        Task task = taskRepository
+                .findByIdAndWorkspaceId(taskId, workspaceId)
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Task not found"));
+        taskRepository.delete(task);
+    }
+
     @Transactional(readOnly = true)
     public List<TaskDtos.TaskResponse> search(UUID userId, UUID workspaceId, String q) {
         workspaceAccessService.requireMembership(workspaceId, userId);

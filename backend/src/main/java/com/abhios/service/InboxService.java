@@ -1,12 +1,18 @@
 package com.abhios.service;
 
+import com.abhios.api.dto.CalendarDtos;
+import com.abhios.api.dto.GoalDtos;
 import com.abhios.api.dto.InboxDtos;
+import com.abhios.api.dto.NoteDtos;
 import com.abhios.api.dto.TaskDtos;
+import com.abhios.domain.calendar.CalendarEventType;
 import com.abhios.domain.inbox.InboxItem;
 import com.abhios.domain.inbox.InboxItemRepository;
 import com.abhios.domain.inbox.InboxStatus;
+import com.abhios.domain.note.NoteType;
 import com.abhios.domain.task.TaskPriority;
 import com.abhios.exception.ApiException;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
@@ -21,16 +27,25 @@ public class InboxService {
     private final InboxClassifier inboxClassifier;
     private final WorkspaceAccessService workspaceAccessService;
     private final TaskService taskService;
+    private final GoalService goalService;
+    private final NoteService noteService;
+    private final CalendarService calendarService;
 
     public InboxService(
             InboxItemRepository inboxItemRepository,
             InboxClassifier inboxClassifier,
             WorkspaceAccessService workspaceAccessService,
-            TaskService taskService) {
+            TaskService taskService,
+            GoalService goalService,
+            NoteService noteService,
+            CalendarService calendarService) {
         this.inboxItemRepository = inboxItemRepository;
         this.inboxClassifier = inboxClassifier;
         this.workspaceAccessService = workspaceAccessService;
         this.taskService = taskService;
+        this.goalService = goalService;
+        this.noteService = noteService;
+        this.calendarService = calendarService;
     }
 
     @Transactional
@@ -77,13 +92,10 @@ public class InboxService {
             item.trash(now);
             return toResponse(item);
         }
-        if (!"CREATE_TASK".equals(action)) {
-            throw new ApiException(HttpStatus.BAD_REQUEST, "Unsupported action");
-        }
 
         UUID workspaceId = request.workspaceId() != null ? request.workspaceId() : item.getWorkspaceId();
         if (workspaceId == null) {
-            throw new ApiException(HttpStatus.BAD_REQUEST, "workspaceId required to create a task");
+            throw new ApiException(HttpStatus.BAD_REQUEST, "workspaceId required to process this item");
         }
         workspaceAccessService.requireMembership(workspaceId, userId);
 
@@ -95,10 +107,68 @@ public class InboxService {
                 : (item.getSuggestedPriority() != null ? item.getSuggestedPriority() : TaskPriority.NONE);
         Instant dueAt = request.dueAt() != null ? request.dueAt() : item.getSuggestedDueAt();
 
-        TaskDtos.TaskResponse task = taskService.create(
-                userId, workspaceId, new TaskDtos.CreateTaskRequest(title, item.getRawText(), priority, dueAt, null));
-        item.markProcessed("TASK", task.id(), now);
-        return toResponse(item);
+        return switch (action) {
+            case "CREATE_TASK" -> {
+                TaskDtos.TaskResponse task = taskService.create(
+                        userId,
+                        workspaceId,
+                        new TaskDtos.CreateTaskRequest(title, item.getRawText(), priority, dueAt, null));
+                item.markProcessed("TASK", task.id(), now);
+                yield toResponse(item);
+            }
+            case "CREATE_GOAL" -> {
+                GoalDtos.GoalResponse goal = goalService.create(
+                        userId,
+                        workspaceId,
+                        new GoalDtos.CreateGoalRequest(
+                                title,
+                                item.getRawText(),
+                                null,
+                                "PERSONAL",
+                                null,
+                                null,
+                                null,
+                                null,
+                                null,
+                                null,
+                                null,
+                                null));
+                item.markProcessed("GOAL", goal.id(), now);
+                yield toResponse(item);
+            }
+            case "CREATE_NOTE" -> {
+                NoteDtos.NoteResponse note = noteService.create(
+                        userId,
+                        workspaceId,
+                        new NoteDtos.CreateNoteRequest(
+                                title.length() > 300 ? title.substring(0, 300) : title,
+                                item.getRawText(),
+                                NoteType.FLEETING,
+                                null,
+                                false,
+                                false));
+                item.markProcessed("NOTE", note.id(), now);
+                yield toResponse(item);
+            }
+            case "CREATE_REMINDER" -> {
+                Instant start = dueAt != null ? dueAt : now.plus(Duration.ofHours(1));
+                Instant end = start.plus(Duration.ofMinutes(30));
+                CalendarDtos.EventResponse event = calendarService.create(
+                        userId,
+                        workspaceId,
+                        new CalendarDtos.CreateEventRequest(
+                                title,
+                                item.getRawText(),
+                                start,
+                                end,
+                                false,
+                                CalendarEventType.PERSONAL,
+                                null));
+                item.markProcessed("REMINDER", event.id(), now);
+                yield toResponse(item);
+            }
+            default -> throw new ApiException(HttpStatus.BAD_REQUEST, "Unsupported action");
+        };
     }
 
     private InboxDtos.InboxItemResponse toResponse(InboxItem item) {

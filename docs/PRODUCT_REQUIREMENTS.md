@@ -2,24 +2,27 @@
 
 Full authority: `MASTER_PRODUCT_PROMPT.md`.
 
-## MVP (Phase 1)
+## MVP + daily-use completion
 
 | ID | Requirement | Status |
 |----|-------------|--------|
-| PR-AUTH | Local register/login | In development |
-| PR-WS | Configurable workspaces + switcher | In development |
-| PR-ISO | Cross-workspace data isolation | In development |
-| PR-INBOX | Universal text capture | In development |
-| PR-TASK | Tasks with due/priority/status | In development |
-| PR-PROJ | Basic projects | In development |
-| PR-TODAY | Today priorities / overdue | In development |
-| PR-SEARCH | Workspace-scoped keyword search | In development |
-| PR-EXPORT | JSON export | In development |
+| PR-AUTH | Local register/login | Done |
+| PR-WS | Configurable workspaces + switcher + rename/archive | Done |
+| PR-ISO | Cross-workspace data isolation | Done |
+| PR-INBOX | Universal text capture + triage (task/goal/note/reminder) | Done |
+| PR-TASK | Tasks with due/priority/status/project/edit/delete | Done |
+| PR-PROJ | Projects as containers with edit/archive | Done |
+| PR-TODAY | Today priorities / overdue | Done |
+| PR-CAL | Calendar month grid + CRUD | Done |
+| PR-SEARCH | Workspace-scoped search with navigation | Done |
+| PR-NOTIFY | Attention notifications + automation cues | Done |
+| PR-REVIEW | Daily/weekly reviews with saved answers | Done |
+| PR-EXPORT | JSON export + account export/delete | Done |
 | PR-INDEP | No dependency on other owner apps | Accepted by design |
 
 ## Explicit non-goals (now)
 
-- Payments, multi-tenant SaaS
-- Paid AI APIs
-- Corporate SSO integrations
+- Card payments / Stripe (local billing adapter is enough for self-host)
+- Paid AI APIs by default
+- Corporate SSO
 - Hardcoded Personal/Wissen/Morgan product logic

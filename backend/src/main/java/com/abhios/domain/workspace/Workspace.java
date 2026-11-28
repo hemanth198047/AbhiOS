@@ -112,6 +112,15 @@ public class Workspace {
         this.updatedAt = Instant.now();
     }
 
+    public void updateDetails(String name, String description, String color, Instant now) {
+        this.name = name;
+        this.description = description;
+        if (color != null && !color.isBlank()) {
+            this.color = color;
+        }
+        this.updatedAt = now;
+    }
+
     public void archive(Instant now) {
         this.archived = true;
         this.updatedAt = now;
