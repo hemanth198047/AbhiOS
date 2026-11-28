@@ -129,8 +129,8 @@ export function TodayPage() {
                   ))}
                 </div>
               )}
-              <Link className="view-link" to="/tasks" style={{ display: "inline-flex", marginTop: 14, color: "var(--green)", fontWeight: 700, fontSize: 12 }}>
-                View tasks <Icon name="chevron" size={14} />
+              <Link className="view-link" to="/tasks" style={{ display: "inline-flex", alignItems: "center", gap: 4, marginTop: 14, color: "var(--green)", fontWeight: 700, fontSize: "var(--text-sm)" }}>
+                View tasks <Icon name="chevron" size={16} />
               </Link>
             </section>
 
@@ -155,8 +155,8 @@ export function TodayPage() {
                   ))}
                 </div>
               )}
-              <Link className="view-link" to="/goals" style={{ display: "inline-flex", marginTop: 14, color: "var(--green)", fontWeight: 700, fontSize: 12 }}>
-                View goals <Icon name="chevron" size={14} />
+              <Link className="view-link" to="/goals" style={{ display: "inline-flex", alignItems: "center", gap: 4, marginTop: 14, color: "var(--green)", fontWeight: 700, fontSize: "var(--text-sm)" }}>
+                View goals <Icon name="chevron" size={16} />
               </Link>
             </section>
 
@@ -190,9 +190,9 @@ export function TodayPage() {
             </section>
 
             <section className="reflection-card">
-              <div className="reflection-top" style={{ display: "flex", justifyContent: "space-between", color: "#76697e", fontSize: 11, fontWeight: 700, letterSpacing: "0.09em" }}>
-                <span style={{ display: "flex", alignItems: "center", gap: 7 }}>
-                  <Icon name="spark" size={16} />
+              <div className="reflection-top" style={{ display: "flex", justifyContent: "space-between", color: "#5d5166", fontSize: "var(--text-xs)", fontWeight: 700, letterSpacing: "0.08em" }}>
+                <span style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                  <Icon name="spark" size={18} />
                   A NOTE FROM YOUR SYSTEM
                 </span>
               </div>

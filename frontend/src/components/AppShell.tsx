@@ -12,18 +12,18 @@ const primaryNav: { to: string; label: string; icon: IconName; end?: boolean }[]
   { to: "/journal", label: "Reflections", icon: "reflect" },
 ];
 
-const captureNav: { to: string; label: string; icon: IconName; dot?: string }[] = [
-  { to: "/inbox", label: "Inbox", icon: "inbox", dot: "coral" },
-  { to: "/tasks", label: "Tasks", icon: "tasks", dot: "mint" },
-  { to: "/projects", label: "Projects", icon: "projects", dot: "yellow" },
+const captureNav: { to: string; label: string; icon: IconName }[] = [
+  { to: "/inbox", label: "Inbox", icon: "inbox" },
+  { to: "/tasks", label: "Tasks", icon: "tasks" },
+  { to: "/projects", label: "Projects", icon: "projects" },
 ];
 
-const moreNav: { to: string; label: string; icon: IconName; dot?: string }[] = [
-  { to: "/growth", label: "Growth", icon: "growth", dot: "lavender" },
-  { to: "/pro", label: "Professional", icon: "pro", dot: "coral" },
-  { to: "/notes", label: "Notes", icon: "notes", dot: "blue" },
-  { to: "/learning", label: "Learning", icon: "learning", dot: "mint" },
-  { to: "/reviews", label: "Reviews", icon: "reviews", dot: "yellow" },
+const moreNav: { to: string; label: string; icon: IconName }[] = [
+  { to: "/growth", label: "Growth", icon: "growth" },
+  { to: "/pro", label: "Professional", icon: "pro" },
+  { to: "/notes", label: "Notes", icon: "notes" },
+  { to: "/learning", label: "Learning", icon: "learning" },
+  { to: "/reviews", label: "Reviews", icon: "reviews" },
   { to: "/settings", label: "Settings", icon: "settings" },
 ];
 
@@ -43,7 +43,6 @@ export function AppShell() {
   const navigate = useNavigate();
   const { displayName, clear } = useAuth();
   const { workspaces, activeWorkspaceId, setActiveWorkspaceId } = useWorkspaceStore();
-  const active = workspaces.find((w) => w.id === activeWorkspaceId);
   const [query, setQuery] = useState("");
 
   const greetingName = useMemo(() => displayName?.split(/\s+/)[0] ?? "there", [displayName]);
@@ -56,34 +55,44 @@ export function AppShell() {
 
   return (
     <div className="app-shell">
-      <aside className="sidebar">
+      <a className="skip-link" href="#main-content">
+        Skip to main content
+      </a>
+
+      <aside className="sidebar" aria-label="Application">
         <div className="brand">
           <AbhiOSMark />
           <span>AbhiOS</span>
         </div>
 
         <div className="workspace-switcher">
-          <span className="avatar">{initials(displayName)}</span>
-          <span className="workspace-meta">
-            <b>{displayName ?? "You"}</b>
-            <small>{active?.name ?? "Select workspace"}</small>
+          <span className="avatar" aria-hidden="true">
+            {initials(displayName)}
           </span>
-          <Icon name="chevron" size={14} />
-          <select
-            aria-label="Workspace"
-            value={activeWorkspaceId ?? ""}
-            onChange={(e) => setActiveWorkspaceId(e.target.value || null)}
-          >
-            {workspaces.map((w) => (
-              <option key={w.id} value={w.id}>
-                {w.name}
-              </option>
-            ))}
-          </select>
+          <span className="workspace-meta">
+            <b title={displayName ?? undefined}>{displayName ?? "You"}</b>
+            <label className="workspace-select-label">
+              <span className="visually-hidden">Active workspace</span>
+              <select
+                aria-label="Active workspace"
+                value={activeWorkspaceId ?? ""}
+                onChange={(e) => setActiveWorkspaceId(e.target.value || null)}
+              >
+                {workspaces.length === 0 && <option value="">No workspace yet</option>}
+                {workspaces.map((w) => (
+                  <option key={w.id} value={w.id}>
+                    {w.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </span>
         </div>
 
-        <nav className="primary-nav" aria-label="Primary">
-          <span className="nav-label">Workspace</span>
+        <nav className="primary-nav" aria-label="Workspace">
+          <span className="nav-label" id="nav-workspace">
+            Workspace
+          </span>
           {primaryNav.map((item) => (
             <NavLink
               key={item.to}
@@ -91,13 +100,13 @@ export function AppShell() {
               end={item.end}
               className={({ isActive }) => `nav-link${isActive ? " active" : ""}`}
             >
-              <Icon name={item.icon} size={18} />
+              <Icon name={item.icon} size={20} />
               <span>{item.label}</span>
             </NavLink>
           ))}
         </nav>
 
-        <div className="sidebar-section">
+        <nav className="sidebar-section" aria-label="Capture">
           <span className="nav-label">Capture</span>
           {captureNav.map((item) => (
             <NavLink
@@ -105,13 +114,13 @@ export function AppShell() {
               to={item.to}
               className={({ isActive }) => `nav-link${isActive ? " active" : ""}`}
             >
-              {item.dot ? <i className={`area-dot ${item.dot}`} /> : <Icon name={item.icon} size={16} />}
+              <Icon name={item.icon} size={20} />
               <span>{item.label}</span>
             </NavLink>
           ))}
-        </div>
+        </nav>
 
-        <div className="sidebar-section">
+        <nav className="sidebar-section" aria-label="More">
           <span className="nav-label">More</span>
           {moreNav.map((item) => (
             <NavLink
@@ -119,11 +128,11 @@ export function AppShell() {
               to={item.to}
               className={({ isActive }) => `nav-link${isActive ? " active" : ""}`}
             >
-              {item.dot ? <i className={`area-dot ${item.dot}`} /> : <Icon name={item.icon} size={16} />}
+              <Icon name={item.icon} size={20} />
               <span>{item.label}</span>
             </NavLink>
           ))}
-        </div>
+        </nav>
 
         <div className="sidebar-note">
           <AbhiOSMark />
@@ -140,37 +149,49 @@ export function AppShell() {
 
       <div className="app-content">
         <header className="topbar">
-          <button className="mobile-brand" type="button" onClick={() => navigate("/")}>
+          <button className="mobile-brand" type="button" onClick={() => navigate("/")} aria-label="AbhiOS home">
             <AbhiOSMark />
             <span>AbhiOS</span>
           </button>
-          <form className="search" onSubmit={onSearch}>
-            <Icon name="search" size={18} />
+          <form className="search" role="search" onSubmit={onSearch}>
+            <Icon name="search" size={20} />
             <input
-              aria-label="Search"
+              aria-label="Search AbhiOS"
               placeholder="Search anything…"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
             />
-            <kbd>⌘ K</kbd>
+            <kbd aria-hidden="true">⌘ K</kbd>
           </form>
           <div className="topbar-actions">
-            <button className="icon-button" type="button" aria-label="Search page" onClick={() => navigate("/search")}>
-              <Icon name="bell" size={19} />
+            <button
+              className="icon-button"
+              type="button"
+              aria-label="Open search page"
+              onClick={() => navigate("/search")}
+            >
+              <Icon name="bell" size={20} />
             </button>
-            <span className="topbar-divider" />
-            <button className="user-button" type="button" onClick={() => navigate("/settings")}>
-              <span className="avatar">{initials(displayName)}</span>
-              <Icon name="chevron" size={13} />
+            <span className="topbar-divider" aria-hidden="true" />
+            <button
+              className="user-button"
+              type="button"
+              aria-label="Open settings"
+              onClick={() => navigate("/settings")}
+            >
+              <span className="avatar" aria-hidden="true">
+                {initials(displayName)}
+              </span>
+              <Icon name="chevron" size={14} />
             </button>
           </div>
         </header>
 
-        <main className="main page-enter">
+        <main id="main-content" className="main page-enter" tabIndex={-1}>
           {workspaces.length === 0 ? (
             <div className="panel stack">
               <span className="section-kicker">GETTING STARTED</span>
-              <h1 style={{ fontSize: 28 }}>Create your first workspace</h1>
+              <h1 style={{ fontSize: "var(--text-2xl)" }}>Create your first workspace</h1>
               <p className="muted">
                 Workspaces keep Personal, client, and project contexts separate. Open Settings to add one, or wait a
                 moment while AbhiOS provisions your default space.
@@ -188,7 +209,7 @@ export function AppShell() {
       <nav className="mobile-nav" aria-label="Mobile">
         {mobileNav.map((item) => (
           <NavLink key={item.to} to={item.to} end={item.end} className={({ isActive }) => (isActive ? "active" : "")}>
-            <Icon name={item.icon} size={20} />
+            <Icon name={item.icon} size={22} />
             <span>{item.label}</span>
           </NavLink>
         ))}
