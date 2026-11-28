@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.0 — 2026-11-28
+
+- Second-brain notes: types, tags, search, and note-to-note links (workspace-isolated)
+
 ## 0.4.1 — 2026-11-28
 
 - Meetings with agenda, participants, and actions that can promote to commitments

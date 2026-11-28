@@ -1,19 +1,19 @@
 # SESSION HANDOFF
 
-**Updated:** 2026-11-28 13:35 IST (Asia/Kolkata)  
-**Phase:** Phase 4 largely complete → Phase 5 knowledge next  
+**Updated:** 2026-11-28 13:45 IST (Asia/Kolkata)  
+**Phase:** Phase 5 notes foundation started  
 **Branch:** `main` (push directly; no PRs)
 
 ## Exact next action
 
-1. Phase 5 second-brain foundation: notes with workspace isolation + basic links.
-2. Then learning roadmaps / skill tracking as capacity allows.
-3. Keep AI (Phase 6) deferred until core life OS is solid.
+1. Extend Phase 5: learning roadmaps / skill tracking / flashcards (spaced repetition later).
+2. Harden note graph UI and optional wiki-links in body.
+3. Keep AI (Phase 6) deferred.
 
 ## Done this run
 
-- Phase 3: values, reflections, Wheel of Life
-- Phase 4: stakeholders, commitments (+ Today overdue), decisions, risks, achievements, meetings (actions → commitments), Principal Architect / general professional templates
+- Phase 3–4 complete on main
+- Phase 5: workspace-scoped notes, search, note links, Notes UI, isolation tests
 
 ## Tests
 

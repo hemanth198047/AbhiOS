@@ -302,6 +302,27 @@ export type Meeting = {
   actions: MeetingAction[];
 };
 
+export type NoteLink = {
+  id: string;
+  sourceNoteId: string;
+  targetNoteId: string;
+  linkLabel?: string | null;
+};
+
+export type Note = {
+  id: string;
+  workspaceId: string;
+  title: string;
+  body: string;
+  noteType: string;
+  tags?: string | null;
+  pinned: boolean;
+  excludeFromAi: boolean;
+  createdAt: string;
+  updatedAt: string;
+  links: NoteLink[];
+};
+
 export type TodayResponse = {
   dueToday: Task[];
   overdue: Task[];
@@ -681,6 +702,33 @@ export const api = {
     request<Record<string, unknown>>(
       `/workspaces/${workspaceId}/templates/${encodeURIComponent(templateKey)}`,
       { method: "POST" },
+      token,
+    ),
+  listNotes: (token: string, workspaceId: string, q?: string) => {
+    const query = q ? `?q=${encodeURIComponent(q)}` : "";
+    return request<Note[]>(`/workspaces/${workspaceId}/notes${query}`, {}, token);
+  },
+  createNote: (
+    token: string,
+    workspaceId: string,
+    body: {
+      title: string;
+      body: string;
+      noteType?: string;
+      tags?: string;
+      pinned?: boolean;
+      excludeFromAi?: boolean;
+    },
+  ) => request<Note>(`/workspaces/${workspaceId}/notes`, { method: "POST", body: JSON.stringify(body) }, token),
+  linkNotes: (
+    token: string,
+    workspaceId: string,
+    noteId: string,
+    body: { targetNoteId: string; linkLabel?: string },
+  ) =>
+    request<NoteLink>(
+      `/workspaces/${workspaceId}/notes/${noteId}/links`,
+      { method: "POST", body: JSON.stringify(body) },
       token,
     ),
 };

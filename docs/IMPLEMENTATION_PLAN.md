@@ -14,16 +14,16 @@
 - [x] Meetings intelligence (agenda, participants, actions → commitments)
 - [x] Principal Architect + general professional templates (configurable)
 
-## Phase 5 — Knowledge and learning (next)
+## Phase 5 — Knowledge and learning
 
-- [ ] Notes / second brain
-- [ ] Linked notes
-- [ ] Learning roadmaps / skills (later)
+- [x] Notes / second brain (create, search, pin fields)
+- [x] Linked notes
+- [ ] Learning roadmaps / skills / flashcards
 
 ## Immediate next
 
-- Notes with hard workspace isolation
-- Then Phase 5 learning features
+- Learning roadmaps + skill tracking
+- Then spaced repetition / flashcards
 
 ## Deferred
 
