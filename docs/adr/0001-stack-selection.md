@@ -12,7 +12,7 @@ Environment: Java 21 available; Node 22 available; Docker/Postgres not installed
 
 ## Decision
 
-- Backend: Spring Boot 4 modular monolith (Java 21) with **Gradle**
+- Backend: Spring Boot 4 modular monolith (Java 21) with **Gradle (Groovy DSL)**
 - Frontend: React + TypeScript + Vite
 - DB: H2 file mode for zero-deps local; PostgreSQL for production profile
 - Auth: JWT + BCrypt
@@ -23,4 +23,4 @@ Environment: Java 21 available; Node 22 available; Docker/Postgres not installed
 - Fast local start without Docker
 - Postgres path remains first-class via Flyway + profile
 - Spring Boot 4 is newer — watch for API shifts vs Boot 3 docs
-- Build/run via `./gradlew` (Maven removed)
+- Build/run via `./gradlew` with `build.gradle` / `settings.gradle` (Groovy; Maven removed)

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.2 — 2026-11-28
+
+- Gradle build switched from Kotlin DSL to Groovy (`build.gradle`)
+
 ## 0.1.1 — 2026-11-28
 
 - Backend build migrated from Maven to Gradle (`./gradlew`)

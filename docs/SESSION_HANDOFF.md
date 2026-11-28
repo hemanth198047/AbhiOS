@@ -1,20 +1,19 @@
 # SESSION HANDOFF
 
-**Updated:** 2026-11-28 11:41 IST (Asia/Kolkata)  
-**Phase:** 0 done → 1 vertical slice smoke-verified  
+**Updated:** 2026-11-28 12:50 IST (Asia/Kolkata)  
+**Phase:** 0 done → 1 vertical slice smoke-verified; Phase 2 not started  
 **Branch:** `main` (owner preference: push directly to `main`; no PRs)
 
 ## Exact next action
 
-1. Browser UI polish / a11y pass on Auth + Today + Inbox.
-2. Add calendar entity + week agenda (Phase 1 remainder) **or** Goal + KR skeleton (Phase 2).
-3. Prefer calendar if personal daily usability is the priority.
+1. Resume **Phase 2 GoalOS**: life domains, goals, KRs, milestones, goal–task links, prioritization.
+2. (Optional) calendar basics for daily usability.
 
 ## Done this session
 
 - Agent docs + Cursor rules + Phase 0 research/architecture/security docs
 - Spring Boot modular monolith + Flyway + JWT + H2/Postgres profiles
-- **Migrated backend build from Maven to Gradle** (`./gradlew test` green)
+- Migrated backend build Maven → Gradle, then **Kotlin DSL → Groovy DSL**
 - React SPA: Auth, Today, Inbox, Tasks, Projects, Search, Settings/Export
 - Isolation + inbox classification tests
 - Windows scripts, docker-compose, README
