@@ -56,3 +56,4 @@ coverage/
 # AbhiOS runtime
 backend/data/
 frontend/dist/
+.abhios/

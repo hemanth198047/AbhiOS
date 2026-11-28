@@ -9,23 +9,32 @@ Intelligent personal life management, professional productivity, goal achievemen
 Requirements: **Java 21**, **Node.js 22+**. PostgreSQL/Docker optional.
 
 ```bash
-# Backend (H2 file DB under backend/data)
-cd backend
-./gradlew bootRun
+# One-shot start (checks deps, installs frontend packages if needed,
+# starts backend + frontend, waits for health)
+./scripts/start.sh
 
-# Frontend
-cd frontend
-npm install
-npm run dev
+# Stop
+./scripts/stop.sh
+
+# Optional first-time build/verify
+./scripts/setup.sh
 ```
 
 - App: http://localhost:5173  
 - API: http://localhost:8080  
 - Health: http://localhost:8080/actuator/health  
+- Logs: `.abhios/logs/`
+
+Default DB is **H2** under `backend/data` (no Docker).
+
+Postgres mode:
+
+```bash
+./scripts/start.sh --postgres   # docker compose up db + Spring profile postgres
+./scripts/stop.sh --postgres
+```
 
 Windows: `scripts/windows/setup.ps1` then `scripts/windows/start.ps1`.
-
-Postgres: `docker compose up -d db` then run backend with `SPRING_PROFILES_ACTIVE=postgres`.
 
 ## What works now (Phase 1 vertical slice)
 
