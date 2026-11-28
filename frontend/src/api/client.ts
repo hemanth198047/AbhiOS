@@ -781,6 +781,17 @@ export const api = {
     ),
   listValues: (token: string, workspaceId: string) =>
     request<PersonalValue[]>(`/workspaces/${workspaceId}/values`, {}, token),
+  updateValue: (
+    token: string,
+    workspaceId: string,
+    valueId: string,
+    body: { name: string; description?: string | null; rankOrder?: number },
+  ) =>
+    request<PersonalValue>(
+      `/workspaces/${workspaceId}/values/${valueId}`,
+      { method: "PUT", body: JSON.stringify(body) },
+      token,
+    ),
   createValue: (
     token: string,
     workspaceId: string,
@@ -1017,6 +1028,24 @@ export const api = {
       status?: string;
     },
   ) => request<Skill>(`/workspaces/${workspaceId}/skills`, { method: "POST", body: JSON.stringify(body) }, token),
+  updateSkill: (
+    token: string,
+    workspaceId: string,
+    skillId: string,
+    body: {
+      name: string;
+      category?: string | null;
+      description?: string | null;
+      currentLevel?: number;
+      targetLevel?: number;
+      status?: string;
+    },
+  ) =>
+    request<Skill>(
+      `/workspaces/${workspaceId}/skills/${skillId}`,
+      { method: "PUT", body: JSON.stringify(body) },
+      token,
+    ),
   listRoadmaps: (token: string, workspaceId: string) =>
     request<LearningRoadmap[]>(`/workspaces/${workspaceId}/learning-roadmaps`, {}, token),
   createRoadmap: (

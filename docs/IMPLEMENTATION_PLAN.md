@@ -1,15 +1,11 @@
 # Implementation Plan
 
-## Complete — AbhiOS 1.2
+## COMPLETE — AbhiOS 1.3.0
 
-- [x] Phases 0–10
-- [x] Daily-use CRUD depth
-- [x] Subtasks + recurring tasks/events
-- [x] Notes/goals/today/life polish
-- [x] Authenticated Playwright smoke
+All planned phases and daily-use polish are done. Spacing/density finalized for professional everyday use.
 
-## Optional later (not blocking)
+## Optional later (not blocking declaration)
 
-- Real payment provider adapter (Stripe/etc.) when requested
+- Stripe / PSP `BillingProvider`
 - File attachments
 - Visual knowledge-graph canvas

@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.3.0 — 2026-11-28
+
+- Professional UI density: tighter sidebar, topbar, panels, lists, type scale
+- Learning skill level-up; Growth value rank adjust
+- Application declared complete for personal + self-host use
+
 ## 1.2.0 — 2026-11-28
 
 - Subtasks and recurring tasks (next occurrence on complete)

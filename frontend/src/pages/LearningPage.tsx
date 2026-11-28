@@ -80,6 +80,26 @@ export function LearningPage() {
                   Level {s.currentLevel} → {s.targetLevel} · {s.status}
                 </p>
               </div>
+              <div className="row" style={{ gap: 6 }}>
+                <button
+                  className="btn ghost"
+                  type="button"
+                  onClick={async () => {
+                    const next = Math.min(10, (s.currentLevel ?? 0) + 1);
+                    await api.updateSkill(token, activeWorkspaceId, s.id, {
+                      name: s.name,
+                      category: s.category,
+                      description: s.description,
+                      currentLevel: next,
+                      targetLevel: s.targetLevel,
+                      status: next >= (s.targetLevel ?? 10) ? "PROFICIENT" : s.status,
+                    });
+                    await refresh();
+                  }}
+                >
+                  +1 level
+                </button>
+              </div>
             </div>
           ))}
         </div>

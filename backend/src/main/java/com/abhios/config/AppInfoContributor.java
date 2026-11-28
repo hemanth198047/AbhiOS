@@ -14,8 +14,8 @@ public class AppInfoContributor implements InfoContributor {
                 "abhios",
                 Map.of(
                         "product", "AbhiOS",
-                        "phase", "10-complete",
-                        "version", "1.2.0",
+                        "phase", "complete",
+                        "version", "1.3.0",
                         "aiDefault", "deterministic-local (free)",
                         "paidAiRequired", false));
     }

@@ -1,30 +1,29 @@
-# AbhiOS 1.2 — Complete
+# AbhiOS — Application Complete
 
-AbhiOS phases **0–10** plus daily-use depth and remaining product polish are implemented.
+**Version 1.3.0** — ready to declare complete for personal use and commercial self-host.
 
-## Product surface
+## Done
 
-- Auth, workspaces (rename/archive), isolation, Today (inline complete), inbox triage
-- Tasks with due/project/status, **subtasks**, **recurrence** (spawn next on complete)
-- Calendar **month grid** + CRUD + **recurring series** (materialized occurrences)
-- Habits, journal, goals (KR/milestone progress), projects, notes (edit/pin/delete/link)
-- Life areas with reopen/delete; growth, professional, learning, memory
-- Free AI + scoped workspace memory
-- Search with navigation; notifications + automation cues; writable reviews
-- Integrations: ICS, feeds, Google/Outlook OAuth (PREMIUM + credentials)
-- Commercial: plans, invites, tenants, onboarding, account export/delete
-- Hardening, backups, Docker Compose, Playwright auth + a11y smoke
+- Full product surface: Today, inbox, tasks (subtasks + recurrence), projects, goals, calendar month grid + series, habits, journal, growth, professional, notes, learning, life areas, memory, reviews, search, notifications
+- Free AI (deterministic + optional Ollama) with scoped memory
+- Integrations: ICS file/feed + Google/Outlook OAuth (PREMIUM + credentials)
+- Commercial foundations: plans, invites, tenants, onboarding, account export/delete
+- Hardening, backups, Docker Compose, Playwright a11y + authenticated smoke
+- Dense professional UI density (tightened spacing for everyday use)
 
-## Intentionally adapter-based / out of band
+## Intentionally not included
 
-- **Billing:** local adapter only (no Stripe until requested)
-- **OAuth calendars:** your own client credentials
-- **Attachments / full knowledge graph UI:** link graph is sufficient for 1.2; file attachments deferred
+| Item | Why |
+|------|-----|
+| Stripe / card payments | Local billing adapter is enough for self-host; PSP when you monetize |
+| File attachments | Out of scope for 1.x OS core |
+| Visual knowledge-graph canvas | Notes linking covers the need |
 
 ## Run
 
 ```bash
 ./scripts/start.sh --wait
+# App: http://localhost:5173
 ```
 
-Version: **1.2.0** (`GET /actuator/info`).
+`GET /actuator/info` → `abhios.version` = **1.3.0**.

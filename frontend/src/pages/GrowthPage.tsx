@@ -139,6 +139,21 @@ export function GrowthPage() {
                 </strong>
                 {v.description && <p className="muted">{v.description}</p>}
               </div>
+              <button
+                className="btn ghost"
+                type="button"
+                onClick={async () => {
+                  if (!activeWorkspaceId) return;
+                  await api.updateValue(token, activeWorkspaceId, v.id, {
+                    name: v.name,
+                    description: v.description,
+                    rankOrder: Math.max(1, (v.rankOrder ?? 1) - 1),
+                  });
+                  await refresh();
+                }}
+              >
+                Raise rank
+              </button>
             </div>
           ))}
         </div>

@@ -1,16 +1,9 @@
 # Test Results
 
-## 2026-11-28 — AbhiOS 1.2
-
-### Backend (`./gradlew test`)
-
-| Suite | Result |
-|-------|--------|
-| Full Gradle suite incl. `DailyUseIT` (subtasks/recurrence), commercial, hardening | Pass |
-
-### Frontend
+## 2026-11-28 — AbhiOS 1.3.0 (complete)
 
 | Check | Result |
 |-------|--------|
+| `./gradlew test` | Pass |
 | `npm run build` | Pass |
-| `npm run test:e2e` (a11y + authenticated smoke) | Pass |
+| `npm run test:e2e` (4 tests) | Pass |
