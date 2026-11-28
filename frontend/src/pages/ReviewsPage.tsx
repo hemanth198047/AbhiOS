@@ -48,7 +48,12 @@ export function ReviewsPage() {
 
   return (
     <div className="stack">
-      <PageHeader kicker="REVIEWS" title="Reviews" subtitle="Guided daily and weekly reflection — write answers and close the loop." />
+      <PageHeader
+        icon="reviews"
+        kicker="REVIEWS"
+        title="Reviews"
+        subtitle="Answer a few prompts — save to journal and close the loop for the day or week."
+      />
       {error && <p className="error">{error}</p>}
       {msg && <p className="muted">{msg}</p>}
 

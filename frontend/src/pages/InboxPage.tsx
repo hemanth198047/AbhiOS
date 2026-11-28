@@ -2,6 +2,7 @@ import { type FormEvent, useCallback, useEffect, useState } from "react";
 import { api, type InboxItem } from "../api/client";
 import { useAuth } from "../store/auth";
 import { useWorkspaceStore } from "../store/workspace";
+import { EmptyState } from "../components/EmptyState";
 import { PageHeader } from "../components/PageHeader";
 
 type Action = "CREATE_TASK" | "CREATE_GOAL" | "CREATE_NOTE" | "CREATE_REMINDER" | "TRASH";
@@ -60,9 +61,14 @@ export function InboxPage() {
 
   return (
     <div className="stack">
-      <PageHeader kicker="CAPTURE" title="Inbox" subtitle="Capture first. Clarify later. Never lose a commitment." />
+      <PageHeader
+        icon="inbox"
+        kicker="CAPTURE"
+        title="Inbox"
+        subtitle="Park a thought in one step — then turn it into a task, goal, note, or reminder."
+      />
 
-      <form className="panel stack" onSubmit={onCapture}>
+      <form className="panel stack tone-mint" onSubmit={onCapture}>
         <label className="field">
           <span>Quick capture</span>
           <textarea
@@ -84,7 +90,11 @@ export function InboxPage() {
 
       <section className="stack">
         {items.length === 0 ? (
-          <div className="empty">Inbox zero. Capture the next thought when it arrives.</div>
+          <EmptyState
+            icon="check"
+            title="Inbox zero"
+            hint="Capture the next thought when it arrives — AbhiOS will suggest how to clarify it."
+          />
         ) : (
           <div className="list">
             {items.map((item) => (

@@ -2,6 +2,7 @@ import { type FormEvent, useCallback, useEffect, useMemo, useState } from "react
 import { api, type CalendarEvent } from "../api/client";
 import { useAuth } from "../store/auth";
 import { useWorkspaceStore } from "../store/workspace";
+import { EmptyState } from "../components/EmptyState";
 import { PageHeader } from "../components/PageHeader";
 
 function defaultStart() {
@@ -139,7 +140,12 @@ export function CalendarPage() {
 
   return (
     <div className="stack">
-      <PageHeader kicker="PLAN" title="Calendar" subtitle="Month grid with create, edit, and delete for this workspace." />
+      <PageHeader
+        icon="calendar"
+        kicker="PLAN"
+        title="Calendar"
+        subtitle="Block focus and meetings so Today can warn you when the day is overloaded."
+      />
       {error && <p className="error">{error}</p>}
 
       <div className="panel row" style={{ justifyContent: "space-between", alignItems: "center" }}>
@@ -241,7 +247,13 @@ export function CalendarPage() {
       </form>
 
       <section className="list">
-        {events.length === 0 && <div className="empty">No events this month.</div>}
+        {events.length === 0 && (
+          <EmptyState
+            icon="calendar"
+            title="No events this month"
+            hint="Add a focus or meeting block so the month has a shape."
+          />
+        )}
         {events.map((ev) => (
           <div className="list-item" key={ev.id}>
             <div>

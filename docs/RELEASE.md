@@ -2,7 +2,7 @@
 
 ## Version
 
-Current product version: **1.3.0** — declared complete for personal + self-host use.
+Current product version: **1.3.1** — declared complete for personal + self-host use.
 
 Reported at `GET /actuator/info` under `abhios.version`.
 

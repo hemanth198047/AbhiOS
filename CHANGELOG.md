@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.3.1 — 2026-11-28
+
+- Intuitive UX: Today quick-start rail, guided empty states, page header icons
+- Inbox nav badge, clearer list hierarchy, panel accents, and purposeful motion
+
 ## 1.3.0 — 2026-11-28
 
 - Professional UI density: tighter sidebar, topbar, panels, lists, type scale

@@ -1,8 +1,10 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { api, type TodayResponse } from "../api/client";
+import { EmptyState } from "../components/EmptyState";
 import { Icon } from "../components/Icon";
 import { PageHeader } from "../components/PageHeader";
+import { QuickStart } from "../components/QuickStart";
 import { openPomodoroWindow } from "../lib/pomodoroWindow";
 import { useAuth } from "../store/auth";
 import { useWorkspaceStore } from "../store/workspace";
@@ -91,9 +93,10 @@ export function TodayPage() {
   return (
     <div className="stack">
       <PageHeader
+        icon="sun"
         kicker={dateKicker()}
         title={`${greeting}, ${firstName}.`}
-        subtitle="Here’s what deserves your attention today."
+        subtitle="Start with one next action — capture, plan, or finish what’s overdue."
         actions={
           <>
             <button className="btn secondary" type="button" onClick={() => openPomodoroWindow()}>
@@ -122,14 +125,16 @@ export function TodayPage() {
             </button>
             <Link className="primary-button" to="/inbox">
               <Icon name="plus" size={17} />
-              Add new
+              Capture
             </Link>
           </>
         }
       />
 
+      <QuickStart />
+
       {error && (
-        <div className="panel stack">
+        <div className="panel stack tone-danger">
           <p className="error">{error}</p>
           <p className="muted">
             If you just restarted AbhiOS, sign out and sign in again. Local sessions do not survive a wiped
@@ -141,19 +146,19 @@ export function TodayPage() {
         </div>
       )}
       {assistOut && (
-        <div className="panel stack">
+        <div className="panel stack tone-mint">
           <span className="section-kicker">FREE AI ASSIST</span>
           <p>{assistOut}</p>
         </div>
       )}
       {aiMeta && <p className="muted">AI: {aiMeta}</p>}
-      {!data && !error && <p className="muted">Loading…</p>}
+      {!data && !error && <p className="muted">Loading your day…</p>}
 
       {data && (
         <>
-          <div className="day-progress">
+          <div className={`day-progress${data.capacity?.overcommitted ? " is-hot" : ""}`}>
             <div className="progress-copy">
-              <span>
+              <span className="progress-glyph">
                 <Icon name="spark" size={17} />
               </span>
               <div>
@@ -164,14 +169,14 @@ export function TodayPage() {
                 </small>
               </div>
             </div>
-            <div className="progress-bar">
+            <div className="progress-bar" aria-hidden="true">
               <i style={{ width: `${progress.pct}%` }} />
             </div>
             <b className="progress-percent">{progress.pct}%</b>
           </div>
 
           <div className="dashboard-grid">
-            <section className="panel">
+            <section className="panel panel-accent">
               <header className="panel-header">
                 <div>
                   <span className="section-kicker">MY DAY</span>
@@ -179,18 +184,29 @@ export function TodayPage() {
                 </div>
               </header>
               {data.topPriorities.length === 0 ? (
-                <div className="empty">No open tasks to score yet.</div>
+                <EmptyState
+                  icon="tasks"
+                  title="Nothing scored yet"
+                  hint="Add a task with a due date — AbhiOS ranks what deserves attention."
+                  actionLabel="Add a task"
+                  actionTo="/tasks"
+                />
               ) : (
                 <div className="list">
-                  {data.topPriorities.map((item) => (
+                  {data.topPriorities.map((item, idx) => (
                     <div className="list-item" key={item.task.id}>
-                      <div>
-                        <strong>{item.task.title}</strong>
-                        <p className="muted">{item.reasons.slice(0, 2).join(" · ")}</p>
+                      <div className="list-item-main">
+                        <span className="rank-chip" aria-hidden="true">
+                          {idx + 1}
+                        </span>
+                        <div>
+                          <strong>{item.task.title}</strong>
+                          <p className="muted">{item.reasons.slice(0, 2).join(" · ")}</p>
+                        </div>
                       </div>
                       <div className="row" style={{ gap: 6 }}>
                         <span className="pill">{Math.round(item.score)}</span>
-                        <button className="btn ghost" type="button" onClick={() => void completeTask(item.task)}>
+                        <button className="btn" type="button" onClick={() => void completeTask(item.task)}>
                           Done
                         </button>
                       </div>
@@ -198,7 +214,7 @@ export function TodayPage() {
                   ))}
                 </div>
               )}
-              <Link className="view-link" to="/tasks" style={{ display: "inline-flex", alignItems: "center", gap: 4, marginTop: 14, color: "var(--green)", fontWeight: 700, fontSize: "var(--text-sm)" }}>
+              <Link className="view-link" to="/tasks">
                 View tasks <Icon name="chevron" size={16} />
               </Link>
             </section>
@@ -211,20 +227,27 @@ export function TodayPage() {
                 </div>
               </header>
               {data.goalsNeedingAttention.length === 0 ? (
-                <div className="empty">Active goals look supported.</div>
+                <EmptyState
+                  icon="target"
+                  title="Goals look supported"
+                  hint="Link tasks to goals when you want clearer weekly focus."
+                  actionLabel="Open goals"
+                  actionTo="/goals"
+                />
               ) : (
                 <div className="list">
                   {data.goalsNeedingAttention.map((item) => (
-                    <div className="list-item" key={item.goal.id}>
+                    <Link className="list-item list-item-link" key={item.goal.id} to="/goals">
                       <div>
                         <strong>{item.goal.title}</strong>
                         <p className="muted">{item.reason}</p>
                       </div>
-                    </div>
+                      <Icon name="chevron" size={16} />
+                    </Link>
                   ))}
                 </div>
               )}
-              <Link className="view-link" to="/goals" style={{ display: "inline-flex", alignItems: "center", gap: 4, marginTop: 14, color: "var(--green)", fontWeight: 700, fontSize: "var(--text-sm)" }}>
+              <Link className="view-link" to="/goals">
                 View goals <Icon name="chevron" size={16} />
               </Link>
             </section>
@@ -240,17 +263,26 @@ export function TodayPage() {
                 </span>
               </header>
               {(data.todaysEvents ?? []).length === 0 ? (
-                <div className="empty">No calendar blocks today.</div>
+                <EmptyState
+                  icon="calendar"
+                  title="No blocks today"
+                  hint="Add a focus or meeting block so the day has a shape."
+                  actionLabel="Open calendar"
+                  actionTo="/calendar"
+                />
               ) : (
                 <div className="list">
                   {data.todaysEvents.map((ev) => (
                     <div className="list-item" key={ev.id}>
-                      <div>
-                        <strong>{ev.title}</strong>
-                        <p className="muted">
-                          {ev.eventType} · {new Date(ev.startsAt).toLocaleTimeString()} –{" "}
-                          {new Date(ev.endsAt).toLocaleTimeString()}
-                        </p>
+                      <div className="list-item-main">
+                        <span className={`event-dot type-${ev.eventType.toLowerCase()}`} aria-hidden="true" />
+                        <div>
+                          <strong>{ev.title}</strong>
+                          <p className="muted">
+                            {ev.eventType} · {new Date(ev.startsAt).toLocaleTimeString()} –{" "}
+                            {new Date(ev.endsAt).toLocaleTimeString()}
+                          </p>
+                        </div>
                       </div>
                     </div>
                   ))}
@@ -259,8 +291,8 @@ export function TodayPage() {
             </section>
 
             <section className="reflection-card">
-              <div className="reflection-top" style={{ display: "flex", justifyContent: "space-between", color: "#5d5166", fontSize: "var(--text-xs)", fontWeight: 700, letterSpacing: "0.08em" }}>
-                <span style={{ display: "flex", alignItems: "center", gap: 8 }}>
+              <div className="reflection-top">
+                <span>
                   <Icon name="spark" size={18} />
                   A NOTE FROM YOUR SYSTEM
                 </span>
@@ -291,16 +323,14 @@ export function TodayPage() {
                 <h2>Overdue & due today</h2>
               </div>
             </header>
-            <div className="row" style={{ marginBottom: 12 }}>
-              <span className="pill danger">Overdue tasks {data.overdue.length}</span>
+            <div className="stat-row">
+              <span className="pill danger">Overdue {data.overdue.length}</span>
               <span className="pill warn">Due today {data.dueToday.length}</span>
-              <span className="pill danger">
-                Overdue commitments {(data.overdueCommitments ?? []).length}
-              </span>
+              <span className="pill danger">Commitments {(data.overdueCommitments ?? []).length}</span>
             </div>
             <div className="list">
               {(data.overdueCommitments ?? []).map((c) => (
-                <div className="list-item" key={c.id}>
+                <Link className="list-item list-item-link" key={c.id} to="/pro">
                   <div>
                     <strong>{c.promiseText}</strong>
                     <p className="muted">
@@ -309,7 +339,7 @@ export function TodayPage() {
                     </p>
                   </div>
                   <span className="pill danger">{c.status}</span>
-                </div>
+                </Link>
               ))}
               {data.overdue.map((t) => (
                 <div className="list-item" key={t.id}>
@@ -319,7 +349,7 @@ export function TodayPage() {
                   </div>
                   <div className="row" style={{ gap: 6 }}>
                     <span className="pill danger">Overdue</span>
-                    <button className="btn ghost" type="button" onClick={() => void completeTask(t)}>
+                    <button className="btn" type="button" onClick={() => void completeTask(t)}>
                       Done
                     </button>
                   </div>
@@ -333,7 +363,7 @@ export function TodayPage() {
                   </div>
                   <div className="row" style={{ gap: 6 }}>
                     <span className="pill warn">Today</span>
-                    <button className="btn ghost" type="button" onClick={() => void completeTask(t)}>
+                    <button className="btn" type="button" onClick={() => void completeTask(t)}>
                       Done
                     </button>
                   </div>
@@ -342,7 +372,13 @@ export function TodayPage() {
               {data.overdue.length === 0 &&
                 data.dueToday.length === 0 &&
                 (data.overdueCommitments ?? []).length === 0 && (
-                  <div className="empty">Nothing overdue. Protect that calm.</div>
+                  <EmptyState
+                    icon="check"
+                    title="Nothing overdue"
+                    hint="Protect that calm — or capture the next commitment before it slips."
+                    actionLabel="Capture something"
+                    actionTo="/inbox"
+                  />
                 )}
             </div>
           </section>

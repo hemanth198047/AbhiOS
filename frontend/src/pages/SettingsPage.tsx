@@ -203,6 +203,7 @@ export function SettingsPage() {
   return (
     <div className="stack">
       <PageHeader
+        icon="settings"
         kicker="PREFERENCES"
         title="Settings"
         subtitle="Workspaces, free AI models, integrations, and export — paid AI stays off unless you add it later."

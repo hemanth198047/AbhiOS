@@ -9,6 +9,7 @@ import {
 } from "../api/client";
 import { useAuth } from "../store/auth";
 import { useWorkspaceStore } from "../store/workspace";
+import { EmptyState } from "../components/EmptyState";
 import { PageHeader } from "../components/PageHeader";
 
 export function GoalsPage() {
@@ -124,7 +125,12 @@ export function GoalsPage() {
 
   return (
     <div className="stack">
-      <PageHeader kicker="WEEKLY FOCUS" title="Goals" subtitle="Life domains, objectives, key results, and linked daily actions." />
+      <PageHeader
+        icon="target"
+        kicker="WEEKLY FOCUS"
+        title="Goals"
+        subtitle="Seed life domains, set an objective, then link daily tasks so progress stays visible."
+      />
 
       {error && <p className="error">{error}</p>}
 
@@ -136,7 +142,13 @@ export function GoalsPage() {
           </button>
         </div>
         {domains.length === 0 ? (
-          <div className="empty">No domains yet. Seed defaults or create custom domains later.</div>
+          <EmptyState
+            icon="heart"
+            title="No life domains yet"
+            hint="Seed the defaults to give goals a place in Career, Health, Family, and more."
+            actionLabel="Seed defaults"
+            onAction={() => void seedDomains()}
+          />
         ) : (
           <div className="row">
             {domains.map((d) => (
@@ -185,7 +197,11 @@ export function GoalsPage() {
       <section className="panel stack">
         <h2>Active goals</h2>
         {goals.length === 0 ? (
-          <div className="empty">No goals yet.</div>
+          <EmptyState
+            icon="target"
+            title="No goals yet"
+            hint="Create a goal above — then link tasks so Today can surface what needs attention."
+          />
         ) : (
           <div className="list">
             {goals.map((g) => (

@@ -2,6 +2,7 @@ import { type FormEvent, useCallback, useEffect, useState } from "react";
 import { api, type Note } from "../api/client";
 import { useAuth } from "../store/auth";
 import { useWorkspaceStore } from "../store/workspace";
+import { EmptyState } from "../components/EmptyState";
 import { PageHeader } from "../components/PageHeader";
 
 export function NotesPage() {
@@ -107,7 +108,12 @@ export function NotesPage() {
 
   return (
     <div className="stack">
-      <PageHeader kicker="SECOND BRAIN" title="Notes" subtitle="Edit, pin, link, and delete — workspace-isolated." />
+      <PageHeader
+        icon="notes"
+        kicker="SECOND BRAIN"
+        title="Notes"
+        subtitle="Capture lasting thoughts — pin, tag, and link notes across this workspace."
+      />
       {error && <p className="error">{error}</p>}
 
       <label className="field">
@@ -188,7 +194,13 @@ export function NotesPage() {
       </form>
 
       <div className="list">
-        {notes.length === 0 && <div className="empty">No notes yet.</div>}
+        {notes.length === 0 && (
+          <EmptyState
+            icon="notes"
+            title="No notes yet"
+            hint="Write a fleeting or permanent note above — link related ideas when they connect."
+          />
+        )}
         {notes.map((n) => (
           <div className="list-item" key={n.id}>
             <div>

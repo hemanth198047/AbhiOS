@@ -2,6 +2,7 @@ import { type FormEvent, useCallback, useEffect, useState } from "react";
 import { api, type JournalEntry } from "../api/client";
 import { useAuth } from "../store/auth";
 import { useWorkspaceStore } from "../store/workspace";
+import { EmptyState } from "../components/EmptyState";
 import { PageHeader } from "../components/PageHeader";
 
 export function JournalPage() {
@@ -54,7 +55,12 @@ export function JournalPage() {
 
   return (
     <div className="stack">
-      <PageHeader kicker="REFLECTIONS" title="Journal" subtitle="Private by default and excluded from AI processing." />
+      <PageHeader
+        icon="reflect"
+        kicker="REFLECTIONS"
+        title="Journal"
+        subtitle="Write privately — entries stay excluded from AI processing by default."
+      />
       {error && <p className="error">{error}</p>}
       <form className="panel stack" onSubmit={onSubmit}>
         <label className="field">
@@ -90,7 +96,13 @@ export function JournalPage() {
         </div>
       </form>
       <div className="list">
-        {entries.length === 0 && <div className="empty">No entries yet.</div>}
+        {entries.length === 0 && (
+          <EmptyState
+            icon="reflect"
+            title="No reflections yet"
+            hint="Capture a daily note above — gratitude, learning, or a freeform thought."
+          />
+        )}
         {entries.map((entry) => (
           <div className="list-item" key={entry.id}>
             <div>

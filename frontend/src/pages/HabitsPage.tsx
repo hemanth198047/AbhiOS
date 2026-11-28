@@ -2,6 +2,7 @@ import { type FormEvent, useCallback, useEffect, useState } from "react";
 import { api, type Habit } from "../api/client";
 import { useAuth } from "../store/auth";
 import { useWorkspaceStore } from "../store/workspace";
+import { EmptyState } from "../components/EmptyState";
 import { PageHeader } from "../components/PageHeader";
 
 export function HabitsPage() {
@@ -67,7 +68,12 @@ export function HabitsPage() {
 
   return (
     <div className="stack">
-      <PageHeader kicker="DAILY RHYTHMS" title="Habits" subtitle="Sustainable routines — pause anytime, no punishment." />
+      <PageHeader
+        icon="habit"
+        kicker="DAILY RHYTHMS"
+        title="Habits"
+        subtitle="Name a small routine, mark it done today, and pause anytime — no streaks to punish you."
+      />
       {error && <p className="error">{error}</p>}
       <form className="panel row" onSubmit={onSubmit}>
         <label className="field" style={{ flex: 1 }}>
@@ -91,7 +97,13 @@ export function HabitsPage() {
         )}
       </form>
       <div className="list">
-        {habits.length === 0 && <div className="empty">No habits yet.</div>}
+        {habits.length === 0 && (
+          <EmptyState
+            icon="habit"
+            title="No habits yet"
+            hint="Add one small daily rhythm above — consistency beats intensity."
+          />
+        )}
         {habits.map((h) => (
           <div className="list-item" key={h.id}>
             <div>

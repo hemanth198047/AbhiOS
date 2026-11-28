@@ -1,6 +1,6 @@
 # AbhiOS — Application Complete
 
-**Version 1.3.0** — ready to declare complete for personal use and commercial self-host.
+**Version 1.3.1** — ready to declare complete for personal use and commercial self-host.
 
 ## Done
 
@@ -10,6 +10,7 @@
 - Commercial foundations: plans, invites, tenants, onboarding, account export/delete
 - Hardening, backups, Docker Compose, Playwright a11y + authenticated smoke
 - Dense professional UI density (tightened spacing for everyday use)
+- Intuitive cues: quick-start rail, guided empty states, header icons, inbox badge
 
 ## Intentionally not included
 
@@ -26,4 +27,4 @@
 # App: http://localhost:5173
 ```
 
-`GET /actuator/info` → `abhios.version` = **1.3.0**.
+`GET /actuator/info` → `abhios.version` = **1.3.1**.

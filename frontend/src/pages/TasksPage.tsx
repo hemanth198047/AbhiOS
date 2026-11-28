@@ -2,6 +2,7 @@ import { type FormEvent, useCallback, useEffect, useState } from "react";
 import { api, type Project, type Task } from "../api/client";
 import { useAuth } from "../store/auth";
 import { useWorkspaceStore } from "../store/workspace";
+import { EmptyState } from "../components/EmptyState";
 import { PageHeader } from "../components/PageHeader";
 
 function toLocalInput(iso?: string | null) {
@@ -127,7 +128,12 @@ export function TasksPage() {
 
   return (
     <div className="stack">
-      <PageHeader kicker="EXECUTION" title="Tasks" subtitle="Due dates, projects, and status — scoped to this workspace." />
+      <PageHeader
+        icon="tasks"
+        kicker="EXECUTION"
+        title="Tasks"
+        subtitle="Add the next action with a due date — complete, reopen, or nest subtasks as you go."
+      />
 
       <form className="panel stack" onSubmit={onSubmit}>
         <div className="row" style={{ flexWrap: "wrap", gap: 12 }}>
@@ -205,7 +211,13 @@ export function TasksPage() {
       {error && <p className="error">{error}</p>}
 
       <div className="list">
-        {tasks.length === 0 && <div className="empty">No tasks yet in this workspace.</div>}
+        {tasks.length === 0 && (
+          <EmptyState
+            icon="tasks"
+            title="No tasks yet"
+            hint="Create one above with a due date so Today can rank what deserves attention."
+          />
+        )}
         {tasks.map((task) => (
           <div className="list-item" key={task.id}>
             <div>

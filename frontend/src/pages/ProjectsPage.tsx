@@ -2,6 +2,7 @@ import { type FormEvent, useCallback, useEffect, useState } from "react";
 import { api, type Project } from "../api/client";
 import { useAuth } from "../store/auth";
 import { useWorkspaceStore } from "../store/workspace";
+import { EmptyState } from "../components/EmptyState";
 import { PageHeader } from "../components/PageHeader";
 
 export function ProjectsPage() {
@@ -64,7 +65,12 @@ export function ProjectsPage() {
 
   return (
     <div className="stack">
-      <PageHeader kicker="PROJECTS" title="Projects" subtitle="Containers for related work — assign tasks from the Tasks page." />
+      <PageHeader
+        icon="projects"
+        kicker="PROJECTS"
+        title="Projects"
+        subtitle="Group related work here — then assign tasks from the Tasks page."
+      />
       <form className="panel stack" onSubmit={onSubmit}>
         <label className="field">
           <span>{editing ? "Edit project" : "Project name"}</span>
@@ -95,7 +101,13 @@ export function ProjectsPage() {
       </form>
       {error && <p className="error">{error}</p>}
       <div className="list">
-        {projects.length === 0 && <div className="empty">No projects yet.</div>}
+        {projects.length === 0 && (
+          <EmptyState
+            icon="projects"
+            title="No projects yet"
+            hint="Create a project above, then attach tasks so work stays grouped."
+          />
+        )}
         {projects.map((p) => (
           <div className="list-item" key={p.id}>
             <div>

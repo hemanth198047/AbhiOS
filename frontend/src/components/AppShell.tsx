@@ -53,6 +53,7 @@ export function AppShell() {
   const [profileOpen, setProfileOpen] = useState(false);
   const [theme, setTheme] = useState(getStoredTheme);
   const [notifCount, setNotifCount] = useState(0);
+  const [inboxCount, setInboxCount] = useState(0);
   const [onboarding, setOnboarding] = useState<{
     completed: boolean;
     steps: { key: string; label: string; done: boolean }[];
@@ -76,6 +77,10 @@ export function AppShell() {
     api
       .notifications(token, ids)
       .then((n) => setNotifCount(n.count))
+      .catch(() => undefined);
+    api
+      .listInbox(token)
+      .then((items) => setInboxCount(items.length))
       .catch(() => undefined);
   }, [token, activeWorkspaceId]);
 
@@ -179,6 +184,11 @@ export function AppShell() {
             >
               <Icon name={item.icon} size={20} />
               <span>{item.label}</span>
+              {item.to === "/inbox" && inboxCount > 0 && (
+                <i className="nav-badge" aria-label={`${inboxCount} open inbox items`}>
+                  {inboxCount > 99 ? "99+" : inboxCount}
+                </i>
+              )}
             </NavLink>
           ))}
         </nav>
@@ -322,17 +332,19 @@ export function AppShell() {
 
         <main id="main-content" className="main page-enter" tabIndex={-1}>
           {onboarding && !onboarding.completed && (
-            <div className="panel stack" style={{ marginBottom: 20 }}>
+            <div className="panel stack tone-mint onboarding-card" style={{ marginBottom: 16 }}>
               <span className="section-kicker">WELCOME</span>
-              <h2 style={{ fontSize: "var(--text-xl)" }}>Getting started</h2>
-              <ul className="stack" style={{ margin: 0, paddingLeft: 18 }}>
+              <h2 style={{ fontSize: "var(--text-xl)", margin: 0 }}>Getting started</h2>
+              <ol className="onboarding-steps">
                 {onboarding.steps.map((s) => (
-                  <li key={s.key} className={s.done ? "muted" : undefined}>
-                    {s.done ? "✓ " : "○ "}
-                    {s.label}
+                  <li key={s.key} className={s.done ? "is-done" : undefined}>
+                    <span className="onboarding-check" aria-hidden="true">
+                      {s.done ? "✓" : ""}
+                    </span>
+                    <span>{s.label}</span>
                   </li>
                 ))}
-              </ul>
+              </ol>
               <button
                 className="btn ghost"
                 type="button"
@@ -347,9 +359,9 @@ export function AppShell() {
             </div>
           )}
           {workspaces.length === 0 ? (
-            <div className="panel stack">
+            <div className="panel stack tone-mint">
               <span className="section-kicker">GETTING STARTED</span>
-              <h1 style={{ fontSize: "var(--text-2xl)" }}>Create your first workspace</h1>
+              <h1 style={{ fontSize: "var(--text-2xl)", margin: 0 }}>Create your first workspace</h1>
               <p className="muted">
                 Workspaces keep Personal, client, and project contexts separate. Open Settings to add one, or wait a
                 moment while AbhiOS provisions your default space.
