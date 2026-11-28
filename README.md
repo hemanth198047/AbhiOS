@@ -8,16 +8,26 @@ Intelligent personal life management, professional productivity, goal achievemen
 
 Requirements: **Java 21**, **Node.js 22+**. PostgreSQL/Docker optional.
 
+**setup vs start:** run **setup once** (clone / dependency refresh). Run **start** whenever you want the app up. Details: [`scripts/README.md`](scripts/README.md).
+
+### Windows (PowerShell)
+
+```powershell
+.\scripts\windows\setup.ps1    # once
+.\scripts\windows\start.ps1    # every time you run AbhiOS
+.\scripts\windows\stop.ps1
+# Optional Postgres:
+.\scripts\windows\start.ps1 -Postgres
+```
+
+### macOS / Linux
+
 ```bash
-# One-shot start (checks deps, installs frontend packages if needed,
-# starts backend + frontend, waits for health)
-./scripts/start.sh
-
-# Stop
+./scripts/setup.sh             # once
+./scripts/start.sh             # every time you run AbhiOS
 ./scripts/stop.sh
-
-# Optional first-time build/verify
-./scripts/setup.sh
+# Optional Postgres:
+./scripts/start.sh --postgres
 ```
 
 - App: http://localhost:5173  
@@ -26,15 +36,6 @@ Requirements: **Java 21**, **Node.js 22+**. PostgreSQL/Docker optional.
 - Logs: `.abhios/logs/`
 
 Default DB is **H2** under `backend/data` (no Docker).
-
-Postgres mode:
-
-```bash
-./scripts/start.sh --postgres   # docker compose up db + Spring profile postgres
-./scripts/stop.sh --postgres
-```
-
-Windows: `scripts/windows/setup.ps1` then `scripts/windows/start.ps1`.
 
 ## What works now (Phase 1 vertical slice)
 

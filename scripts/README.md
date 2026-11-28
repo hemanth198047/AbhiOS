@@ -1,0 +1,63 @@
+# AbhiOS scripts
+
+## setup vs start — which one?
+
+| Script | When to use |
+|--------|-------------|
+| **setup** | **Once** after cloning, or when dependencies/tooling change. Builds backend, runs tests, `npm install`. Does **not** keep the app running. |
+| **start** | **Every time** you want to run AbhiOS. Starts backend + frontend (and waits until healthy). |
+| **stop** | When you want to shut the local stack down. |
+
+Typical flow on a new machine:
+
+1. Install **Java 21+** and **Node 22+**
+2. Run **setup** once
+3. Run **start** whenever you develop
+4. Run **stop** when finished
+
+`start` will also install frontend packages automatically if `frontend/node_modules` is missing, so on a clean clone you can often skip setup and just run start — setup is the fuller “verify everything builds” path.
+
+## Windows (PowerShell)
+
+From the repo root:
+
+```powershell
+# First time / after dependency changes
+.\scripts\windows\setup.ps1
+
+# Run the app (H2 DB, no Docker)
+.\scripts\windows\start.ps1
+
+# Optional Postgres
+.\scripts\windows\start.ps1 -Postgres
+
+# Stop
+.\scripts\windows\stop.ps1
+.\scripts\windows\stop.ps1 -Postgres
+
+# Health
+.\scripts\windows\healthcheck.ps1
+```
+
+If execution is blocked:
+
+```powershell
+Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
+```
+
+## macOS / Linux (bash)
+
+```bash
+./scripts/setup.sh      # once / refresh
+./scripts/start.sh      # run app
+./scripts/stop.sh       # stop
+./scripts/start.sh --postgres
+./scripts/stop.sh --postgres
+```
+
+## URLs
+
+- App: http://localhost:5173  
+- API: http://localhost:8080  
+- Health: http://localhost:8080/actuator/health  
+- Logs: `.abhios/logs/`

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.2 — 2026-11-28
+
+- Windows PowerShell start/stop/setup scripts aligned with Unix scripts
+- Document setup-once vs start-every-time in scripts/README.md
+
 ## 0.6.1 — 2026-11-28
 
 - Apply AbhiOS sample design system across the app (DM Sans / DM Serif Display, ivory/paper/green/coral palette)
