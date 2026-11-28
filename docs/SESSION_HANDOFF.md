@@ -1,8 +1,8 @@
 # SESSION HANDOFF
 
-**Updated:** 2026-11-28 11:36 IST (Asia/Kolkata)  
+**Updated:** 2026-11-28 11:38 IST (Asia/Kolkata)  
 **Phase:** 0 done → 1 vertical slice smoke-verified  
-**Branch:** `cursor/phase0-vertical-slice-8c19`
+**Branch:** `main` (owner preference: push directly to `main`; no PRs)
 
 ## Exact next action
 
