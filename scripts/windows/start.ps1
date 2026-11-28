@@ -46,8 +46,11 @@ function Write-Abhios([string]$Message) {
 }
 
 function Get-JavaMajor {
-  $out = & java -version 2>&1 | Select-Object -First 1 | Out-String
-  if ($out -match '"(\d+)') { return [int]$Matches[1] }
+  # java -version writes to stderr; under $ErrorActionPreference=Stop that becomes
+  # a terminating NativeCommandError. Capture via cmd so stderr is plain text.
+  $out = cmd /c "java -version 2>&1"
+  $text = if ($out -is [array]) { $out -join "`n" } else { [string]$out }
+  if ($text -match '"(\d+)') { return [int]$Matches[1] }
   return 0
 }
 
