@@ -55,7 +55,7 @@ if (-not (Test-Path $gradlew)) {
   throw "Missing backend\gradlew.bat"
 }
 
-Write-Abhios "Building backend (tests + bootJar)…"
+Write-Abhios "Building backend (tests + bootJar)..."
 Push-Location (Join-Path $Root "backend")
 try {
   & .\gradlew.bat test bootJar --no-daemon
@@ -65,7 +65,7 @@ finally {
   Pop-Location
 }
 
-Write-Abhios "Installing frontend dependencies…"
+Write-Abhios "Installing frontend dependencies..."
 Push-Location (Join-Path $Root "frontend")
 try {
   & npm install
